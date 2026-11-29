@@ -31,7 +31,7 @@ export default function Footer({ user }) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-cream-dim hover:text-cream"
+              className="text-sm text-cream-dim underline decoration-transparent underline-offset-4 hover:text-cream hover:decoration-current"
             >
               {link.label}
             </Link>

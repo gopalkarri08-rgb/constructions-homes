@@ -11,7 +11,7 @@ export default function FoldCard({ icon: Icon, title, summary, children, classNa
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-start gap-3 text-left"
+        className="flex min-h-11 w-full items-start gap-3 rounded-xl text-left hover:bg-white/[0.03]"
       >
         {Icon ? <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> : null}
         <span className="min-w-0 flex-1">

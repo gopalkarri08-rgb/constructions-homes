@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }) {
 
   return (
     <Container className="py-14 sm:py-20">
-      <div className="mx-auto max-w-md">
+      <div className="mx-auto max-w-md rounded-2xl border border-line bg-ink-soft px-5 py-6 shadow-sm sm:px-7">
         <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">Account</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-cream sm:text-5xl">
           Log in

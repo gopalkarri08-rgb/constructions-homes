@@ -1,6 +1,7 @@
 import { Fraunces, Outfit } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import RouteProgress from "@/components/RouteProgress";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }) {
         >
           Skip to content
         </a>
+        <RouteProgress />
         <Header user={viewer.user} />
         <main id="content" className="flex-1">
           {children}

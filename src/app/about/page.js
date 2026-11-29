@@ -45,7 +45,7 @@ export default function AboutPage() {
       <h2 className="mt-14 font-display text-3xl font-semibold tracking-[-0.02em] text-cream">
         How to use it
       </h2>
-      <ol className="mt-6 max-w-2xl space-y-4">
+      <ol className="mt-6 max-w-2xl space-y-3">
         {[
           "Read the stage you are about to start, while that work can still be seen.",
           "Walk the checklist before insulation, drywall, or siding closes it up.",
@@ -53,8 +53,8 @@ export default function AboutPage() {
           "Treat a red flag as a reason to pause a draw and ask. It is not a script for an argument.",
           "Reconcile allowances and change orders in writing before the work is ordered.",
         ].map((item, index) => (
-          <li key={item} className="flex gap-4 text-base leading-7 text-cream">
-            <span className="font-display text-xl tabular-nums text-gold">
+          <li key={item} className="flex min-h-11 items-center gap-4 rounded-2xl border border-line bg-ink-soft px-4 py-3 text-base leading-6 text-cream">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/30 font-display text-sm tabular-nums text-gold">
               {String(index + 1).padStart(2, "0")}
             </span>
             <span>{item}</span>

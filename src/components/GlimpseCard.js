@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import StageIcon from "./StageIcon";
 
 function LockIcon() {
@@ -31,7 +32,7 @@ export default function GlimpseCard({ stage }) {
   return (
     <Link
       href={`/stage/${stage.slug}`}
-      className="group flex h-full flex-col rounded-lg border border-line bg-ink-soft p-5 transition-colors hover:border-gold/45 hover:bg-panel sm:p-6"
+      className="lift group flex h-full flex-col rounded-2xl border border-line bg-ink-soft p-5 shadow-sm hover:border-gold/45 hover:bg-panel sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <span className="font-display text-[1.7rem] font-semibold tabular-nums leading-none text-gold">
@@ -49,6 +50,7 @@ export default function GlimpseCard({ stage }) {
       <span className="mt-auto inline-flex w-fit items-center gap-1.5 pt-8 text-[0.68rem] uppercase tracking-[0.16em] text-gold">
         <LockIcon />
         Members
+        <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
     </Link>
   );

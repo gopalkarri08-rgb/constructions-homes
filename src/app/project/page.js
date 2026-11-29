@@ -42,7 +42,7 @@ export default async function ProjectPage({ searchParams }) {
 
   return (
     <Container className="py-12 sm:py-16">
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl rounded-2xl border border-line bg-ink-soft/60 px-5 py-6 shadow-sm sm:px-7">
         <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">Your house</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-cream sm:text-5xl">
           {editing ? "Edit the house" : "Tell us about the house"}

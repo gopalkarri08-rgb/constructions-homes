@@ -1,4 +1,16 @@
 import Link from "next/link";
+import {
+  Banknote,
+  Check,
+  EyeOff,
+  FileWarning,
+  Hammer,
+  ListChecks,
+  Paintbrush,
+  ScrollText,
+  ShieldAlert,
+  X,
+} from "lucide-react";
 import Container from "@/components/Container";
 import GlimpseCard from "@/components/GlimpseCard";
 import PlanCards from "@/components/PlanCards";
@@ -18,43 +30,64 @@ export const metadata = pageMeta({
 const problems = [
   {
     title: "Change orders after the fact",
-    text: "A change order often arrives once the work is underway, priced when you have the least leverage to say no or to ask what the original scope already included.",
+    text: "The price arrives after the work has started, when saying no is expensive.",
+    icon: FileWarning,
   },
   {
     title: "Scopes that skip the hard parts",
-    text: "The contract names rooms. It may not name flashing, air sealing, or who pays when an allowance runs out. The gap shows up on site, not in the rendering.",
+    text: "The contract names rooms, not flashing, air sealing, or who pays when an allowance runs out.",
+    icon: ScrollText,
   },
   {
     title: "No visibility while the walls are open",
-    text: "Framing and the mechanical rough-in are the house. Drywall covers them, and a draw can be due before you have walked what is about to disappear.",
+    text: "Framing and rough-in disappear under drywall, often before you have walked them.",
+    icon: EyeOff,
   },
   {
     title: "Drywall with no finish level",
-    text: "A Level 4 wall in a raking light is not a Level 5 wall. If the bid never says which one you bought, the argument starts after the paint is on.",
+    text: "A Level 4 wall is not a Level 5 wall. If the bid is silent, the argument starts after paint.",
+    icon: Paintbrush,
   },
   {
     title: "Draws that outrun the inspections",
-    text: "Draw schedules are often tied to a stage name, not to an inspection that passed. Paying for framing complete before the shear walls are checked is how owners lose the only leverage they had.",
+    text: "Paying for “framing complete” before the shear walls are checked gives up your leverage.",
+    icon: Banknote,
   },
 ];
 
 const answers = [
   {
     title: "Stage by stage",
-    text: "Eight stages, in the order a US wood-frame custom home is usually built. You read the one you are about to pay for.",
+    text: "Eight stages, in build order. Read the one you are about to pay for.",
+    icon: Hammer,
   },
   {
     title: "Best practice, and the minimum",
-    text: "What careful work looks like, set beside the line you should still insist on. One is the aim. The other is where you stop and ask.",
+    text: "The aim, and the line where you stop and ask.",
+    icon: Check,
   },
   {
     title: "A checklist while the work is open",
-    text: "Each stage has a list meant to be walked while the frame, the rough-in, or the flashing can still be seen.",
+    text: "Walk it while the frame, the rough-in, or the flashing can still be seen.",
+    icon: ListChecks,
   },
   {
     title: "Red flags before the next draw",
-    text: "The specific things that should pause the next payment, written so you can raise them while a repair is still cheap.",
+    text: "Pause the payment while a repair is still cheap.",
+    icon: ShieldAlert,
   },
+];
+
+const dos = [
+  "Walk the open work before it is covered.",
+  "Hold a draw until the inspection is signed.",
+  "Write the change order before the work starts.",
+];
+
+const donts = [
+  "Pay for a stage you have not seen.",
+  "Treat a verbal allowance as the spec.",
+  "Let drywall start on a failed rough-in.",
 ];
 
 export default async function Home() {
@@ -80,10 +113,20 @@ export default async function Home() {
             what should be done, why it should be done that way, and how to verify
             it, so they stay informed and in control.
           </p>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {["8 stages", "Wood frame", "IRC + local practice", "From $49"].map((chip) => (
+              <li
+                key={chip}
+                className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1.5 text-sm text-gold"
+              >
+                {chip}
+              </li>
+            ))}
+          </ul>
           <div className="mt-8">
             <Link
               href="/signup"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-cream px-7 text-sm font-medium tracking-wide text-ink transition hover:bg-gold-bright"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-cream px-7 text-sm font-medium tracking-wide text-ink shadow-lg hover:bg-gold-bright"
             >
               Get Started
             </Link>
@@ -100,18 +143,26 @@ export default async function Home() {
           >
             You will hear a lot. Very little of it is independent.
           </h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-2">
-            {problems.map((item, index) => (
-              <li key={item.title} className="border-t border-line pt-5">
-                <p className="font-display text-2xl tabular-nums text-gold">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
-                  {item.title}
-                </h3>
-                <p className="mt-2 max-w-md text-base leading-7 text-cream-dim">{item.text}</p>
-              </li>
-            ))}
+          <ol className="mt-10 grid gap-4 md:grid-cols-2">
+            {problems.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.title} className="rounded-2xl border border-line bg-ink-soft p-5 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#e7a08f]/15 text-[#e7a08f]">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="font-display text-sm tabular-nums text-gold">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 max-w-md text-base leading-7 text-cream-dim">{item.text}</p>
+                </li>
+              );
+            })}
           </ol>
         </Container>
       </section>
@@ -130,21 +181,51 @@ export default async function Home() {
             material. The membership is the guidance: what to aim for, what is
             still acceptable, what to check, and what should make you pause.
           </p>
-          <ol className="mt-10 divide-y divide-line border-y border-line">
-            {answers.map((item, index) => (
-              <li key={item.title} className="grid gap-3 py-6 sm:grid-cols-[5rem_1fr] sm:gap-8">
-                <p className="font-display text-2xl tabular-nums text-gold">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <div>
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
+          <ol className="mt-10 grid gap-4 sm:grid-cols-2">
+            {answers.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.title} className="rounded-2xl border border-[#9dccb0]/30 bg-[#9dccb0]/10 p-5">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#9dccb0]/40 text-[#9dccb0]">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="text-xs uppercase tracking-[0.16em] text-[#9dccb0]">
+                      Step {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
                     {item.title}
                   </h3>
-                  <p className="mt-2 max-w-2xl text-base leading-7 text-cream-dim">{item.text}</p>
-                </div>
-              </li>
-            ))}
+                  <p className="mt-2 max-w-prose text-base leading-7 text-cream-dim">{item.text}</p>
+                </li>
+              );
+            })}
           </ol>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <section className="rounded-2xl border border-[#9dccb0]/40 bg-ink-soft p-5">
+              <h3 className="font-display text-2xl text-[#9dccb0]">Do</h3>
+              <ul className="mt-4 space-y-3">
+                {dos.map((line) => (
+                  <li key={line} className="flex gap-3 text-base leading-6 text-cream">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#9dccb0]" aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="rounded-2xl border border-[#e7a08f]/40 bg-ink-soft p-5">
+              <h3 className="font-display text-2xl text-[#e7a08f]">Don&apos;t</h3>
+              <ul className="mt-4 space-y-3">
+                {donts.map((line) => (
+                  <li key={line} className="flex gap-3 text-base leading-6 text-cream">
+                    <X className="mt-0.5 h-5 w-5 shrink-0 text-[#e7a08f]" aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </Container>
       </section>
 

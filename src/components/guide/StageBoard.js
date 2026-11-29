@@ -59,7 +59,7 @@ export default function StageBoard({ stageSlug, brief, steps }) {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm ${
+            className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm hover:border-gold/40 ${
               tab === id ? "bg-cream text-ink" : "border border-line text-cream"
             }`}
           >
