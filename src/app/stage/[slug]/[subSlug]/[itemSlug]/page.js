@@ -30,7 +30,7 @@ const prose = [
 const lists = [
   ["howToCheck", "How to check it on site"],
   ["redFlags", "Red flags"],
-  ["questions", "Questions to ask the contractor"],
+  ["questions", "Questions to ask your builder"],
 ];
 
 export default async function ItemPage({ params }) {

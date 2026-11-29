@@ -126,7 +126,7 @@ export default async function Home() {
             A standard you can take to site.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-cream-dim">
-            We don&apos;t appoint the contractor and we don&apos;t sell the
+            We don&apos;t hire the builder and we don&apos;t sell the
             material. The membership is the guidance: what to aim for, what is
             still acceptable, what to check, and what should make you pause.
           </p>
