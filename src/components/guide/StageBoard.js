@@ -7,7 +7,6 @@ import {
   Circle,
   Clock3,
   Hammer,
-  ListChecks,
   MessageCircle,
   ShieldAlert,
   Sparkles,
@@ -15,6 +14,7 @@ import {
 import { useState } from "react";
 import CopyQuestions from "./CopyQuestions";
 import FoldCard from "./FoldCard";
+import ItemTick from "./ItemTick";
 import LocalChecklist from "./LocalChecklist";
 import SkipStep from "./SkipStep";
 
@@ -49,8 +49,38 @@ export default function StageBoard({ stageSlug, brief, steps }) {
   const [tab, setTab] = useState("overview");
   const [open, setOpen] = useState(steps.find((step) => statusOf(step) === "in progress")?.slug || steps[0]?.slug || "");
 
+  const openIndex = Math.max(0, steps.findIndex((step) => step.slug === open));
+  const previousStep = steps[openIndex - 1] ?? null;
+  const followingStep = steps[openIndex + 1] ?? null;
+
+  function showStep(slug) {
+    setTab("overview");
+    setOpen(slug);
+  }
+
   return (
     <div>
+      <nav
+        aria-label="Steps in this stage"
+        className="sticky top-16 z-30 -mx-1 mb-4 flex gap-1 overflow-x-auto bg-ink/95 py-2"
+      >
+        {steps.map((step, index) => {
+          const current = step.slug === open && tab === "overview";
+          return (
+            <button
+              key={step.slug}
+              type="button"
+              onClick={() => showStep(step.slug)}
+              aria-current={current ? "step" : undefined}
+              className={`inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm ${
+                current ? "bg-cream text-ink" : "text-cream-dim hover:text-cream"
+              }`}
+            >
+              {String(index + 1).padStart(2, "0")}
+            </button>
+          );
+        })}
+      </nav>
       <div className="flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Stage sections">
         {TABS.map(([id, label]) => (
           <button
@@ -70,7 +100,7 @@ export default function StageBoard({ stageSlug, brief, steps }) {
 
       {tab === "overview" ? (
         <div className="mt-5 space-y-4">
-          <section className="rounded-2xl border border-gold/40 bg-gold/10 px-4 py-4">
+          <section className="max-w-prose border-l-2 border-gold/70 pl-4">
             <div className="flex items-center gap-2 text-gold">
               <Sparkles className="h-5 w-5" aria-hidden />
               <h2 className="font-display text-xl font-semibold">Why it matters</h2>
@@ -90,7 +120,7 @@ export default function StageBoard({ stageSlug, brief, steps }) {
             icon={CheckCircle2}
             title="Best practice"
             summary={firstSentence(brief.best)}
-            className="border-[#9dccb0]/40 bg-[#9dccb0]/10 text-[#9dccb0]"
+            className="text-[#9dccb0]"
           >
             <span className="text-cream">{brief.best}</span>
           </FoldCard>
@@ -98,11 +128,11 @@ export default function StageBoard({ stageSlug, brief, steps }) {
             icon={ShieldAlert}
             title="Minimum acceptable"
             summary={firstSentence(brief.minimum)}
-            className="border-[#e2c07a]/40 bg-[#e2c07a]/10 text-[#e2c07a]"
+            className="text-[#e2c07a]"
           >
             <span className="text-cream">{brief.minimum}</span>
           </FoldCard>
-          <section className="rounded-2xl border border-line bg-ink-soft px-4 py-4">
+          <section className="max-w-prose py-2">
             <div className="flex items-center gap-2 text-cream">
               <Clock3 className="h-5 w-5 text-gold" aria-hidden />
               <h2 className="font-display text-xl font-semibold">Duration and dependencies</h2>
@@ -132,7 +162,7 @@ export default function StageBoard({ stageSlug, brief, steps }) {
               const expanded = open === step.slug;
               const pct = step.total > 0 ? Math.round((step.done / step.total) * 100) : 0;
               return (
-                <li key={step.slug} className="rounded-2xl border border-line bg-ink-soft px-4 py-3">
+                <li key={step.slug} id={`step-${step.slug}`} className="border-b border-line py-4">
                   <button
                     type="button"
                     onClick={() => setOpen(expanded ? "" : step.slug)}
@@ -165,40 +195,55 @@ export default function StageBoard({ stageSlug, brief, steps }) {
                     </span>
                   </button>
                   {expanded ? (
-                    <div className="mt-3 border-t border-white/10 pt-3 pl-11">
+                    <div className="mt-4 max-w-prose pl-11">
                       <ul className="space-y-2">
                         {step.why.map((line) => (
-                          <li key={line} className="max-w-prose text-sm leading-6 text-cream">
+                          <li key={line} className="text-base leading-7 text-cream">
                             {line}
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-3 flex flex-wrap items-center gap-3">
-                        {step.optional ? (
+                      {step.optional ? (
+                        <div className="mt-3">
                           <SkipStep stageSlug={stageSlug} subStageSlug={step.slug} initial={step.skipped} />
-                        ) : null}
-                        <Link
-                          href={`/stage/${stageSlug}/${step.slug}`}
-                          className="inline-flex h-11 items-center rounded-full bg-cream px-4 text-sm font-medium text-ink"
-                        >
-                          Open this step
-                        </Link>
-                      </div>
+                        </div>
+                      ) : null}
                       {step.skipped ? null : (
-                        <ul className="mt-3 space-y-2">
+                        <ul className="mt-4 divide-y divide-white/10">
                           {step.items.map((entry) => (
-                            <li key={entry.slug}>
+                            <li key={entry.slug} className="flex min-h-11 items-center gap-1">
+                              <ItemTick
+                                stageSlug={stageSlug}
+                                subStageSlug={step.slug}
+                                itemSlug={entry.slug}
+                                initial={entry.checked}
+                                label={`Mark ${entry.title} as checked`}
+                              />
                               <Link
                                 href={`/stage/${stageSlug}/${step.slug}/${entry.slug}`}
-                                className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-ink px-3 text-base text-cream"
+                                className="inline-flex min-h-11 flex-1 items-center text-base text-cream underline decoration-transparent underline-offset-4 hover:decoration-current"
                               >
-                                <ListChecks className="h-4 w-4 shrink-0 text-gold" aria-hidden />
                                 {entry.title}
                               </Link>
                             </li>
                           ))}
                         </ul>
                       )}
+                      <div className="mt-4 flex flex-wrap gap-4">
+                        {previousStep ? (
+                          <button type="button" onClick={() => showStep(previousStep.slug)} className="inline-flex h-11 items-center text-sm text-gold">
+                            ← {previousStep.title}
+                          </button>
+                        ) : null}
+                        {followingStep ? (
+                          <button type="button" onClick={() => showStep(followingStep.slug)} className="inline-flex h-11 items-center text-sm text-gold">
+                            {followingStep.title} →
+                          </button>
+                        ) : null}
+                        <Link href={`/stage/${stageSlug}/${step.slug}`} className="inline-flex h-11 items-center text-sm text-cream-dim">
+                          Full step
+                        </Link>
+                      </div>
                     </div>
                   ) : null}
                 </li>
@@ -217,7 +262,7 @@ export default function StageBoard({ stageSlug, brief, steps }) {
       {tab === "flags" ? (
         <ul className="mt-5 space-y-3">
           {brief.redFlags.map((line) => (
-            <li key={line} className="flex gap-3 rounded-2xl border border-[#e7a08f]/40 bg-[#e7a08f]/10 px-4 py-3">
+            <li key={line} className="flex max-w-prose gap-3 py-2">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#e7a08f]" aria-hidden />
               <p className="max-w-prose text-base font-medium leading-6 text-cream">{line}</p>
             </li>
@@ -244,7 +289,7 @@ export default function StageBoard({ stageSlug, brief, steps }) {
       {tab === "materials" ? (
         <ul className="mt-5 space-y-3">
           {brief.materials.map((line) => (
-            <li key={line} className="rounded-2xl border border-line bg-ink-soft px-4 py-4">
+            <li key={line} className="max-w-prose border-t border-line py-4">
               <span className="rounded-full border border-gold/30 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-gold">
                 Trade-off
               </span>

@@ -12,7 +12,7 @@ export default function StageChoice({ stages, signedIn, paymentsReady }) {
   const plan = PLANS.stage;
 
   return (
-    <article className="lift flex h-full flex-col rounded-2xl border border-line bg-ink-soft p-6 shadow-sm sm:p-7">
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-ink-soft/40 p-6 sm:p-7">
       <p className="invisible text-[0.68rem] uppercase tracking-[0.18em]" aria-hidden="true">
         Recommended
       </p>

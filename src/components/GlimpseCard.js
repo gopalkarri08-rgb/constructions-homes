@@ -32,7 +32,7 @@ export default function GlimpseCard({ stage }) {
   return (
     <Link
       href={`/stage/${stage.slug}`}
-      className="lift group flex h-full flex-col rounded-2xl border border-line bg-ink-soft p-5 shadow-sm hover:border-gold/45 hover:bg-panel sm:p-6"
+      className="group flex h-full flex-col rounded-2xl border border-line/80 p-5 hover:border-gold/45 sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <span className="font-display text-[1.7rem] font-semibold tabular-nums leading-none text-gold">
