@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicStages } from "@/data/stages-public";
-import { formatInr, PLANS } from "@/lib/plans";
+import { formatMoney, PLANS } from "@/lib/plans";
 import StageChoice from "./StageChoice";
 
 function destination(plan, signedIn) {
@@ -25,7 +25,7 @@ function FixedPlan({ plan, signedIn, ready, featured = false }) {
         {plan.name}
       </h3>
       <p className="mt-5 font-display text-5xl font-semibold tracking-[-0.03em] text-cream">
-        {formatInr(plan.priceInr)}
+        {formatMoney(plan.price)}
       </p>
       <p className="mt-2 text-sm text-gold">{plan.cadence}</p>
       <p className="mt-4 text-sm leading-relaxed text-cream-dim">{plan.summary}</p>

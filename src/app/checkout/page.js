@@ -5,7 +5,7 @@ import PayButton from "@/components/PayButton";
 import { getPublicStage } from "@/data/stages-public";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { formatInr, isPlanId, PLANS } from "@/lib/plans";
+import { formatMoney, isPlanId, PLANS } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
@@ -58,7 +58,7 @@ export default async function CheckoutPage({ searchParams }) {
         ) : (
           <>
             <p className="mt-5 font-display text-5xl font-semibold text-cream">
-              {formatInr(plan.priceInr)}
+              {formatMoney(plan.price)}
             </p>
             <p className="mt-2 text-sm text-gold">{plan.cadence}</p>
             <p className="mt-4 text-base leading-7 text-cream-dim">

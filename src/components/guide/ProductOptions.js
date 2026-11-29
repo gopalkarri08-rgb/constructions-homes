@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PRODUCT_DISCLAIMER, categoriesForItem } from "@/content/products";
-import { sampleLocalPrice } from "@/lib/prices/indiamart";
-import { budgetLabel, formatInr } from "@/lib/project-options";
+import { budgetLabel } from "@/lib/project-options";
 
 const TIER_LABEL = {
   economy: "Economy",
@@ -30,11 +29,10 @@ export default function ProductOptions({ itemSlug, project }) {
             Add your house
           </Link>
         ) : null}
-        {!project ? " to mark a tier and see a sample price for your city." : null}
+        {!project ? " to mark a tier." : null}
       </p>
       <div className="mt-6 space-y-8">
         {categories.map((category) => {
-          const price = sampleLocalPrice({ categoryId: category.id, city: project?.city });
           return (
             <div key={category.id}>
               <h3 className="font-display text-xl font-semibold text-cream">{category.title}</h3>
@@ -75,20 +73,7 @@ export default function ProductOptions({ itemSlug, project }) {
                   );
                 })}
               </ul>
-              {price ? (
-                <div className="mt-4 rounded-lg border border-gold/40 px-4 py-4">
-                  <p className="text-[0.72rem] uppercase tracking-[0.16em] text-gold">Sample local prices</p>
-                  <p className="mt-2 text-base text-cream">
-                    About {formatInr(price.low)}–{formatInr(price.high)} per {price.unit}
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-cream-dim">
-                    {price.knownCity
-                      ? `Sample range adjusted for ${price.city}.`
-                      : `Sample range for a typical Indian city. We do not have a local adjustment for ${price.city} yet.`}
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-cream">{price.disclaimer}</p>
-                </div>
-              ) : null}
+              <p className="mt-4 text-sm leading-6 text-cream-dim">US pricing coming soon.</p>
             </div>
           );
         })}

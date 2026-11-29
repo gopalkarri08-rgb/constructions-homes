@@ -6,8 +6,10 @@ import { pageMeta } from "@/lib/meta";
 import {
   BUDGETS,
   BUILD_TYPES,
-  FLOORS,
-  INDIAN_STATES,
+  CLIMATE_ZONES,
+  FOUNDATIONS,
+  STORIES,
+  US_STATES,
   getProject,
 } from "@/lib/project";
 import { safeNext } from "@/lib/safe-next";
@@ -15,7 +17,7 @@ import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
   title: "Your house",
-  description: "Save the city, floors, and budget so product options match this house.",
+  description: "Save the city, foundation, and budget so material options match this house.",
   path: "/project",
 });
 
@@ -53,8 +55,10 @@ export default async function ProjectPage({ searchParams }) {
         <div className="mt-8">
           <ProjectForm
             initial={project}
-            states={INDIAN_STATES}
-            floors={FLOORS}
+            states={US_STATES}
+            stories={STORIES}
+            foundations={FOUNDATIONS}
+            climateZones={CLIMATE_ZONES}
             buildTypes={BUILD_TYPES}
             budgets={BUDGETS}
             stages={publicStages.map((stage) => ({ slug: stage.slug, title: stage.title }))}

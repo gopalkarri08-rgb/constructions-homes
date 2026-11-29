@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
 import Container from "./Container";
 import PlanCards from "./PlanCards";
 import StageIcon from "./StageIcon";
@@ -19,6 +20,8 @@ export default function LockedStage({ stage, signedIn, ordersReady, monthlyReady
         {stage.title}
       </h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-cream-dim">{stage.teaser}</p>
+      <p className="mt-4 max-w-2xl text-sm leading-6 text-cream-dim">{WOOD_FRAME_NOTE}</p>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
 
       <div className="mt-8 max-w-2xl rounded-lg border border-gold/40 bg-ink-soft px-5 py-6 sm:px-7">
         <p className="text-[0.68rem] uppercase tracking-[0.18em] text-gold">Members</p>

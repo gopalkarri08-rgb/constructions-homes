@@ -9,7 +9,7 @@ import {
   syncMonthly,
 } from "@/lib/billing";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { addMonths, PLANS } from "@/lib/plans";
+import { addMonths, paymentCurrency, PLANS } from "@/lib/plans";
 import { isStageSlug } from "@/data/stages-public";
 
 export async function POST(request) {
@@ -75,8 +75,11 @@ export async function POST(request) {
     if (notes.plan === "stage" && !isStageSlug(notes.stage_slug)) {
       return NextResponse.json({ error: "This order has no stage." }, { status: 400 });
     }
-    if (Number(order.amount) !== PLANS[notes.plan].amountPaise) {
+    if (Number(order.amount) !== PLANS[notes.plan].amountMinor) {
       return NextResponse.json({ error: "The amount does not match the plan." }, { status: 400 });
+    }
+    if ((order.currency || "").toUpperCase() !== paymentCurrency()) {
+      return NextResponse.json({ error: "The currency does not match the plan." }, { status: 400 });
     }
 
     await grantFixedTerm({

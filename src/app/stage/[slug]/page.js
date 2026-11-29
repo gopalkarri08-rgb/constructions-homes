@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AssistantPanel from "@/components/guide/AssistantPanel";
 import MemberColumn from "@/components/guide/MemberColumn";
+import StageBrief from "@/components/guide/StageBrief";
 import ProgressMeter from "@/components/guide/ProgressMeter";
 import StageSteps from "@/components/guide/StageSteps";
 import LockedStage from "@/components/LockedStage";
@@ -71,7 +72,7 @@ export default async function StagePage({ params }) {
       kicker={`Stage ${String(preview.id).padStart(2, "0")}`}
       title={preview.title}
       note={projectLine(guide.project)}
-      lede="Open a step with the arrow. Then work through the checks inside it."
+      lede="Read what this stage is for, then open a step and work through the checks."
       progress={<ProgressMeter done={progress.done} total={progress.total} />}
       hint={
         nextStep
@@ -89,6 +90,7 @@ export default async function StagePage({ params }) {
           Ticks and skips will save once the database tables are migrated.
         </p>
       ) : null}
+      <StageBrief brief={tree.brief} />
       <StageSteps
         stageSlug={preview.slug}
         steps={steps}

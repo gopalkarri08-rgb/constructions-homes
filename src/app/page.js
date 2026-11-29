@@ -10,49 +10,49 @@ import { getViewer } from "@/lib/session";
 export const metadata = pageMeta({
   title: "Constructions.homes — Make sure it's done right",
   description:
-    "Clear, independent guidance at every stage of building an independent house in India, so you can build with clarity and confidence.",
+    "An independent stage-by-stage guide that helps US homeowners understand what should be done, why, and how to verify it.",
   path: "/",
   absolute: true,
 });
 
 const problems = [
   {
-    title: "No independent advice",
-    text: "The person explaining the work is usually the person being paid to do it. There is no one on your side of the table.",
+    title: "Change orders after the fact",
+    text: "A change order often arrives once the work is underway, priced when you have the least leverage to say no or to ask what the original scope already included.",
   },
   {
-    title: "Only the contractor's word",
-    text: "You are asked to accept a sentence in place of a standard. If you have not built before, you cannot yet tell a careful answer from a convenient one.",
+    title: "Scopes that skip the hard parts",
+    text: "The contract names rooms. It may not name flashing, air sealing, or who pays when an allowance runs out. The gap shows up on site, not in the rendering.",
   },
   {
-    title: "No picture of what good looks like",
-    text: "Each stage has a look when it is done properly, and a different look when it will only pass until it is covered. Most owners are never shown the difference.",
+    title: "No visibility while the walls are open",
+    text: "Framing and the mechanical rough-in are the house. Drywall covers them, and a draw can be due before you have walked what is about to disappear.",
   },
   {
-    title: "Defects found after the finish",
-    text: "Thin cover on the steel, a wet room without a real waterproof layer, a floor that falls the wrong way. These stay hidden until plaster and tiles are on.",
+    title: "Drywall with no finish level",
+    text: "A Level 4 wall in a raking light is not a Level 5 wall. If the bid never says which one you bought, the argument starts after the paint is on.",
   },
   {
-    title: "Rework eats the budget",
-    text: "The overrun is rarely the first bill. It is the second one: breaking finished work to reach the mistake underneath.",
+    title: "Draws that outrun the inspections",
+    text: "Draw schedules are often tied to a stage name, not to an inspection that passed. Paying for framing complete before the shear walls are checked is how owners lose the only leverage they had.",
   },
 ];
 
 const answers = [
   {
     title: "Stage by stage",
-    text: "Eight stages, in the order an independent house is usually built. You read the one you are about to pay for, not a general essay about houses.",
+    text: "Eight stages, in the order a US wood-frame custom home is usually built. You read the one you are about to pay for.",
   },
   {
     title: "Best practice, and the minimum",
     text: "What careful work looks like, set beside the line you should still insist on. One is the aim. The other is where you stop and ask.",
   },
   {
-    title: "A checklist for the open work",
-    text: "Each stage has a list meant to be walked while the steel, the pipes, or the waterproofing can still be seen.",
+    title: "A checklist while the work is open",
+    text: "Each stage has a list meant to be walked while the frame, the rough-in, or the flashing can still be seen.",
   },
   {
-    title: "Red flags, before they are buried",
+    title: "Red flags before the next draw",
     text: "The specific things that should pause the next payment, written so you can raise them while a repair is still cheap.",
   },
 ];
@@ -67,14 +67,18 @@ export default async function Home() {
         <Container className="py-14 sm:py-20 lg:py-24">
           <p className="flex items-center gap-3 text-[0.72rem] uppercase tracking-[0.2em] text-gold">
             <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
-            Independent houses in India
+            US custom homes and major renovations
           </p>
           <h1 className="mt-5 max-w-3xl text-balance font-display text-[2.55rem] font-semibold leading-[1.06] tracking-[-0.025em] text-cream sm:text-6xl lg:text-[4.35rem]">
-            Most homeowners build only once. Make sure it&apos;s done right.
+            Building a custom home? Know exactly what should happen at every stage.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream-dim">
-            Clear, independent guidance at every stage — so you can build with
-            clarity and confidence.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream">
+            Most homeowners build only once. Make sure it&apos;s done right.
+          </p>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-cream-dim">
+            An independent stage-by-stage guide that helps US homeowners understand
+            what should be done, why it should be done that way, and how to verify
+            it, so they stay informed and in control.
           </p>
           <div className="mt-8">
             <Link
@@ -151,8 +155,9 @@ export default async function Home() {
             The path of the work. The detail is for members.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-cream-dim">
-            These cards name the stage. The standard, the checklist, and the red
-            flags open with a membership that covers it.
+            These cards name the stage. The checklist and the red flags open with a
+            membership that covers it. The notes assume standard US wood-frame
+            construction. Local codes vary by state and municipality.
           </p>
           <ul className="mt-10 grid gap-4 md:grid-cols-2">
             {publicStages.map((stage) => (

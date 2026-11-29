@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp, Camera, Mic } from "lucide-react";
+import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { useRef, useState } from "react";
 
 export default function AssistantPanel({
@@ -111,7 +112,7 @@ export default function AssistantPanel({
             value={text}
             rows={1}
             onChange={(event) => setText(event.target.value)}
-            placeholder="Ask about this step"
+            placeholder="Ask what to check on this step"
             className="max-h-24 min-h-11 flex-1 resize-none rounded-full border border-line bg-ink-soft px-4 py-2.5 text-base text-cream outline-none placeholder:text-[#9c9284] focus:border-gold/70"
           />
           <button
@@ -150,6 +151,7 @@ export default function AssistantPanel({
           className="sr-only"
           onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
         />
+        <p className="px-2 pt-2 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
         {imageFile || audioBlob || error ? (
           <p className="px-2 pt-1 text-xs text-cream-dim">
             {error ||
