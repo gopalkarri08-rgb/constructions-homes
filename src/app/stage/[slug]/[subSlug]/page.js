@@ -103,7 +103,7 @@ export default async function SubStagePage({ params }) {
           const href = `/stage/${slug}/${subSlug}/${entry.slug}`;
           const checked = guide.checks.keys.has(checkKey(subSlug, entry.slug));
           return (
-            <li key={entry.slug} className="flex items-center gap-1 rounded-2xl border border-line bg-ink-soft pr-2">
+            <li key={entry.slug} className="flex items-center gap-1 border-b border-line pr-2">
               <ItemTick
                 stageSlug={slug}
                 subStageSlug={subSlug}

@@ -12,7 +12,7 @@ function destination(plan, signedIn) {
 function FixedPlan({ plan, signedIn, ready, featured = false }) {
   return (
     <article
-      className={`lift flex h-full flex-col rounded-2xl border bg-ink-soft p-6 shadow-sm sm:p-7 ${
+      className={`flex h-full flex-col rounded-2xl border bg-ink-soft/40 p-6 sm:p-7 ${
         featured ? "border-gold/70" : "border-line"
       }`}
     >

@@ -147,7 +147,7 @@ export default async function Home() {
             {problems.map((item, index) => {
               const Icon = item.icon;
               return (
-                <li key={item.title} className="rounded-2xl border border-line bg-ink-soft p-5 shadow-sm">
+                <li key={item.title} className="max-w-prose py-2">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#e7a08f]/15 text-[#e7a08f]">
                       <Icon className="h-5 w-5" aria-hidden />
@@ -185,7 +185,7 @@ export default async function Home() {
             {answers.map((item, index) => {
               const Icon = item.icon;
               return (
-                <li key={item.title} className="rounded-2xl border border-[#9dccb0]/30 bg-[#9dccb0]/10 p-5">
+                <li key={item.title} className="max-w-prose border-t border-line py-5">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#9dccb0]/40 text-[#9dccb0]">
                       <Icon className="h-5 w-5" aria-hidden />
@@ -203,7 +203,7 @@ export default async function Home() {
             })}
           </ol>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <section className="rounded-2xl border border-[#9dccb0]/40 bg-ink-soft p-5">
+            <section className="max-w-prose">
               <h3 className="font-display text-2xl text-[#9dccb0]">Do</h3>
               <ul className="mt-4 space-y-3">
                 {dos.map((line) => (
@@ -214,7 +214,7 @@ export default async function Home() {
                 ))}
               </ul>
             </section>
-            <section className="rounded-2xl border border-[#e7a08f]/40 bg-ink-soft p-5">
+            <section className="max-w-prose">
               <h3 className="font-display text-2xl text-[#e7a08f]">Don&apos;t</h3>
               <ul className="mt-4 space-y-3">
                 {donts.map((line) => (

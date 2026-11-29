@@ -60,7 +60,7 @@ export default async function DashboardPage({ searchParams }) {
             <li key={stage.slug}>
               <Link
                 href={`/stage/${stage.slug}`}
-                className="lift flex min-h-16 items-center gap-4 rounded-2xl border border-line bg-ink-soft px-4 py-4 shadow-sm hover:border-gold/40 sm:gap-6"
+                className="flex min-h-16 items-center gap-4 border-b border-line px-1 py-4 hover:bg-white/[0.03] sm:gap-6"
               >
                 <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/30 font-display text-lg tabular-nums text-gold">
                   {String(stage.id).padStart(2, "0")}

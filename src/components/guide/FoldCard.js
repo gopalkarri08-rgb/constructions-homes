@@ -6,7 +6,7 @@ import { useState } from "react";
 export default function FoldCard({ icon: Icon, title, summary, children, className = "" }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className={`rounded-2xl border px-4 py-3 ${className}`}>
+    <section className={`max-w-prose border-b border-white/10 py-3 ${className}`}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
