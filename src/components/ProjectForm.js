@@ -20,7 +20,9 @@ function Field({ label, children, hint }) {
 export default function ProjectForm({
   initial,
   states,
-  floors,
+  stories,
+  foundations,
+  climateZones,
   buildTypes,
   budgets,
   stages,
@@ -32,7 +34,7 @@ export default function ProjectForm({
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={nextPath || "/dashboard"} />
-      <Field label="House name" hint="A name you will recognise. The plot address is fine.">
+      <Field label="House name" hint="A name you will recognize. The street address is fine.">
         <input
           className={fieldClass}
           name="name"
@@ -44,7 +46,7 @@ export default function ProjectForm({
         />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="City or town">
+        <Field label="City">
           <input
             className={fieldClass}
             name="city"
@@ -66,41 +68,75 @@ export default function ProjectForm({
           </select>
         </Field>
       </div>
-      <Field label="Plot size" hint="Square feet. Leave blank if you do not know it yet.">
+      <fieldset>
+        <legend className="text-sm text-cream">Foundation</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          {foundations.map((item) => (
+            <label
+              key={item.id}
+              className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold"
+            >
+              <input
+                className="sr-only"
+                type="radio"
+                name="foundation_type"
+                value={item.id}
+                defaultChecked={house.foundation_type === item.id}
+                required
+              />
+              {item.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Field
+        label="IECC climate zone"
+        hint="Optional. Look up your county on the Department of Energy climate-zone map. A zone number is enough. Leave it blank if you are not sure."
+      >
+        <select className={fieldClass} name="climate_zone" defaultValue={house.climate_zone || ""}>
+          <option value="">Not sure</option>
+          {climateZones.map((zone) => (
+            <option key={zone} value={zone}>
+              Zone {zone}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Home size" hint="Finished square feet. Leave blank if you do not know it yet.">
         <input
           className={fieldClass}
-          name="plot_size_sqft"
+          name="home_size_sqft"
           inputMode="numeric"
-          min={100}
-          max={100000}
-          defaultValue={house.plot_size_sqft ?? ""}
-          placeholder="1200"
+          min={200}
+          max={20000}
+          defaultValue={house.home_size_sqft ?? ""}
+          placeholder="2400"
         />
       </Field>
       <fieldset>
-        <legend className="text-sm text-cream">Floors</legend>
-        <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {floors.map((floor) => (
+        <legend className="text-sm text-cream">Stories</legend>
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {stories.map((item) => (
             <label
-              key={floor}
+              key={item.id}
               className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold"
             >
               <input
                 className="sr-only"
                 type="radio"
-                name="floors"
-                value={floor}
-                defaultChecked={house.floors === floor}
+                name="stories"
+                value={item.id}
+                defaultChecked={house.stories === item.id}
                 required
               />
-              {floor}
+              {item.label}
             </label>
           ))}
         </div>
       </fieldset>
       <fieldset>
         <legend className="text-sm text-cream">What are you building?</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid gap-2">
           {buildTypes.map((type) => (
             <label
               key={type.id}
@@ -157,14 +193,14 @@ export default function ProjectForm({
           ))}
         </div>
       </fieldset>
-      <Field label="Rough budget" hint="Rupees for the whole house. Leave blank if you are not sure.">
+      <Field label="Rough budget" hint="Dollars for the whole project. Leave blank if you are not sure.">
         <input
           className={fieldClass}
-          name="budget_inr"
+          name="budget_usd"
           inputMode="numeric"
-          min={100000}
-          defaultValue={house.budget_inr ?? ""}
-          placeholder="4500000"
+          min={10000}
+          defaultValue={house.budget_usd ?? ""}
+          placeholder="650000"
         />
       </Field>
       {state?.error ? (

@@ -31,7 +31,7 @@ export default function SkipStep({ stageSlug, subStageSlug, initial = false }) {
         type="button"
         onClick={toggle}
         disabled={pending}
-        className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm text-cream hover:border-gold/40 disabled:opacity-60"
+        className="inline-flex h-11 items-center rounded-full border border-line px-4 text-sm text-cream hover:border-gold/40 disabled:opacity-60"
       >
         {skipped ? "Undo skip" : "Skip this step"}
       </button>

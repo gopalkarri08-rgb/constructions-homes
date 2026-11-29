@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { formatInr, PLANS } from "@/lib/plans";
+import { formatMoney, PLANS } from "@/lib/plans";
 
 export default function StageChoice({ stages, signedIn, paymentsReady }) {
   const [slug, setSlug] = useState(stages[0]?.slug ?? "");
@@ -11,7 +12,7 @@ export default function StageChoice({ stages, signedIn, paymentsReady }) {
   const plan = PLANS.stage;
 
   return (
-    <article className="flex h-full flex-col rounded-lg border border-line bg-ink-soft p-6 sm:p-7">
+    <article className="lift flex h-full flex-col rounded-2xl border border-line bg-ink-soft p-6 shadow-sm sm:p-7">
       <p className="invisible text-[0.68rem] uppercase tracking-[0.18em]" aria-hidden="true">
         Recommended
       </p>
@@ -19,7 +20,7 @@ export default function StageChoice({ stages, signedIn, paymentsReady }) {
         {plan.name}
       </h3>
       <p className="mt-5 font-display text-5xl font-semibold tracking-[-0.03em] text-cream">
-        {formatInr(plan.priceInr)}
+        {formatMoney(plan.price)}
       </p>
       <p className="mt-2 text-sm text-gold">{plan.cadence}</p>
       <p className="mt-4 text-sm leading-relaxed text-cream-dim">{plan.summary}</p>
@@ -41,9 +42,10 @@ export default function StageChoice({ stages, signedIn, paymentsReady }) {
       {paymentsReady ? (
         <Link
           href={href}
-          className="mt-auto inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm text-cream hover:border-gold/40"
+          className="mt-auto inline-flex h-12 items-center justify-center gap-1 rounded-full border border-line px-5 text-sm text-cream hover:border-gold/40"
         >
           Choose this stage
+          <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       ) : (
         <p className="mt-auto inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm text-cream-dim">

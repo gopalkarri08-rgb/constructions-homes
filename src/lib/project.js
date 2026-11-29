@@ -4,11 +4,14 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 export {
   BUDGETS,
   BUILD_TYPES,
-  FLOORS,
-  INDIAN_STATES,
+  CLIMATE_ZONES,
+  FOUNDATIONS,
+  STORIES,
+  US_STATES,
   budgetLabel,
   buildTypeLabel,
-  formatInr,
+  formatUsd,
+  foundationLabel,
   projectLine,
 } from "@/lib/project-options";
 
@@ -18,7 +21,7 @@ export async function getProject(userId) {
   const { data, error } = await supabase
     .from("projects")
     .select(
-      "id, name, city, state, plot_size_sqft, floors, construction_type, current_stage_slug, budget_preference, budget_inr",
+      "id, name, city, state, home_size_sqft, stories, foundation_type, climate_zone, construction_type, current_stage_slug, budget_preference, budget_usd",
     )
     .eq("user_id", userId)
     .maybeSingle();

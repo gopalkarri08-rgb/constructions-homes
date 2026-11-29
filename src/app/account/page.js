@@ -63,17 +63,17 @@ export default async function AccountPage() {
           .
         </p>
       ) : (
-        <ul className="mt-5 max-w-2xl divide-y divide-line border-y border-line">
+        <ul className="mt-5 grid max-w-2xl gap-3">
           {viewer.memberships.map((membership) => {
             const stage = membership.stage_slug ? getPublicStage(membership.stage_slug) : null;
             const when = formatWhen(membership.expires_at);
             return (
-              <li key={membership.id} className="py-4">
-                <p className="text-cream">
+              <li key={membership.id} className="rounded-2xl border border-line bg-ink-soft px-4 py-4 shadow-sm">
+                <p className="font-display text-2xl text-cream">
                   {planName(membership.plan)}
                   {stage ? ` · ${stage.title}` : ""}
                 </p>
-                <p className="mt-1 text-sm text-cream-dim">
+                <p className="mt-2 inline-flex rounded-full border border-gold/30 px-2 py-0.5 text-xs uppercase tracking-[0.14em] text-gold">
                   {membership.status}
                   {when ? ` · until ${when}` : ""}
                 </p>

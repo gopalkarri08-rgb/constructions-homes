@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
 import Container from "./Container";
 
 export default function Footer({ user }) {
@@ -30,16 +31,17 @@ export default function Footer({ user }) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-cream-dim hover:text-cream"
+              className="text-sm text-cream-dim underline decoration-transparent underline-offset-4 hover:text-cream hover:decoration-current"
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <p className="mt-8 max-w-2xl text-sm leading-relaxed text-cream-dim">
-          General guidance for a typical RCC-framed independent house in India.
-          Your soil report, structural drawings, and local building rules govern
-          the site. The stage standards are for members.
+        <p className="mt-8 max-w-2xl text-sm leading-relaxed text-cream-dim">{WOOD_FRAME_NOTE}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream-dim">
+          Account and project details are used to personalize the guide. We do not
+          sell them.
         </p>
         <p className="mt-6 text-xs tracking-wide text-cream-dim">
           © 2026 Constructions.homes

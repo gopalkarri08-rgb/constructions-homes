@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { publicStages } from "@/data/stages-public";
-import { formatInr, PLANS } from "@/lib/plans";
+import { formatMoney, PLANS } from "@/lib/plans";
 import StageChoice from "./StageChoice";
 
 function destination(plan, signedIn) {
@@ -11,7 +12,7 @@ function destination(plan, signedIn) {
 function FixedPlan({ plan, signedIn, ready, featured = false }) {
   return (
     <article
-      className={`flex h-full flex-col rounded-lg border bg-ink-soft p-6 sm:p-7 ${
+      className={`lift flex h-full flex-col rounded-2xl border bg-ink-soft p-6 shadow-sm sm:p-7 ${
         featured ? "border-gold/70" : "border-line"
       }`}
     >
@@ -25,20 +26,21 @@ function FixedPlan({ plan, signedIn, ready, featured = false }) {
         {plan.name}
       </h3>
       <p className="mt-5 font-display text-5xl font-semibold tracking-[-0.03em] text-cream">
-        {formatInr(plan.priceInr)}
+        {formatMoney(plan.price)}
       </p>
       <p className="mt-2 text-sm text-gold">{plan.cadence}</p>
       <p className="mt-4 text-sm leading-relaxed text-cream-dim">{plan.summary}</p>
       {ready ? (
         <Link
           href={destination(plan.id, signedIn)}
-          className={`mt-auto inline-flex h-12 items-center justify-center rounded-full px-5 text-sm font-medium ${
+          className={`mt-auto inline-flex h-12 items-center justify-center gap-1 rounded-full px-5 text-sm font-medium shadow-sm ${
             featured
               ? "bg-cream text-ink hover:bg-gold-bright"
               : "border border-line text-cream hover:border-gold/40"
           }`}
         >
           {signedIn ? "Continue" : "Sign up to continue"}
+          <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       ) : (
         <p className="mt-auto inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm text-cream-dim">

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/session";
 import { getRazorpay } from "@/lib/billing";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { isPlanId, PLANS } from "@/lib/plans";
+import { isPlanId, paymentCurrency, PLANS } from "@/lib/plans";
 import { getPublicStage, isStageSlug } from "@/data/stages-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -70,14 +70,16 @@ export async function POST(request) {
         mode: "subscription",
         keyId: process.env.RAZORPAY_KEY_ID,
         subscriptionId: subscription.id,
+        currency: paymentCurrency(),
         description,
       });
     }
 
-    const amount = PLANS[plan].amountPaise;
+    const amount = PLANS[plan].amountMinor;
+    const currency = paymentCurrency();
     const order = await razorpay.orders.create({
       amount,
-      currency: "INR",
+      currency,
       receipt: `ch_${viewer.user.id.slice(0, 8)}_${Date.now()}`.slice(0, 40),
       notes: {
         user_id: viewer.user.id,
@@ -91,7 +93,7 @@ export async function POST(request) {
       keyId: process.env.RAZORPAY_KEY_ID,
       orderId: order.id,
       amount,
-      currency: "INR",
+      currency,
       description,
     });
   } catch {

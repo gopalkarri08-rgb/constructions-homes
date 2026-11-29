@@ -1,6 +1,7 @@
 import { Fraunces, Outfit } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import RouteProgress from "@/components/RouteProgress";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
 
@@ -25,15 +26,15 @@ export const metadata = {
     template: "%s · Constructions.homes",
   },
   description:
-    "Independent, practical guidance for people building an independent house in India. We don't build your house. We help you understand how your house should be built.",
+    "An independent stage-by-stage guide for US custom-home owners. We don't build your house. We help you understand how your house should be built.",
   applicationName: "Constructions.homes",
   openGraph: {
     type: "website",
-    locale: "en_IN",
+    locale: "en_US",
     siteName: "Constructions.homes",
     title: "Constructions.homes",
     description:
-      "Independent, practical guidance for people building an independent house in India.",
+      "An independent stage-by-stage guide that helps US homeowners understand what should be done, why, and how to verify it.",
   },
 };
 
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }) {
         >
           Skip to content
         </a>
+        <RouteProgress />
         <Header user={viewer.user} />
         <main id="content" className="flex-1">
           {children}

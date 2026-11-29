@@ -1,73 +1,73 @@
 /**
  * Public stage catalogue.
- * Titles and teasers only. The standards, checklists, and red flags live in
+ * Titles and teasers only. The checklists and red flags live in
  * src/content/stages, which is server-only and must not be imported here.
  */
 
 export const publicStages = [
   {
     id: 1,
-    slug: "structural-construction",
+    slug: "site-preparation-foundation",
     icon: "structure",
-    title: "Structural Construction",
+    title: "Site Preparation & Foundation",
     teaser:
-      "The frame of the house: foundations, columns, beams, and slabs. Members learn what to look at before the concrete is poured.",
+      "Clearing, excavation, footings, and the foundation: slab-on-grade, crawlspace, or full basement. Members learn what to confirm before the frame starts.",
   },
   {
     id: 2,
-    slug: "masonry-concealed-services",
-    icon: "masonry",
-    title: "Masonry + Concealed Services",
+    slug: "framing",
+    icon: "woodwork",
+    title: "Framing",
     teaser:
-      "Walls go up, and the pipes and wires go inside them. Members see what to confirm before plaster covers the work.",
+      "Floors, walls, headers, shear walls, and the roof structure. Members see the frame while it is still open.",
   },
   {
     id: 3,
-    slug: "plastering",
-    icon: "plaster",
-    title: "Plastering",
+    slug: "dry-in",
+    icon: "openings",
+    title: "Dry-In",
     teaser:
-      "The coat that has to make the walls true. Members get the checks for this stage, while the surface can still be corrected.",
+      "Roofing, the weather-resistive barrier, windows, exterior doors, and flashing. Members learn what “dried in” should actually mean.",
   },
   {
     id: 4,
-    slug: "flooring-tiles",
-    icon: "flooring",
-    title: "Flooring / Tiles",
+    slug: "mep-rough-in",
+    icon: "masonry",
+    title: "Mechanical Rough-Ins",
     teaser:
-      "Levels and slopes you live with every day. Members see how to judge a floor before it is grouted and closed.",
+      "Plumbing, electrical, and HVAC while the walls are open, and the rough-in inspections that should pass before they close.",
   },
   {
     id: 5,
-    slug: "doors-windows",
-    icon: "openings",
-    title: "Doors & Windows",
+    slug: "insulation-air-sealing",
+    icon: "plaster",
+    title: "Insulation & Air Sealing",
     teaser:
-      "Openings that have to stay square and keep the rain out. Members get the points to check on frames, sills, and glass.",
+      "Air sealing first, then insulation matched to the climate zone. Members see the checks before drywall covers them.",
   },
   {
     id: 6,
-    slug: "interior-woodwork",
-    icon: "woodwork",
-    title: "Interior Woodwork",
+    slug: "drywall",
+    icon: "paint",
+    title: "Drywall",
     teaser:
-      "Kitchens and storage in a humid climate. Members see what to insist on before the shutters are fixed.",
+      "Hang, tape, mud, sand, and prime. Members learn the difference between finish levels before paint goes on.",
   },
   {
     id: 7,
-    slug: "painting",
-    icon: "paint",
-    title: "Painting",
+    slug: "interior-finishes",
+    icon: "flooring",
+    title: "Interior Finishes",
     teaser:
-      "The finish depends on the wall underneath. Members learn when a new house is actually ready for paint.",
+      "Cabinets, flooring, paint, trim, fixtures, and appliances. Members see where allowances and change orders usually show up.",
   },
   {
     id: 8,
-    slug: "final-fittings-handover",
+    slug: "exterior-handover",
     icon: "handover",
-    title: "Final Fittings & Handover",
+    title: "Exterior Finishes & Handover",
     teaser:
-      "Taps, switches, and the papers that should change hands. Members get the walk-through before the last payment.",
+      "Siding, grading, final inspections, the certificate of occupancy, the punch list, and the warranties that should change hands.",
   },
 ];
 

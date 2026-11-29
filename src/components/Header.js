@@ -81,7 +81,7 @@ export default function Header({ user }) {
                     key={link.href}
                     href={link.href}
                     aria-current={current ? "page" : undefined}
-                    className={`text-sm tracking-wide ${
+                    className={`text-sm tracking-wide underline decoration-transparent underline-offset-4 hover:decoration-current ${
                       current ? "text-cream" : "text-cream-dim hover:text-cream"
                     }`}
                   >

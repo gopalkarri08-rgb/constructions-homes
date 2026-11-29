@@ -1,4 +1,5 @@
 import "server-only";
+import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 
 /**
  * Single adapter for the stage assistant.
@@ -15,5 +16,5 @@ export async function assist(_input) {
 }
 
 function placeholder() {
-  return { reply: "AI assistant coming soon" };
+  return { reply: `AI assistant coming soon. ${EDUCATIONAL_DISCLAIMER}` };
 }

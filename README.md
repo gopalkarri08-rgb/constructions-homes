@@ -1,6 +1,6 @@
 # Constructions.homes
 
-Independent guidance for people building an independent house in India. The public site explains the problem and shows the eight stages as glimpses. The standards, checklists, and red flags open only for a logged-in member whose plan covers that stage.
+Independent guidance for people building a custom home in the United States. The public site explains the problem and shows the eight wood-frame stages as glimpses. The checklists and red flags open only for a logged-in member whose plan covers that stage.
 
 ## Membership setup
 
@@ -16,7 +16,8 @@ Run the SQL migration, then set the environment variables below in `.env.local` 
 | `RAZORPAY_KEY_ID` | Razorpay key id (`rzp_test_…` in test mode). Sent to Checkout only after a server route creates an order. |
 | `RAZORPAY_KEY_SECRET` | Server-only. Creates orders and subscriptions, and checks payment signatures. |
 | `RAZORPAY_WEBHOOK_SECRET` | Server-only. Verifies `X-Razorpay-Signature` on the webhook. |
-| `RAZORPAY_MONTHLY_PLAN_ID` | Razorpay plan id for the ₹999 monthly subscription. |
+| `RAZORPAY_MONTHLY_PLAN_ID` | Razorpay plan id for the $59 monthly subscription. Recreate this plan in USD. An existing INR plan id will not charge $59. |
+| `NEXT_PUBLIC_PAYMENT_CURRENCY` | Optional. Defaults to `USD`. Orders use this currency and the minor-unit amounts in `src/lib/plans.js`. |
 | `ASSIST_PROVIDER` | Optional. Leave empty for now. Later set to `openai` or `gemini` when that adapter is implemented. The assistant route still replies “AI assistant coming soon”. |
 
 ### Database migration
@@ -31,7 +32,11 @@ That creates `profiles`, `memberships`, and `payments`.
 
 `supabase/migrations/20261122120000_user_step_skips.sql` stores which optional steps a member skipped. Apply it on Supabase project `cshlyxsmzxmvorpjsvpy` only when the plain-steps pull request merges, not before. Members can read and write only their own rows. Row level security lets a user read only their own rows. There are no insert or update policies for signed-in users. Membership and payment writes go through the service role. A profile row is created by a security-definer trigger from the name and location collected at email signup.
 
-`supabase/migrations/20261122180000_projects.sql` stores one house per member: name, city, state, plot size, floors, new-build or renovation, current stage, budget preference, and an optional rupee budget. Apply it on the same Supabase project only when the project-setup pull request merges. Members can read and write only their own row. Product options on material steps use the city and the budget preference. Sample local prices in `src/lib/prices/indiamart.js` are not live IndiaMart quotes.
+`supabase/migrations/20261122180000_projects.sql` stores one house per member.
+
+`supabase/migrations/20261129120000_us_house_profile.sql` adds US fields: foundation type, optional IECC climate zone, stories, home size, and a dollar budget. It keeps existing rows, users, and memberships. Old stage slugs are left in the check and skip tables and simply do not match a current stage. Apply it on Supabase project `cshlyxsmzxmvorpjsvpy` only when the US-market pull request merges.
+
+Razorpay stays in place. USD charges need international payments enabled on the Razorpay account. Do not change the live key id or secret. Create a new monthly plan for $59 and put that id in `RAZORPAY_MONTHLY_PLAN_ID`. One-time orders use `NEXT_PUBLIC_PAYMENT_CURRENCY` (default `USD`) and amounts in minor units: $399 is `39900`, $49 is `4900`.
 
 ### Supabase redirect URLs
 
@@ -47,7 +52,7 @@ Email confirmation and password reset both return to `/auth/callback`. Google si
 
 ### Razorpay
 
-Create a test-mode key pair and a monthly plan for ₹999. Put the plan id in `RAZORPAY_MONTHLY_PLAN_ID`.
+Create a test-mode key pair and a monthly plan for $59 in USD. Put the plan id in `RAZORPAY_MONTHLY_PLAN_ID`. Enable international payments before a live USD charge. Existing INR plan ids should not be reused.
 
 Webhook URL:
 

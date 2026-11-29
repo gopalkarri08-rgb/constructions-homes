@@ -1,38 +1,45 @@
 import "server-only";
 import { publicStages } from "@/data/stages-public";
 import { checkKey } from "@/lib/check-key";
-import { stage as doors } from "./stages/doors-windows";
-import { stage as handover } from "./stages/final-fittings-handover";
-import { stage as flooring } from "./stages/flooring-tiles";
-import { stage as woodwork } from "./stages/interior-woodwork";
-import { stage as masonry } from "./stages/masonry-concealed-services";
-import { stage as painting } from "./stages/painting";
-import { stage as plaster } from "./stages/plastering";
 import { assertProductMap } from "./products";
-import { stepExtras } from "./step-extras";
-import { stage as structural } from "./stages/structural-construction";
+import { stage as dryIn } from "./stages/dry-in";
+import { stage as drywall } from "./stages/drywall";
+import { stage as exterior } from "./stages/exterior-handover";
+import { stage as framing } from "./stages/framing";
+import { stage as insulation } from "./stages/insulation-air-sealing";
+import { stage as finishes } from "./stages/interior-finishes";
+import { stage as mep } from "./stages/mep-rough-in";
+import { stage as foundation } from "./stages/site-preparation-foundation";
 
-const trees = [structural, masonry, plaster, flooring, doors, woodwork, painting, handover];
+const trees = [foundation, framing, dryIn, mep, insulation, drywall, finishes, exterior];
 
 const bySlug = new Map(trees.map((stage) => [stage.slug, stage]));
 const allItemSlugs = new Set();
 
+const briefLists = ["why", "checklist", "redFlags", "questions", "materials", "assistantQuestions"];
+
 for (const stage of publicStages) {
   const tree = bySlug.get(stage.slug);
   if (!tree) throw new Error(`Missing content for ${stage.slug}`);
+  const brief = tree.brief;
+  if (!brief) throw new Error(`Missing stage brief for ${stage.slug}`);
+  for (const key of ["happens", "best", "minimum", "duration"]) {
+    if (!brief[key] || brief[key].length < 40) throw new Error(`Thin ${key} on ${stage.slug}`);
+  }
+  for (const key of briefLists) {
+    if (!Array.isArray(brief[key]) || brief[key].length < 2) {
+      throw new Error(`Missing ${key} on ${stage.slug}`);
+    }
+  }
   const subSlugs = new Set();
   for (const subStage of tree.subStages) {
     if (subSlugs.has(subStage.slug)) {
       throw new Error(`Duplicate sub-stage ${subStage.slug} in ${stage.slug}`);
     }
     subSlugs.add(subStage.slug);
-    const extra = stepExtras[subStage.slug];
-    if (!extra || !Array.isArray(extra.why) || extra.why.length < 2 || extra.why.length > 4) {
+    if (!Array.isArray(subStage.why) || subStage.why.length < 2 || subStage.why.length > 4) {
       throw new Error(`Step ${subStage.slug} needs 2 to 4 'why' points`);
     }
-    subStage.why = extra.why;
-    subStage.optional = Boolean(extra.optional);
-    subStage.timeHint = extra.timeHint || "";
     const itemSlugs = new Set();
     for (const entry of subStage.items) {
       if (itemSlugs.has(entry.slug)) {

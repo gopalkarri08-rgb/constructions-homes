@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getPublicStage } from "@/data/stages-public";
-import { buildTypeLabel, formatInr, projectLine } from "@/lib/project-options";
+import { buildTypeLabel, formatUsd, foundationLabel, projectLine } from "@/lib/project-options";
 
 export default function HouseSummary({ project }) {
   if (!project) {
@@ -23,9 +23,10 @@ export default function HouseSummary({ project }) {
   const stage = project.current_stage_slug ? getPublicStage(project.current_stage_slug) : null;
   const facts = [
     buildTypeLabel(project.construction_type),
-    project.plot_size_sqft ? `${Number(project.plot_size_sqft).toLocaleString("en-IN")} sq ft` : "",
+    foundationLabel(project.foundation_type),
+    project.home_size_sqft ? `${Number(project.home_size_sqft).toLocaleString("en-US")} sq ft` : "",
     project.city && project.state ? `${project.city}, ${project.state}` : project.city,
-    project.budget_inr ? formatInr(project.budget_inr) : "",
+    project.budget_usd ? formatUsd(project.budget_usd) : "",
   ].filter(Boolean);
 
   return (

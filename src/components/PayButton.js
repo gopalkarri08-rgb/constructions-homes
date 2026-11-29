@@ -98,8 +98,11 @@ export default function PayButton({ plan, stageSlug, label }) {
         type="button"
         onClick={onClick}
         disabled={pending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cream px-6 text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cream px-6 text-sm font-medium text-ink shadow-sm hover:bg-gold-bright disabled:opacity-60"
       >
+        {pending ? (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" aria-hidden />
+        ) : null}
         {pending ? "Opening payment…" : label}
       </button>
       {error ? (

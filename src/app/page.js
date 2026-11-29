@@ -1,4 +1,16 @@
 import Link from "next/link";
+import {
+  Banknote,
+  Check,
+  EyeOff,
+  FileWarning,
+  Hammer,
+  ListChecks,
+  Paintbrush,
+  ScrollText,
+  ShieldAlert,
+  X,
+} from "lucide-react";
 import Container from "@/components/Container";
 import GlimpseCard from "@/components/GlimpseCard";
 import PlanCards from "@/components/PlanCards";
@@ -10,51 +22,72 @@ import { getViewer } from "@/lib/session";
 export const metadata = pageMeta({
   title: "Constructions.homes — Make sure it's done right",
   description:
-    "Clear, independent guidance at every stage of building an independent house in India, so you can build with clarity and confidence.",
+    "An independent stage-by-stage guide that helps US homeowners understand what should be done, why, and how to verify it.",
   path: "/",
   absolute: true,
 });
 
 const problems = [
   {
-    title: "No independent advice",
-    text: "The person explaining the work is usually the person being paid to do it. There is no one on your side of the table.",
+    title: "Change orders after the fact",
+    text: "The price arrives after the work has started, when saying no is expensive.",
+    icon: FileWarning,
   },
   {
-    title: "Only the contractor's word",
-    text: "You are asked to accept a sentence in place of a standard. If you have not built before, you cannot yet tell a careful answer from a convenient one.",
+    title: "Scopes that skip the hard parts",
+    text: "The contract names rooms, not flashing, air sealing, or who pays when an allowance runs out.",
+    icon: ScrollText,
   },
   {
-    title: "No picture of what good looks like",
-    text: "Each stage has a look when it is done properly, and a different look when it will only pass until it is covered. Most owners are never shown the difference.",
+    title: "No visibility while the walls are open",
+    text: "Framing and rough-in disappear under drywall, often before you have walked them.",
+    icon: EyeOff,
   },
   {
-    title: "Defects found after the finish",
-    text: "Thin cover on the steel, a wet room without a real waterproof layer, a floor that falls the wrong way. These stay hidden until plaster and tiles are on.",
+    title: "Drywall with no finish level",
+    text: "A Level 4 wall is not a Level 5 wall. If the bid is silent, the argument starts after paint.",
+    icon: Paintbrush,
   },
   {
-    title: "Rework eats the budget",
-    text: "The overrun is rarely the first bill. It is the second one: breaking finished work to reach the mistake underneath.",
+    title: "Draws that outrun the inspections",
+    text: "Paying for “framing complete” before the shear walls are checked gives up your leverage.",
+    icon: Banknote,
   },
 ];
 
 const answers = [
   {
     title: "Stage by stage",
-    text: "Eight stages, in the order an independent house is usually built. You read the one you are about to pay for, not a general essay about houses.",
+    text: "Eight stages, in build order. Read the one you are about to pay for.",
+    icon: Hammer,
   },
   {
     title: "Best practice, and the minimum",
-    text: "What careful work looks like, set beside the line you should still insist on. One is the aim. The other is where you stop and ask.",
+    text: "The aim, and the line where you stop and ask.",
+    icon: Check,
   },
   {
-    title: "A checklist for the open work",
-    text: "Each stage has a list meant to be walked while the steel, the pipes, or the waterproofing can still be seen.",
+    title: "A checklist while the work is open",
+    text: "Walk it while the frame, the rough-in, or the flashing can still be seen.",
+    icon: ListChecks,
   },
   {
-    title: "Red flags, before they are buried",
-    text: "The specific things that should pause the next payment, written so you can raise them while a repair is still cheap.",
+    title: "Red flags before the next draw",
+    text: "Pause the payment while a repair is still cheap.",
+    icon: ShieldAlert,
   },
+];
+
+const dos = [
+  "Walk the open work before it is covered.",
+  "Hold a draw until the inspection is signed.",
+  "Write the change order before the work starts.",
+];
+
+const donts = [
+  "Pay for a stage you have not seen.",
+  "Treat a verbal allowance as the spec.",
+  "Let drywall start on a failed rough-in.",
 ];
 
 export default async function Home() {
@@ -67,19 +100,33 @@ export default async function Home() {
         <Container className="py-14 sm:py-20 lg:py-24">
           <p className="flex items-center gap-3 text-[0.72rem] uppercase tracking-[0.2em] text-gold">
             <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
-            Independent houses in India
+            US custom homes and major renovations
           </p>
           <h1 className="mt-5 max-w-3xl text-balance font-display text-[2.55rem] font-semibold leading-[1.06] tracking-[-0.025em] text-cream sm:text-6xl lg:text-[4.35rem]">
-            Most homeowners build only once. Make sure it&apos;s done right.
+            Building a custom home? Know exactly what should happen at every stage.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream-dim">
-            Clear, independent guidance at every stage — so you can build with
-            clarity and confidence.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream">
+            Most homeowners build only once. Make sure it&apos;s done right.
           </p>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-cream-dim">
+            An independent stage-by-stage guide that helps US homeowners understand
+            what should be done, why it should be done that way, and how to verify
+            it, so they stay informed and in control.
+          </p>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {["8 stages", "Wood frame", "IRC + local practice", "From $49"].map((chip) => (
+              <li
+                key={chip}
+                className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1.5 text-sm text-gold"
+              >
+                {chip}
+              </li>
+            ))}
+          </ul>
           <div className="mt-8">
             <Link
               href="/signup"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-cream px-7 text-sm font-medium tracking-wide text-ink transition hover:bg-gold-bright"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-cream px-7 text-sm font-medium tracking-wide text-ink shadow-lg hover:bg-gold-bright"
             >
               Get Started
             </Link>
@@ -96,18 +143,26 @@ export default async function Home() {
           >
             You will hear a lot. Very little of it is independent.
           </h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-2">
-            {problems.map((item, index) => (
-              <li key={item.title} className="border-t border-line pt-5">
-                <p className="font-display text-2xl tabular-nums text-gold">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
-                  {item.title}
-                </h3>
-                <p className="mt-2 max-w-md text-base leading-7 text-cream-dim">{item.text}</p>
-              </li>
-            ))}
+          <ol className="mt-10 grid gap-4 md:grid-cols-2">
+            {problems.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.title} className="rounded-2xl border border-line bg-ink-soft p-5 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#e7a08f]/15 text-[#e7a08f]">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="font-display text-sm tabular-nums text-gold">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 max-w-md text-base leading-7 text-cream-dim">{item.text}</p>
+                </li>
+              );
+            })}
           </ol>
         </Container>
       </section>
@@ -122,25 +177,55 @@ export default async function Home() {
             A standard you can take to site.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-cream-dim">
-            We don&apos;t appoint the contractor and we don&apos;t sell the
+            We don&apos;t hire the builder and we don&apos;t sell the
             material. The membership is the guidance: what to aim for, what is
             still acceptable, what to check, and what should make you pause.
           </p>
-          <ol className="mt-10 divide-y divide-line border-y border-line">
-            {answers.map((item, index) => (
-              <li key={item.title} className="grid gap-3 py-6 sm:grid-cols-[5rem_1fr] sm:gap-8">
-                <p className="font-display text-2xl tabular-nums text-gold">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <div>
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
+          <ol className="mt-10 grid gap-4 sm:grid-cols-2">
+            {answers.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.title} className="rounded-2xl border border-[#9dccb0]/30 bg-[#9dccb0]/10 p-5">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#9dccb0]/40 text-[#9dccb0]">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="text-xs uppercase tracking-[0.16em] text-[#9dccb0]">
+                      Step {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
                     {item.title}
                   </h3>
-                  <p className="mt-2 max-w-2xl text-base leading-7 text-cream-dim">{item.text}</p>
-                </div>
-              </li>
-            ))}
+                  <p className="mt-2 max-w-prose text-base leading-7 text-cream-dim">{item.text}</p>
+                </li>
+              );
+            })}
           </ol>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <section className="rounded-2xl border border-[#9dccb0]/40 bg-ink-soft p-5">
+              <h3 className="font-display text-2xl text-[#9dccb0]">Do</h3>
+              <ul className="mt-4 space-y-3">
+                {dos.map((line) => (
+                  <li key={line} className="flex gap-3 text-base leading-6 text-cream">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#9dccb0]" aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="rounded-2xl border border-[#e7a08f]/40 bg-ink-soft p-5">
+              <h3 className="font-display text-2xl text-[#e7a08f]">Don&apos;t</h3>
+              <ul className="mt-4 space-y-3">
+                {donts.map((line) => (
+                  <li key={line} className="flex gap-3 text-base leading-6 text-cream">
+                    <X className="mt-0.5 h-5 w-5 shrink-0 text-[#e7a08f]" aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </Container>
       </section>
 
@@ -151,8 +236,9 @@ export default async function Home() {
             The path of the work. The detail is for members.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-cream-dim">
-            These cards name the stage. The standard, the checklist, and the red
-            flags open with a membership that covers it.
+            These cards name the stage. The checklist and the red flags open with a
+            membership that covers it. The notes assume standard US wood-frame
+            construction. Local codes vary by state and municipality.
           </p>
           <ul className="mt-10 grid gap-4 md:grid-cols-2">
             {publicStages.map((stage) => (

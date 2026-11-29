@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AssistantPanel from "@/components/guide/AssistantPanel";
+import InfoStrip from "@/components/guide/InfoStrip";
 import MemberColumn from "@/components/guide/MemberColumn";
 import ProgressMeter from "@/components/guide/ProgressMeter";
-import StageSteps from "@/components/guide/StageSteps";
+import StageBoard from "@/components/guide/StageBoard";
 import LockedStage from "@/components/LockedStage";
 import { getPublicStage, publicStages } from "@/data/stages-public";
 import { progressFor } from "@/lib/checks";
@@ -71,7 +72,7 @@ export default async function StagePage({ params }) {
       kicker={`Stage ${String(preview.id).padStart(2, "0")}`}
       title={preview.title}
       note={projectLine(guide.project)}
-      lede="Open a step with the arrow. Then work through the checks inside it."
+      lede="Read what this stage is for, then open a step and work through the checks."
       progress={<ProgressMeter done={progress.done} total={progress.total} />}
       hint={
         nextStep
@@ -84,16 +85,13 @@ export default async function StagePage({ params }) {
       ]}
       assistant={<AssistantPanel stageSlug={preview.slug} scopeLabel={preview.title} />}
     >
+      <InfoStrip />
       {!checks.ready ? (
         <p className="mb-4 text-sm text-cream-dim">
-          Ticks and skips will save once the database tables are migrated.
+          Ticks on each check save to your account once the database is connected. Until then they stay on this device.
         </p>
       ) : null}
-      <StageSteps
-        stageSlug={preview.slug}
-        steps={steps}
-        initialOpen={nextStep?.slug || steps[0]?.slug || ""}
-      />
+      <StageBoard stageSlug={preview.slug} brief={tree.brief} steps={steps} />
       <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Other stages">
         {previous ? (
           <Link href={`/stage/${previous.slug}`} className="rounded-lg border border-line px-4 py-3">

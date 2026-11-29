@@ -89,7 +89,7 @@ export async function grantFixedTerm({
     if (already) return { ok: true, duplicate: true };
   }
 
-  const months = plan === "full_pass" ? 12 : 4;
+  const months = PLANS[plan].months;
   let query = admin
     .from("memberships")
     .select("id, expires_at, status")

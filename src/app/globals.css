@@ -54,8 +54,98 @@ body {
 }
 
 a,
-button {
+button,
+summary,
+select,
+label,
+[role="tab"] {
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled,
+a[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+main a:not([class*="rounded"]):not([class*="flex"]):not([class*="inline-flex"]) {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+main a:not([class*="rounded"]):not([class*="flex"]):not([class*="inline-flex"]):hover,
+main a:not([class*="rounded"]):not([class*="flex"]):not([class*="inline-flex"]):focus-visible {
+  text-decoration-color: currentColor;
+}
+
+main a:not([class*="rounded"]):not([class*="flex"]):not([class*="inline-flex"]):visited {
+  color: #d7c4a2;
+}
+
+button,
+a[class*="rounded-full"],
+a[class*="rounded-xl"],
+a[class*="rounded-2xl"],
+a[class*="rounded-lg"] {
+  transition:
+    transform 120ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 160ms ease;
+}
+
+button:not(:disabled):active,
+a[class*="rounded-full"]:active,
+a[class*="rounded-xl"]:active,
+a[class*="rounded-2xl"]:active,
+a[class*="rounded-lg"]:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.lift {
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+}
+
+.route-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  height: 3px;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), var(--gold));
+  animation: route-slide 0.9s ease-in-out infinite;
+}
+
+@keyframes route-slide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
