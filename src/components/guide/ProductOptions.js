@@ -38,13 +38,13 @@ export default function ProductOptions({ itemSlug, project }) {
               <h3 className="font-display text-xl font-semibold text-cream">{category.title}</h3>
               <p className="mt-2 text-sm leading-6 text-cream">{category.buy}</p>
               <p className="mt-1 text-sm leading-6 text-cream-dim">{category.standard}</p>
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 grid gap-3 lg:grid-cols-3">
                 {category.brands.map((entry) => {
                   const fits = Boolean(tier) && entry.tier === tier;
                   return (
                     <li
                       key={entry.name}
-                      className={`rounded-lg px-4 py-4 ${
+                      className={`rounded-2xl px-4 py-4 ${
                         fits ? "border-2 border-gold bg-ink" : "border border-line bg-ink"
                       }`}
                     >
@@ -62,9 +62,9 @@ export default function ProductOptions({ itemSlug, project }) {
                       <p className="mt-1 text-sm leading-6 text-cream">{entry.grade}</p>
                       <p className="text-sm leading-6 text-cream-dim">{entry.standard}</p>
                       <p className="mt-2 text-sm leading-6 text-cream-dim">{entry.warranty}</p>
-                      <ul className="mt-2 space-y-1">
+                      <ul className="mt-3 flex flex-wrap gap-2">
                         {entry.features.map((feature) => (
-                          <li key={feature} className="text-sm leading-6 text-cream">
+                          <li key={feature} className="rounded-full border border-white/10 px-2.5 py-1 text-xs leading-5 text-cream">
                             {feature}
                           </li>
                         ))}

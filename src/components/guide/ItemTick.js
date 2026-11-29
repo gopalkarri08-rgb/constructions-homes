@@ -1,48 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { textStore } from "./localStore";
 
 export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = false, label }) {
-  const [on, setOn] = useState(initial);
-  const [note, setNote] = useState("");
-  const [pending, setPending] = useState(false);
+  const store = textStore(`tick:${stageSlug}:${subStageSlug}:${itemSlug}`);
+  const local = useSyncExternalStore(store.subscribe, store.get, () => null);
+  const [override, setOverride] = useState(null);
+  const on = override != null ? override : local == null ? initial : local === "1";
 
   async function toggle() {
     const next = !on;
-    setOn(next);
-    setNote("");
-    setPending(true);
+    setOverride(next);
     const response = await fetch("/api/checks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        stageSlug,
-        subStageSlug,
-        itemSlug,
-        checked: next,
-      }),
+      body: JSON.stringify({ stageSlug, subStageSlug, itemSlug, checked: next }),
     });
-    setPending(false);
-    if (!response.ok) {
-      setOn(!next);
-      const data = await response.json().catch(() => ({}));
-      setNote(data.error || "Could not save this tick.");
+    if (response.ok) {
+      store.set(null);
+      return;
     }
+    if (response.status === 503) {
+      store.set(next ? "1" : "0");
+      setOverride(null);
+      return;
+    }
+    setOverride(null);
   }
 
   return (
-    <div className="shrink-0">
-      <label className="inline-flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={on}
-          disabled={pending}
-          onChange={toggle}
-          aria-label={label}
-          className="h-5 w-5 accent-[#c6a36a]"
-        />
-      </label>
-      {note ? <p className="mt-1 max-w-xs text-xs text-[#f0cfc4]">{note}</p> : null}
-    </div>
+    <label className="inline-flex h-11 w-11 shrink-0 items-center justify-center">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={toggle}
+        aria-label={label}
+        className="h-5 w-5 accent-[#9dccb0]"
+      />
+    </label>
   );
 }

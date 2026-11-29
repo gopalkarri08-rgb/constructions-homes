@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AssistantPanel from "@/components/guide/AssistantPanel";
+import InfoStrip from "@/components/guide/InfoStrip";
+import ItemBoard from "@/components/guide/ItemBoard";
 import ItemTick from "@/components/guide/ItemTick";
 import ProductOptions from "@/components/guide/ProductOptions";
 import MemberColumn from "@/components/guide/MemberColumn";
@@ -20,18 +22,6 @@ export async function generateMetadata({ params }) {
     path: `/stage/${slug}`,
   });
 }
-
-const prose = [
-  ["what", "What it is"],
-  ["best", "What we recommend"],
-  ["minimum", "Minimum acceptable"],
-];
-
-const lists = [
-  ["howToCheck", "How to check it on site"],
-  ["redFlags", "Red flags"],
-  ["questions", "Questions to ask your builder"],
-];
 
 export default async function ItemPage({ params }) {
   const { slug, subSlug, itemSlug } = await params;
@@ -74,35 +64,27 @@ export default async function ItemPage({ params }) {
         />
       }
     >
-      <div className="mb-6 flex items-center gap-3">
+      <InfoStrip />
+      <div className="mb-6 flex min-h-11 items-center gap-2 rounded-2xl border border-[#9dccb0]/30 bg-[#9dccb0]/10 px-2">
         <ItemTick
           stageSlug={slug}
           subStageSlug={subSlug}
           itemSlug={itemSlug}
           initial={checked}
-          label={`Mark ${found.item.title} as checked`}
+          label={`Mark ${found.item.title} as verified`}
         />
-        <span className="text-sm text-cream-dim">Checked on site</span>
+        <span className="text-sm text-cream">Verified on site</span>
       </div>
-      <div className="space-y-4">
-        {prose.map(([key, label]) => (
-          <section key={key} className="rounded-lg border border-line border-l-2 border-l-[#c6a36a] bg-ink-soft px-5 py-5">
-            <h2 className="font-display text-2xl font-semibold text-cream">{label}</h2>
-            <p className="mt-3 text-base leading-7 text-cream">{found.item[key]}</p>
-          </section>
-        ))}
-        {lists.map(([key, label]) => (
-          <section key={key} className="rounded-lg border border-line bg-ink-soft px-5 py-5">
-            <h2 className="font-display text-2xl font-semibold text-cream">{label}</h2>
-            <ul className="mt-3 space-y-2">
-              {found.item[key].map((line) => (
-                <li key={line} className="text-base leading-7 text-cream">
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <ItemBoard
+        storageKey={`item-check:${slug}:${subSlug}:${itemSlug}`}
+        what={found.item.what}
+        best={found.item.best}
+        minimum={found.item.minimum}
+        howToCheck={found.item.howToCheck}
+        redFlags={found.item.redFlags}
+        questions={found.item.questions}
+      />
+      <div className="mt-6">
         <ProductOptions itemSlug={itemSlug} project={guide.project} />
       </div>
       <nav className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between" aria-label="Other items">
