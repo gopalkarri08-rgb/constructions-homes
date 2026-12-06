@@ -11,9 +11,9 @@ export const stage = {
       "Paint does not hide a bad joint. It makes the joint easier to see.",
       "This stage covers the MEP and insulation you just inspected. Do not start it early to chase a draw.",
     ],
-    best: "The board type the plans require, a stated finish level, and primer before the decorative paint, with wet areas using the board those rooms need.",
+    best: "Screws every 12 in on ceilings and 16 in on walls, a Level 4 finish (tape plus two coats) for flat paint or Level 5 for gloss, and a primer coat before two coats of color.",
     minimum:
-      "Joints are taped and coated enough that paint will not telegraph open seams, the right board is used at tubs and where fire ratings are required, and the insulation inspection is already passed.",
+      "At least 1/2 in board on walls, 5/8 in (or sag-resistant 1/2 in) on ceilings framed 24 in apart, 5/8 in Type X on a garage ceiling under rooms, and cement or glass-mat board behind shower tile.",
     checklist: [
       "Confirm insulation inspections are signed before hanging starts.",
       "Check board thickness and type: regular, moisture-resistant, or Type X where the plans say so.",

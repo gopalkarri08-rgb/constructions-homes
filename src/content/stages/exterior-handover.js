@@ -11,9 +11,9 @@ export const stage = {
       "Grade that slopes toward the foundation undoes the drainage you paid for at the start.",
       "The last draw is your leverage for the punch list. Paying it all before the walk is how small items get forgotten.",
     ],
-    best: "Siding over a sound weather barrier, grade falling away from the house, passed final inspections, a certificate of occupancy, a written punch list, and warranties in your hands.",
+    best: "At least 6 in of ground fall in the first 10 ft from the house, siding 6 in above soil, final inspection and certificate of occupancy in hand, and 5–10% held back until the punch list is closed.",
     minimum:
-      "Final inspections are passed, the certificate of occupancy is issued before you move in, and water at the foundation drains away. Cosmetic punch items are listed, not waved off.",
+      "Final inspection passed and certificate issued before move-in, smoke alarms in every bedroom and on every level, CO alarms where there is gas or an attached garage, and no paving sloping toward the house.",
     checklist: [
       "Look at siding laps and at penetrations for caulk that replaced flashing.",
       "Check that soil and hardscape slope away from the foundation.",

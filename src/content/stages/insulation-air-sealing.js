@@ -11,9 +11,9 @@ export const stage = {
       "The insulation you can see today is the insulation you will have. Drywall covers the thin spots.",
       "Energy-code inspections fail jobs that looked “mostly insulated.”",
     ],
-    best: "Air sealing at the big holes first, then insulation that meets the climate-zone targets on the plans, inspected and photographed before it is covered.",
+    best: "Big holes sealed first, then insulation at or above your zone's numbers (R-49 to R-60 in most attics), attic depth markers every 300 sq ft, and a blower-door result of 3 ACH50 or less (5 in zones 1–2).",
     minimum:
-      "The insulation inspection required in your jurisdiction is passed, and obvious holes at the attic, rim, and windows are sealed rather than stuffed.",
+      "The insulation inspection passes before drywall, with no gaps or compressed batts, the rim joist insulated like the walls, and the attic hatch insulated and weatherstripped.",
     checklist: [
       "Confirm the climate zone the permit used.",
       "Look at the attic: depth should be even, not kicked aside at the eaves.",
@@ -97,7 +97,7 @@ export const stage = {
         ),
         item(
           "check-r-value",
-          "Match the climate-zone target on the permit",
+          "Check the R-values for your climate zone",
           "The IECC sets insulation levels by climate zone, and your city may amend them. The permit forms are the number that matters.",
           "Ask for the energy compliance sheet and compare the attic, wall, and floor values to what is installed.",
           "“We always do R-38” is not a check. The form for this address is the check.",

@@ -10,6 +10,7 @@ import {
   Clock,
   HardHat,
   MessageSquare,
+  Ruler,
 } from "lucide-react";
 import ItemTick from "@/components/guide/ItemTick";
 import ProductOptions from "@/components/guide/ProductOptions";
@@ -35,6 +36,29 @@ function Bar({ done, total }) {
         <div className="h-full rounded-full bg-[#15803d] transition-all" style={{ width: `${pct}%` }} />
       </div>
       <span className="text-sm font-semibold tabular-nums text-cream">{done}/{total}</span>
+    </div>
+  );
+}
+
+/** The measurable numbers for a check or a stage, with the source in small print. */
+function Numbers({ rows, title = "The numbers" }) {
+  if (!rows?.length) return null;
+  return (
+    <div className="rounded-lg border border-line bg-ink-soft">
+      <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-sm font-semibold text-cream">
+        <Ruler className="h-4 w-4 text-gold" aria-hidden /> {title}
+      </p>
+      <dl className="divide-y divide-line">
+        {rows.map((row) => (
+          <div key={row.label} className="grid gap-0.5 px-4 py-2.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
+            <dt className="text-sm text-cream-dim">{row.label}</dt>
+            <dd>
+              <span className="text-sm font-semibold text-cream">{row.value}</span>
+              {row.note ? <span className="mt-0.5 block text-xs text-cream-dim">{row.note}</span> : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -73,6 +97,7 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
               <p className="mt-1.5 text-sm leading-6 text-cream">{item.minimum}</p>
             </div>
           </div>
+          <Numbers rows={item.numbers} />
           <div>
             <p className="text-sm font-semibold text-cream">How to check</p>
             <ul className="mt-2 space-y-1.5">
@@ -219,6 +244,14 @@ export default async function StageWorkspace({ guide }) {
                 <p className="mt-1.5 text-sm leading-6 text-cream">{brief.minimum}</p>
               </div>
             </div>
+            {tree.keyNumbers?.length ? (
+              <div className="mt-5">
+                <Numbers rows={tree.keyNumbers} title="Key numbers for this stage" />
+                <p className="mt-2 text-xs leading-5 text-cream-dim">
+                  Code minimums from the 2021 IRC and IECC, which most states build to. Your plans, engineer or local code can ask for more, never less.
+                </p>
+              </div>
+            ) : null}
             <details className="group/more mt-4">
               <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-gold">
                 <ChevronRight className="h-4 w-4 transition-transform group-open/more:rotate-90" aria-hidden />

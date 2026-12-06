@@ -11,9 +11,9 @@ export const stage = {
       "A failed rough-in inspection stops the job. Covering the walls first means opening them again.",
       "Draws for “MEP complete” should mean inspections passed, not that the trades have left the site.",
     ],
-    best: "Rough-ins that match the plans, pressure-tested plumbing, ducts that can actually move the air the design calls for, and passed rough-in inspections before any insulation.",
+    best: "Drains sloped 1/4 in per foot (1/8 in for 3 in pipe and up), drain lines holding a 10 ft water column for 15 minutes, wall outlets no more than 12 ft apart, ducts leaking under 4 cfm per 100 sq ft, and every rough inspection passed.",
     minimum:
-      "The inspector has signed the rough plumbing, electrical, and mechanical inspections required in your city, and nothing is covered before that.",
+      "Plumbing, electrical and mechanical rough inspections passed in writing before insulation, 12-gauge wire on every 20-amp circuit, bath fans of at least 50 cfm ducted outdoors, and smoke alarm boxes in every bedroom.",
     checklist: [
       "Walk outlets, switches, and lights against the electrical plan.",
       "Find the panel location and the meter location.",

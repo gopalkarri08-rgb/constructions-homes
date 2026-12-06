@@ -11,9 +11,9 @@ export const stage = {
       "Shear walls and hold-downs are what keep the house standing in wind. They are not trim.",
       "The framing draw is a common payment point. It should follow a passed framing inspection, not the day the roof trusses arrive.",
     ],
-    best: "Framing that matches the structural plans, including shear walls, hold-downs, and the roof bracing the truss drawings show, inspected before it is covered.",
+    best: "Studs 16 in on center under floors (24 in only under a roof), doubled top plates with splices 24 in apart, braced wall panels at least 48 in long, sheathing nailed every 6 in on edges, and the frame inspection passed before insulation.",
     minimum:
-      "Stud size and spacing match the plans, openings have the headers shown, and required straps and shear panels are installed before the inspector signs the frame.",
+      "No bearing-stud notch deeper than 25% or hole wider than 40%, no joist notch deeper than 1/6 or hole bigger than 1/3, every truss uncut and strapped, and nothing covered before the frame inspection.",
     checklist: [
       "Compare a few wall heights and window openings to the plans.",
       "Check stud spacing: 16 or 24 inches on center, as drawn.",

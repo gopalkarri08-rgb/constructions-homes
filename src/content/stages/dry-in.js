@@ -11,9 +11,9 @@ export const stage = {
       "Window leaks are a flashing problem. They are miserable to fix after siding and drywall.",
       "This is when the house can safely move to rough-in. Starting MEP in an open roof wastes the rough-in inspection.",
     ],
-    best: "A shingled or otherwise finished roof, a continuous weather barrier with taped seams, and windows flashed sill-first, inspected where the city requires it.",
+    best: "Underlayment lapped 2 in (two layers below a 4:12 pitch), at least 4 nails per shingle, drip edge on every eave and rake, house wrap lapped 2 in across and 6 in up, and windows flashed sill first, then sides, then head.",
     minimum:
-      "The roof sheds water, openings are flashed, and the weather barrier is lapped so water runs out, not in. A house with open window holes is not dried in.",
+      "The roof sheds water, kick-out flashing sits wherever a roof edge meets a wall, house wrap laps upper over lower with no open cuts, and no window or door hole is left open overnight.",
     checklist: [
       "Walk the roof edge and look for kick-out flashing where a roof meets a wall.",
       "Check that the weather barrier laps over the window flashing, not behind it at the sill.",

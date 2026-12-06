@@ -3,6 +3,7 @@ import { publicStages } from "@/data/stages-public";
 import { checkKey } from "@/lib/check-key";
 import { applies, buildProfile } from "@/lib/build-profile";
 import { itemConditions, localItems, stepPatches } from "./local-checks";
+import { itemNumbers, resolveNumbers, stageNumbers } from "./numbers";
 import { assertProductMap } from "./products";
 import { stage as dryIn } from "./stages/dry-in";
 import { stage as drywall } from "./stages/drywall";
@@ -84,6 +85,9 @@ for (const stage of publicStages) {
 }
 
 assertProductMap(allItemSlugs);
+for (const slug of Object.keys(itemNumbers)) {
+  if (!allItemSlugs.has(slug)) throw new Error(`Numbers point at unknown item ${slug}`);
+}
 
 export function getStageContent(slug) {
   return bySlug.get(slug) ?? null;
@@ -99,7 +103,9 @@ export function stageFor(slug, project) {
   const profile = buildProfile(project);
   const subStages = [];
   for (const step of tree.subStages) {
-    const items = step.items.filter((entry) => applies(entry.when, profile));
+    const items = step.items
+      .filter((entry) => applies(entry.when, profile))
+      .map((entry) => ({ ...entry, numbers: resolveNumbers(itemNumbers[entry.slug], profile) }));
     if (items.length === 0) continue;
     let shaped = { ...step, items };
     if (step.titles && profile?.foundation && step.titles[profile.foundation]) {
@@ -110,7 +116,7 @@ export function stageFor(slug, project) {
     }
     subStages.push(shaped);
   }
-  return { ...tree, subStages, profile };
+  return { ...tree, subStages, profile, keyNumbers: resolveNumbers(stageNumbers[slug], profile) };
 }
 
 export function getSubStage(stageSlug, subSlug) {

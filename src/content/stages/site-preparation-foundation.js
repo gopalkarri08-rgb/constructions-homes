@@ -11,9 +11,9 @@ export const stage = {
       "Water against a foundation is a long repair. The drains and the damp-proofing are cheap only while they are open.",
       "The first draw is often tied to the foundation. Paying it before the forms match the plans gives up leverage.",
     ],
-    best: "A surveyed layout, footings that match the plans and the soils report, and a foundation the inspector has passed before backfill.",
+    best: "Corners laid out from a survey with diagonals matching within 1/2 in, footings at least 12 in below undisturbed soil and below your frost line, 2,500 psi or stronger concrete, and a foundation inspection passed before any backfill.",
     minimum:
-      "The house is staked to the site plan, the footing depth is at least what the local code and the soils report require, and the foundation is not backfilled until it has been inspected.",
+      "Footings at least 12 in wide and 6 in thick (wider for 2–3 stories or soft soil), on firm soil with no water in the trench, anchor bolts no more than 6 ft apart, and no backfill until the inspection passes.",
     checklist: [
       "Compare the stakeout to the site plan, including setbacks.",
       "Look at footing width, depth, and steel before the pour.",

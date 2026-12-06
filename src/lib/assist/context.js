@@ -16,6 +16,9 @@ export function buildContext(stageSlug, subStageSlug, itemSlug, project = null) 
   lines.push(`Minimum acceptable: ${brief.minimum}`);
   lines.push(`Checklist: ${brief.checklist.join(" | ")}`);
   lines.push(`Red flags: ${brief.redFlags.join(" | ")}`);
+  const numbers = (rows) => rows.map((row) => `${row.label}: ${row.value} (${row.note})`).join("; ");
+  if (stage.keyNumbers?.length) lines.push(`Key numbers for this house: ${numbers(stage.keyNumbers)}`);
+  lines.push("When the homeowner asks how much, how deep, how far apart or how thick, give the number and its source from this reference, then one short note that plans or local code can require more.");
   if (!subStageSlug) {
     lines.push("Checks that apply to this house in this stage:");
     for (const step of stage.subStages) {
@@ -30,7 +33,8 @@ export function buildContext(stageSlug, subStageSlug, itemSlug, project = null) 
       for (const entry of items) {
         lines.push(
           `Item: ${entry.title}. ${entry.what} Best: ${entry.best} Minimum: ${entry.minimum} ` +
-            `How to check: ${entry.howToCheck.join("; ")}. Red flags: ${entry.redFlags.join("; ")}.`,
+            `How to check: ${entry.howToCheck.join("; ")}. Red flags: ${entry.redFlags.join("; ")}.` +
+            (entry.numbers?.length ? ` Numbers: ${numbers(entry.numbers)}.` : ""),
         );
       }
     }

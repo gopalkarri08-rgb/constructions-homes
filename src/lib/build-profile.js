@@ -164,6 +164,7 @@ export function buildProfile(project) {
     state,
     city: project.city || "",
     foundation: project.foundation_type || null,
+    stories: project.stories || null,
     zone,
     zoneSource: chosen ? "you" : zone ? "state" : null,
     zones,

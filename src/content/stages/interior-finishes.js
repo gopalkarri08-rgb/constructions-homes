@@ -11,9 +11,9 @@ export const stage = {
       "Finishes cover the last of the adjustable work. A cabinet that does not fit the opening is a delay, not a punch item.",
       "The draw for finishes should track installed work and delivered selections, not a percent someone typed on a schedule.",
     ],
-    best: "Selections locked early, allowances reconciled in writing before the order, and installation that matches those selections.",
+    best: "Wood flooring within 2–4% moisture of the subfloor, floors flat within 3/16 in over 10 ft, cabinets level within 1/8 in across a run, and every allowance reconciled in writing before the order.",
     minimum:
-      "You have a written list of what each allowance buys, cabinets fit the measured openings, and flooring is the product you approved, not a leftover substitution.",
+      "HVAC running before wood goes down, shower water capped at 120°F, cabinets fastened into studs, and every product the one you approved, with any substitution credited in writing.",
     checklist: [
       "Reconcile cabinet, flooring, fixture, and appliance allowances before orders are placed.",
       "Confirm field measurements, not only the plan dimensions, before cabinets are built.",
