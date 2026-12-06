@@ -60,7 +60,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
           <section>
             <h2 className="font-display text-2xl font-bold text-cream">Why this stage matters</h2>
             <ul className="mt-4 space-y-3">
-              {brief.why.map((line) => (
+              {brief.why.slice(0, 1).map((line) => (
                 <li key={line} className="flex gap-3 text-base leading-7 text-cream">
                   <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
                   {line}
@@ -81,22 +81,23 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
             <p className="mt-2 text-sm text-cream-dim">
               {stage.free ? "Create a free account to open every check." : "Each step opens with a plan."}
             </p>
-            <ol className={`${card} mt-4 divide-y divide-line`}>
-              {tree.subStages.map((step, stepIndex) => (
-                <li key={step.slug} className="flex items-start gap-4 p-4">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-panel text-xs font-semibold tabular-nums text-cream">
-                    {stepIndex + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-cream">{step.title}</p>
-                    <p className="mt-0.5 text-sm leading-6 text-cream-dim">{step.summary}</p>
-                  </div>
-                  <span className="flex shrink-0 items-center gap-1 text-xs text-cream-dim">
-                    <Lock className="h-3.5 w-3.5" aria-hidden /> {step.items.length} checks
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <div className={`${card} relative mt-4 overflow-hidden`}>
+              <ol className="divide-y divide-line">
+                {tree.subStages.map((step, stepIndex) => (
+                  <li key={step.slug} className="flex items-center gap-4 p-4">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-panel text-xs font-semibold tabular-nums text-cream">
+                      {stepIndex + 1}
+                    </span>
+                    <p className="min-w-0 flex-1 font-semibold text-cream">{step.title}</p>
+                    <Lock className="h-4 w-4 shrink-0 text-cream-dim" aria-hidden />
+                  </li>
+                ))}
+              </ol>
+              <div className="border-t border-line bg-panel/50 p-4 text-sm text-cream-dim">
+                {itemCount} {itemCount === 1 ? "check" : "checks"}, each with best practice, the minimum to accept,
+                how to check it, red flags and questions for your builder.
+              </div>
+            </div>
           </section>
 
           <p className="text-xs leading-5 text-cream-dim">{WOOD_FRAME_NOTE} {EDUCATIONAL_DISCLAIMER}</p>
