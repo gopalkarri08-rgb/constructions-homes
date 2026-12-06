@@ -54,7 +54,7 @@ export default function PayButton({ plan, stageSlug, label }) {
         subscription_id: data.subscriptionId,
         amount: data.amount,
         currency: data.currency,
-        theme: { color: "#c6a36a" },
+        theme: { color: "#c2410c" },
         modal: {
           ondismiss() {
             setPending(false);
@@ -98,7 +98,7 @@ export default function PayButton({ plan, stageSlug, label }) {
         type="button"
         onClick={onClick}
         disabled={pending}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cream px-6 text-sm font-medium text-ink shadow-sm hover:bg-gold-bright disabled:opacity-60"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-cream px-6 text-sm font-medium text-ink shadow-sm hover:bg-gold-bright disabled:opacity-60"
       >
         {pending ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" aria-hidden />
@@ -106,7 +106,7 @@ export default function PayButton({ plan, stageSlug, label }) {
         {pending ? "Opening payment…" : label}
       </button>
       {error ? (
-        <p role="alert" className="mt-4 text-sm leading-relaxed text-[#f0cfc4]">
+        <p role="alert" className="mt-4 text-sm leading-relaxed text-[#991b1b]">
           {error}
         </p>
       ) : null}

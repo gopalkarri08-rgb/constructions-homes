@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { textStore } from "./localStore";
 
 export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = false, label }) {
+  const router = useRouter();
   const store = textStore(`tick:${stageSlug}:${subStageSlug}:${itemSlug}`);
   const local = useSyncExternalStore(store.subscribe, store.get, () => null);
   const [override, setOverride] = useState(null);
@@ -19,6 +21,7 @@ export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = 
     });
     if (response.ok) {
       store.set(null);
+      router.refresh();
       return;
     }
     if (response.status === 503) {
@@ -36,7 +39,7 @@ export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = 
         checked={on}
         onChange={toggle}
         aria-label={label}
-        className="h-5 w-5 accent-[#9dccb0]"
+        className="h-5 w-5 cursor-pointer accent-[#15803d]"
       />
     </label>
   );

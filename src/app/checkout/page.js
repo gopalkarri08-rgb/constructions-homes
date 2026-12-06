@@ -73,7 +73,7 @@ export default async function CheckoutPage({ searchParams }) {
                   label={plan.id === "monthly" ? "Start monthly plan" : "Pay with Razorpay"}
                 />
               ) : (
-                <p className="inline-flex h-12 items-center rounded-full border border-line px-5 text-sm text-cream-dim">
+                <p className="inline-flex h-12 items-center rounded-lg border border-line px-5 text-sm text-cream-dim">
                   Payments coming soon
                 </p>
               )}

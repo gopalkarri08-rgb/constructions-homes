@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { saveProject } from "@/lib/project-actions";
 
 const fieldClass =
-  "mt-2 h-12 w-full rounded-lg border border-line bg-ink px-3.5 text-base text-cream outline-none placeholder:text-[#9c9284] focus:border-gold/70";
+  "mt-2 h-12 w-full rounded-lg border border-line bg-ink px-3.5 text-base text-cream outline-none placeholder:text-[#8a96a3] focus:border-gold/70";
 
 function Field({ label, children, hint }) {
   return (
@@ -178,7 +178,7 @@ export default function ProjectForm({
               className="flex cursor-pointer gap-3 rounded-lg border border-line bg-ink px-4 py-3 has-[:checked]:border-gold has-[:checked]:bg-panel"
             >
               <input
-                className="mt-1 accent-[#c6a36a]"
+                className="mt-1 accent-[#c2410c]"
                 type="radio"
                 name="budget_preference"
                 value={budget.id}
@@ -204,7 +204,7 @@ export default function ProjectForm({
         />
       </Field>
       {state?.error ? (
-        <p role="alert" className="text-sm leading-relaxed text-[#f0cfc4]">
+        <p role="alert" className="text-sm leading-relaxed text-[#991b1b]">
           {state.error}
         </p>
       ) : null}
@@ -212,7 +212,7 @@ export default function ProjectForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 items-center justify-center rounded-full bg-cream px-6 text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
+          className="inline-flex h-12 items-center justify-center rounded-lg bg-cream px-6 text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
         >
           {pending ? "Saving…" : "Save the house"}
         </button>

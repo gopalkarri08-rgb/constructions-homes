@@ -1,0 +1,333 @@
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  HardHat,
+  MessageSquare,
+  Sparkles,
+} from "lucide-react";
+import AssistantPanel from "@/components/guide/AssistantPanel";
+import ItemTick from "@/components/guide/ItemTick";
+import ProductOptions from "@/components/guide/ProductOptions";
+import SkipStep from "@/components/guide/SkipStep";
+import Container from "@/components/Container";
+import { Badge, card, Eyebrow } from "@/components/ui";
+import { publicStages } from "@/data/stages-public";
+import { hasPaidAccess } from "@/lib/access";
+import { checkKey } from "@/lib/check-key";
+import { progressFor } from "@/lib/checks";
+import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
+import { projectLine } from "@/lib/project-options";
+
+function Bar({ done, total }) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-panel" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full rounded-full bg-[#15803d] transition-all" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-sm font-semibold tabular-nums text-cream">{done}/{total}</span>
+    </div>
+  );
+}
+
+function ItemRow({ stageSlug, step, item, checked, project }) {
+  return (
+    <li id={`item-${item.slug}`} className="scroll-mt-24 flex gap-2 py-1">
+      <ItemTick
+        stageSlug={stageSlug}
+        subStageSlug={step.slug}
+        itemSlug={item.slug}
+        initial={checked}
+        label={`Mark "${item.title}" as checked`}
+      />
+      <details className="group min-w-0 flex-1 rounded-lg open:bg-ink open:ring-1 open:ring-line">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-panel/60">
+          <span className={`text-[0.95rem] font-medium ${checked ? "text-cream-dim line-through decoration-cream/30" : "text-cream"}`}>
+            {item.title}
+          </span>
+          <span className="shrink-0 text-xs font-medium text-gold group-open:hidden">Details</span>
+          <span className="hidden shrink-0 text-xs font-medium text-cream-dim group-open:inline">Close</span>
+        </summary>
+        <div className="space-y-5 px-3 pb-5 pt-1">
+          <p className="text-[0.95rem] leading-7 text-cream">{item.what}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-[#15803d]/25 bg-[#15803d]/5 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#15803d]">Best practice</p>
+              <p className="mt-1.5 text-sm leading-6 text-cream">{item.best}</p>
+            </div>
+            <div className="rounded-lg border border-[#b45309]/25 bg-[#b45309]/5 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#b45309]">Minimum to accept</p>
+              <p className="mt-1.5 text-sm leading-6 text-cream">{item.minimum}</p>
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-cream">How to check</p>
+            <ul className="mt-2 space-y-1.5">
+              {item.howToCheck.map((line) => (
+                <li key={line} className="flex gap-2.5 text-sm leading-6 text-cream">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" aria-hidden /> {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-lg bg-[#b91c1c]/5 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[#b91c1c]">
+              <AlertTriangle className="h-4 w-4" aria-hidden /> Red flags
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {item.redFlags.map((line) => (
+                <li key={line} className="text-sm leading-6 text-cream">• {line}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="flex items-center gap-2 text-sm font-semibold text-cream">
+              <MessageSquare className="h-4 w-4 text-[#1d4ed8]" aria-hidden /> Ask your builder
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {item.questions.map((line) => (
+                <li key={line} className="rounded-md bg-[#1d4ed8]/5 px-3 py-2 text-sm leading-6 text-cream">“{line}”</li>
+              ))}
+            </ul>
+          </div>
+          <ProductOptions itemSlug={item.slug} project={project} />
+        </div>
+      </details>
+    </li>
+  );
+}
+
+export default function StageWorkspace({ guide }) {
+  const { preview: stage, tree, checks, skips, project, viewer } = guide;
+  const brief = tree.brief;
+  const progress = progressFor(tree.subStages, checks.keys, skips.slugs);
+  const index = publicStages.findIndex((entry) => entry.slug === stage.slug);
+  const previous = publicStages[index - 1] ?? null;
+  const next = publicStages[index + 1] ?? null;
+  const paid = hasPaidAccess(viewer.memberships);
+
+  let nextItem = null;
+  for (const step of tree.subStages) {
+    if (step.optional && skips.slugs.has(step.slug)) continue;
+    const found = step.items.find((item) => !checks.keys.has(checkKey(step.slug, item.slug)));
+    if (found) {
+      nextItem = { step, item: found };
+      break;
+    }
+  }
+
+  return (
+    <>
+      <section className="border-b border-line bg-ink-soft">
+        <Container className="py-8 sm:py-10">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-cream-dim">
+            <Link href="/dashboard" className="hover:text-cream">My build</Link>
+            <span aria-hidden>/</span>
+            <span className="text-cream">Stage {stage.id}</span>
+          </nav>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Eyebrow>Stage {stage.id} of {publicStages.length}</Eyebrow>
+            {stage.free ? <Badge tone="free">Free stage</Badge> : null}
+          </div>
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">{stage.title}</h1>
+          {project ? <p className="mt-2 text-sm text-cream-dim">{projectLine(project)}</p> : null}
+          <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
+            <Bar done={progress.done} total={progress.total} />
+            {nextItem ? (
+              <a href={`#item-${nextItem.item.slug}`} className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-white hover:bg-gold-bright">
+                Next: {nextItem.item.title} <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+            ) : (
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#15803d]">
+                <CheckCircle2 className="h-4 w-4" aria-hidden /> Every check in this stage is done
+              </p>
+            )}
+          </div>
+          {!checks.ready ? (
+            <p className="mt-3 text-xs text-cream-dim">Ticks are saved on this device until your account database is connected.</p>
+          ) : null}
+        </Container>
+      </section>
+
+      <Container className="grid gap-8 py-8 lg:grid-cols-[16rem_1fr] lg:py-10">
+        {/* Step list */}
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">Steps</p>
+          <ol className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
+            <li className="shrink-0">
+              <a href="#overview" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-cream-dim hover:bg-panel hover:text-cream">
+                <Circle className="h-4 w-4" aria-hidden /> Stage overview
+              </a>
+            </li>
+            {tree.subStages.map((step, stepIndex) => {
+              const sp = progress.bySub[step.slug];
+              const complete = !sp.skipped && sp.done === sp.total;
+              return (
+                <li key={step.slug} className="shrink-0">
+                  <a href={`#${step.slug}`} className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm hover:bg-panel">
+                    {complete ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" aria-hidden />
+                    ) : (
+                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-[0.65rem] font-bold tabular-nums text-cream-dim">{stepIndex + 1}</span>
+                    )}
+                    <span className={`truncate ${sp.skipped ? "text-cream-dim line-through" : "text-cream"}`}>{step.title}</span>
+                    <span className="ml-auto pl-2 text-xs tabular-nums text-cream-dim">{sp.skipped ? "—" : `${sp.done}/${sp.total}`}</span>
+                  </a>
+                </li>
+              );
+            })}
+            <li className="shrink-0">
+              <a href="#assistant" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-gold hover:bg-panel">
+                <Sparkles className="h-4 w-4" aria-hidden /> Ask about this stage
+              </a>
+            </li>
+          </ol>
+        </aside>
+
+        <div className="min-w-0 space-y-6">
+          {/* Overview */}
+          <section id="overview" className={`${card} scroll-mt-24 p-6`}>
+            <h2 className="font-display text-xl font-bold text-cream">What this stage is for</h2>
+            <p className="mt-2 text-[0.95rem] leading-7 text-cream">{brief.happens}</p>
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              <div className="rounded-lg border border-[#15803d]/25 bg-[#15803d]/5 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#15803d]">Aim for</p>
+                <p className="mt-1.5 text-sm leading-6 text-cream">{brief.best}</p>
+              </div>
+              <div className="rounded-lg border border-[#b45309]/25 bg-[#b45309]/5 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#b45309]">Do not accept less than</p>
+                <p className="mt-1.5 text-sm leading-6 text-cream">{brief.minimum}</p>
+              </div>
+            </div>
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-semibold text-gold">Timing, inspection and materials</summary>
+              <div className="mt-3 space-y-3 text-sm leading-6 text-cream">
+                <p className="flex gap-2"><HardHat className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden /> {stage.inspection}</p>
+                <p>{brief.duration}</p>
+                <ul className="space-y-2">
+                  {brief.materials.map((line) => (
+                    <li key={line} className="text-cream-dim">• {line}</li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          </section>
+
+          {/* Steps */}
+          {tree.subStages.map((step, stepIndex) => {
+            const sp = progress.bySub[step.slug];
+            return (
+              <section key={step.slug} id={step.slug} className={`${card} scroll-mt-24 p-6 ${sp.skipped ? "opacity-60" : ""}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">
+                      Step {stepIndex + 1}{step.optional ? " · Optional" : ""}{step.timeHint ? ` · ${step.timeHint}` : ""}
+                    </p>
+                    <h2 className="mt-1 font-display text-xl font-bold text-cream">{step.title}</h2>
+                    <p className="mt-1 text-sm leading-6 text-cream-dim">{step.summary}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-semibold tabular-nums text-cream">{sp.skipped ? "Skipped" : `${sp.done}/${sp.total}`}</span>
+                    {step.optional ? <SkipStep stageSlug={stage.slug} subStageSlug={step.slug} initial={sp.skipped} /> : null}
+                  </div>
+                </div>
+                {step.why?.length ? (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium text-gold">Why this step matters</summary>
+                    <ul className="mt-2 space-y-1.5">
+                      {step.why.map((line) => (
+                        <li key={line} className="text-sm leading-6 text-cream-dim">• {line}</li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+                {sp.skipped ? null : (
+                  <ul className="mt-4 divide-y divide-line border-t border-line">
+                    {step.items.map((item) => (
+                      <ItemRow
+                        key={item.slug}
+                        stageSlug={stage.slug}
+                        step={step}
+                        item={item}
+                        checked={checks.keys.has(checkKey(step.slug, item.slug))}
+                        project={project}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+
+          {/* Stage-level red flags and questions */}
+          <section className="grid gap-4 md:grid-cols-2">
+            <div className={`${card} p-6`}>
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#b91c1c]">
+                <AlertTriangle className="h-5 w-5" aria-hidden /> Pause the next payment if…
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {brief.redFlags.map((line) => (
+                  <li key={line} className="text-sm leading-6 text-cream">• {line}</li>
+                ))}
+              </ul>
+            </div>
+            <div className={`${card} p-6`}>
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+                <MessageSquare className="h-5 w-5 text-[#1d4ed8]" aria-hidden /> Questions for your builder
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {brief.questions.map((line) => (
+                  <li key={line} className="rounded-md bg-[#1d4ed8]/5 px-3 py-2 text-sm leading-6 text-cream">“{line}”</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {/* Assistant */}
+          <section id="assistant" className={`${card} scroll-mt-24 p-6`}>
+            <h2 className="flex items-center gap-2 font-display text-xl font-bold text-cream">
+              <Sparkles className="h-5 w-5 text-gold" aria-hidden /> Ask about this stage
+            </h2>
+            {paid ? (
+              <div className="mt-4">
+                <AssistantPanel stageSlug={stage.slug} scopeLabel={stage.title} />
+              </div>
+            ) : (
+              <p className="mt-2 text-sm leading-6 text-cream-dim">
+                Upload a photo from site or ask a question, and get an answer based on this stage&apos;s
+                checklist. Included with the <Link href="/#pricing" className="font-semibold text-gold">Project Pass and Monthly plans</Link>.
+              </p>
+            )}
+          </section>
+
+          <p className="text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+
+          <nav className="grid gap-3 sm:grid-cols-2" aria-label="Other stages">
+            {previous ? (
+              <Link href={`/stage/${previous.slug}`} className={`${card} flex items-center gap-3 p-4 hover:border-cream/30`}>
+                <ArrowLeft className="h-4 w-4 text-gold" aria-hidden />
+                <span>
+                  <span className="block text-xs text-cream-dim">Previous stage</span>
+                  <span className="font-semibold text-cream">{previous.title}</span>
+                </span>
+              </Link>
+            ) : <span />}
+            {next ? (
+              <Link href={`/stage/${next.slug}`} className={`${card} flex items-center justify-end gap-3 p-4 text-right hover:border-cream/30`}>
+                <span>
+                  <span className="block text-xs text-cream-dim">Next stage</span>
+                  <span className="font-semibold text-cream">{next.title}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-gold" aria-hidden />
+              </Link>
+            ) : null}
+          </nav>
+        </div>
+      </Container>
+    </>
+  );
+}

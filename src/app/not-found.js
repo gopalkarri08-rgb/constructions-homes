@@ -13,7 +13,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-cream px-6 text-sm font-medium text-ink hover:bg-gold-bright"
+        className="mt-8 inline-flex h-12 items-center justify-center rounded-lg bg-cream px-6 text-sm font-medium text-ink hover:bg-gold-bright"
       >
         Back to the start
       </Link>

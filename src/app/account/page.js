@@ -96,7 +96,7 @@ export default async function AccountPage() {
       <form action={signOut} className="mt-10">
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-sm text-cream hover:border-gold/40"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-line px-5 text-sm text-cream hover:border-gold/40"
         >
           Log out
         </button>

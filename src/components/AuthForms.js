@@ -11,14 +11,14 @@ import {
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 const fieldClass =
-  "mt-2 h-12 w-full rounded-lg border border-line bg-ink px-3.5 text-base text-cream outline-none placeholder:text-[#9c9284] focus:border-gold/70";
+  "mt-2 h-12 w-full rounded-lg border border-line bg-ink px-3.5 text-base text-cream outline-none placeholder:text-[#8a96a3] focus:border-gold/70";
 
 function Notice({ state }) {
   if (!state?.error && !state?.message) return null;
   return (
     <p
       role={state.error ? "alert" : "status"}
-      className={`text-sm leading-relaxed ${state.error ? "text-[#f0cfc4]" : "text-cream-dim"}`}
+      className={`text-sm leading-relaxed ${state.error ? "text-[#991b1b]" : "text-cream-dim"}`}
     >
       {state.error || state.message}
     </p>
@@ -56,12 +56,12 @@ function GoogleButton({ nextPath }) {
       <button
         type="button"
         onClick={onClick}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full border border-line text-sm text-cream hover:border-gold/40"
+        className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-line text-sm text-cream hover:border-gold/40"
       >
         Continue with Google
       </button>
       {message ? (
-        <p role="alert" className="mt-3 text-sm leading-relaxed text-[#f0cfc4]">
+        <p role="alert" className="mt-3 text-sm leading-relaxed text-[#991b1b]">
           {message}
         </p>
       ) : null}
@@ -101,7 +101,7 @@ export function LoginForm({ nextPath }) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
         >
           {pending ? "Logging in…" : "Log in"}
         </button>
@@ -172,7 +172,7 @@ export function SignupForm({ nextPath }) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
         >
           {pending ? "Creating account…" : "Sign up"}
         </button>
@@ -202,7 +202,7 @@ export function ForgotForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
+        className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send reset link"}
       </button>
@@ -247,7 +247,7 @@ export function ResetForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
+        className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
       >
         {pending ? "Saving…" : "Save password"}
       </button>

@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }) {
           </p>
         )}
         {params.error === "auth" ? (
-          <p role="alert" className="mt-6 text-sm leading-relaxed text-[#f0cfc4]">
+          <p role="alert" className="mt-6 text-sm leading-relaxed text-[#991b1b]">
             That link has expired. Log in, or request a new reset email.
           </p>
         ) : null}

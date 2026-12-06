@@ -49,7 +49,7 @@ export default function ProductOptions({ itemSlug, project }) {
                       }`}
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-line px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-cream-dim">
+                        <span className="rounded-lg border border-line px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-cream-dim">
                           {TIER_LABEL[entry.tier]}
                         </span>
                         {fits ? (
@@ -64,7 +64,7 @@ export default function ProductOptions({ itemSlug, project }) {
                       <p className="mt-2 text-sm leading-6 text-cream-dim">{entry.warranty}</p>
                       <ul className="mt-3 flex flex-wrap gap-2">
                         {entry.features.map((feature) => (
-                          <li key={feature} className="rounded-full border border-white/10 px-2.5 py-1 text-xs leading-5 text-cream">
+                          <li key={feature} className="rounded-lg border border-line px-2.5 py-1 text-xs leading-5 text-cream">
                             {feature}
                           </li>
                         ))}

@@ -1,22 +1,21 @@
-import { Fraunces, Outfit } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import RouteProgress from "@/components/RouteProgress";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-fraunces",
-  weight: ["500", "600", "700"],
+  variable: "--font-display-face",
+  weight: ["600", "700", "800"],
 });
 
-const outfit = Outfit({
+const inter = Inter({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-outfit",
-  weight: ["300", "400", "500", "600"],
+  variable: "--font-body-face",
 });
 
 export const metadata = {
@@ -39,7 +38,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#12110f",
+  themeColor: "#f7f5f0",
   width: "device-width",
   initialScale: 1,
 };
@@ -52,7 +51,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${outfit.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans text-cream">
         <a

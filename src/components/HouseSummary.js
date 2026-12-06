@@ -12,7 +12,7 @@ export default function HouseSummary({ project }) {
         </p>
         <Link
           href="/project"
-          className="mt-4 inline-flex h-11 items-center rounded-full bg-cream px-5 text-sm font-medium text-ink hover:bg-gold-bright"
+          className="mt-4 inline-flex h-11 items-center rounded-lg bg-cream px-5 text-sm font-medium text-ink hover:bg-gold-bright"
         >
           Add the house
         </Link>

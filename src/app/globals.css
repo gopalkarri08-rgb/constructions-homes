@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #12110f;
-  --ink-soft: #1b1916;
-  --panel: #24211c;
-  --cream: #f3eee6;
-  --cream-dim: #cbbfae;
-  --gold: #c6a36a;
-  --gold-bright: #e2c892;
-  --line: rgba(228, 210, 176, 0.16);
+  /* Light theme. Token names are historical: "ink" = page background,
+     "cream" = main text, "gold" = accent (safety orange). */
+  --ink: #f7f5f0;
+  --ink-soft: #ffffff;
+  --panel: #eceae4;
+  --cream: #0f2233;
+  --cream-dim: #4b5b6b;
+  --gold: #c2410c;
+  --gold-bright: #9a3412;
+  --line: rgba(15, 34, 51, 0.12);
   --background: var(--ink);
   --foreground: var(--cream);
 }
 
 @theme inline {
-  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-body-face), system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-display-face), var(--font-body-face), system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-panel: var(--panel);
@@ -29,7 +31,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -37,14 +39,12 @@ body {
   min-height: 100%;
   background-color: var(--ink);
   color: var(--cream);
-  background-image:
-    radial-gradient(920px 460px at 100% -8%, rgba(198, 163, 106, 0.09), transparent 55%),
-    radial-gradient(680px 380px at -12% 8%, rgba(243, 238, 230, 0.045), transparent 50%);
+  background-image: radial-gradient(900px 420px at 100% -10%, rgba(194, 65, 12, 0.06), transparent 60%);
   background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(198, 163, 106, 0.35);
+  background: rgba(194, 65, 12, 0.18);
   color: var(--cream);
 }
 
@@ -91,7 +91,7 @@ main a:not([class*="rounded"]):not([class*="flex"]):not([class*="inline-flex"]):
 }
 
 main a:not([class*="rounded"]):not([class*="flex"]):not([class*="inline-flex"]):visited {
-  color: #d7c4a2;
+  color: #7c2d12;
 }
 
 button,
@@ -125,7 +125,7 @@ a[class*="rounded-lg"]:active {
 
 .lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 14px 32px rgba(15, 34, 51, 0.10);
 }
 
 .route-bar {

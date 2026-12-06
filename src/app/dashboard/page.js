@@ -1,87 +1,229 @@
 import Link from "next/link";
-import { ChevronRight, Lock } from "lucide-react";
 import { redirect } from "next/navigation";
+import { ArrowRight, CheckCircle2, FileSignature, Home, Lock } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
+import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
+import { getStageContent } from "@/content";
 import { publicStages } from "@/data/stages-public";
-import { membershipCoversStage } from "@/lib/access";
+import { hasPaidAccess, membershipCoversStage, planName } from "@/lib/access";
+import { checkKey } from "@/lib/check-key";
+import { getAllProgressData, progressFor } from "@/lib/checks";
 import { pageMeta } from "@/lib/meta";
+import { formatWhen } from "@/lib/plans";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
-  title: "Your stages",
-  description: "The eight stages, and which ones your membership opens.",
+  title: "My build",
+  description: "Your house, your progress through each stage, and what to check next.",
   path: "/dashboard",
 });
+
+function MiniBar({ done, total }) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return (
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-panel" aria-hidden>
+      <div className="h-full rounded-full bg-[#15803d]" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
 
 export default async function DashboardPage({ searchParams }) {
   const viewer = await getViewer();
   if (!viewer.configured) {
     return (
       <Container className="py-16">
-        <h1 className="font-display text-4xl font-semibold text-cream">Your stages</h1>
-        <p className="mt-4 max-w-lg text-cream-dim">
-          Accounts are not connected yet. Add the Supabase keys to open the dashboard.
-        </p>
+        <h1 className="font-display text-3xl font-bold text-cream">My build</h1>
+        <p className="mt-4 max-w-lg text-cream-dim">Accounts are not connected yet. Add the Supabase keys to open this page.</p>
       </Container>
     );
   }
   if (!viewer.user) redirect("/login?next=/dashboard");
 
   const params = await searchParams;
-  const { ready, project } = await getProject(viewer.user.id);
+  const [{ ready, project }, data] = await Promise.all([getProject(viewer.user.id), getAllProgressData(viewer.user.id)]);
   if (ready && !project && params.later !== "1") redirect("/project");
-  const { countStage } = await import("@/content");
+
+  const paid = hasPaidAccess(viewer.memberships);
+  const activePlan = (viewer.memberships ?? []).find((m) => m.status === "active" || m.status === "cancelled");
+
+  const stages = publicStages.map((stage) => {
+    const open = membershipCoversStage(viewer.memberships, stage.slug);
+    const tree = getStageContent(stage.slug);
+    const keys = data.checks.get(stage.slug) ?? new Set();
+    const skipped = data.skips.get(stage.slug) ?? new Set();
+    const progress = progressFor(tree.subStages, keys, skipped);
+    let nextItem = null;
+    if (open) {
+      for (const step of tree.subStages) {
+        if (step.optional && skipped.has(step.slug)) continue;
+        const item = step.items.find((entry) => !keys.has(checkKey(step.slug, entry.slug)));
+        if (item) {
+          nextItem = item;
+          break;
+        }
+      }
+    }
+    return { ...stage, open, progress, nextItem, complete: progress.total > 0 && progress.done === progress.total };
+  });
+
+  const current =
+    stages.find((stage) => stage.slug === project?.current_stage_slug && stage.open) ??
+    stages.find((stage) => stage.open && !stage.complete) ??
+    stages.find((stage) => stage.open) ??
+    stages[0];
+
+  const name = viewer.profile?.name?.split(" ")[0];
 
   return (
-    <Container className="py-12 sm:py-16">
-      <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">Dashboard</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-cream sm:text-5xl">
-        Your stages
-      </h1>
-      <p className="mt-4 max-w-xl text-base leading-7 text-cream-dim">
-        {viewer.profile?.name ? `${viewer.profile.name}, these` : "These"} are the eight
-        stages. A lock means the current membership does not cover that one.
-      </p>
-      <div className="mt-8 max-w-2xl">
-        <HouseSummary project={project} />
-      </div>
-      {params.paid ? (
-        <p className="mt-6 max-w-xl rounded-lg border border-gold/30 bg-ink-soft px-4 py-3 text-sm text-cream">
-          Payment confirmed. Open a stage below.
-        </p>
-      ) : null}
-      <ol className="mt-10 grid gap-3">
-        {publicStages.map((stage) => {
-          const open = membershipCoversStage(viewer.memberships, stage.slug);
-          const counts = open ? countStage(stage.slug) : null;
-          return (
-            <li key={stage.slug}>
-              <Link
-                href={`/stage/${stage.slug}`}
-                className="lift flex min-h-16 items-center gap-4 rounded-2xl border border-line bg-ink-soft px-4 py-4 shadow-sm hover:border-gold/40 sm:gap-6"
-              >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/30 font-display text-lg tabular-nums text-gold">
-                  {String(stage.id).padStart(2, "0")}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-semibold tracking-[-0.02em] text-cream">
-                    {stage.title}
+    <>
+      <section className="border-b border-line bg-ink-soft">
+        <Container className="py-8 sm:py-10">
+          <Eyebrow>My build</Eyebrow>
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">
+            {name ? `Welcome back, ${name}.` : "Welcome back."}
+          </h1>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-cream-dim">
+            {paid && activePlan ? (
+              <Badge tone="accent">
+                {planName(activePlan.plan)}
+                {activePlan.expires_at ? ` · until ${formatWhen(activePlan.expires_at)}` : ""}
+              </Badge>
+            ) : (
+              <>
+                <Badge>Free account</Badge>
+                <span>Framing is open.</span>
+                <Link href="/#pricing" className="font-semibold text-gold">Unlock all stages</Link>
+              </>
+            )}
+          </div>
+          {params.paid ? (
+            <p className="mt-4 rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 px-4 py-3 text-sm text-cream">
+              Payment confirmed. Your stages are open.
+            </p>
+          ) : null}
+        </Container>
+      </section>
+
+      <Container className="grid gap-8 py-8 lg:grid-cols-[1fr_20rem] lg:py-10">
+        <div className="min-w-0 space-y-8">
+          {/* You are here */}
+          <section className={`${card} overflow-hidden`}>
+            <div className="border-b border-line bg-panel/50 px-6 py-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">You are here</p>
+            </div>
+            <div className="p-6">
+              <p className="text-sm font-semibold text-gold">Stage {current.id}</p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-cream">{current.title}</h2>
+              {current.open ? (
+                <>
+                  <div className="mt-4 flex items-center gap-3">
+                    <MiniBar done={current.progress.done} total={current.progress.total} />
+                    <span className="shrink-0 text-sm font-semibold tabular-nums text-cream">
+                      {current.progress.done}/{current.progress.total} checks
+                    </span>
+                  </div>
+                  {current.nextItem ? (
+                    <p className="mt-4 text-sm text-cream-dim">
+                      Next check: <span className="font-medium text-cream">{current.nextItem.title}</span>
+                    </p>
+                  ) : null}
+                  <Link
+                    href={current.nextItem ? `/stage/${current.slug}#item-${current.nextItem.slug}` : `/stage/${current.slug}`}
+                    className={`${btnPrimary} mt-5`}
+                  >
+                    {current.progress.done ? "Continue" : "Start this stage"}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-cream-dim">This stage is not in your plan yet.</p>
+                  <Link href={`/stage/${current.slug}`} className={`${btnPrimary} mt-5`}>
+                    See what it covers <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* All stages */}
+          <section>
+            <h2 className="font-display text-xl font-bold text-cream">All stages</h2>
+            <ol className={`${card} mt-4 divide-y divide-line`}>
+              <li>
+                <Link href="/before-you-sign" className="flex items-center gap-4 p-4 hover:bg-panel/40">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/10 text-gold">
+                    <FileSignature className="h-4 w-4" aria-hidden />
                   </span>
-                  <span className="mt-1 flex items-center gap-1.5 text-sm text-cream-dim">
-                    {open ? null : <Lock className="h-3.5 w-3.5" aria-hidden />}
-                    {open
-                      ? `Open · ${counts.subStages} parts · ${counts.items} items`
-                      : "Locked"}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-cream">Before you sign</span>
+                    <span className="text-sm text-cream-dim">Bid and contract checklist</span>
                   </span>
-                </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-gold" aria-hidden />
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </Container>
+                  <Badge tone="free">Free</Badge>
+                </Link>
+              </li>
+              {stages.map((stage) => (
+                <li key={stage.slug}>
+                  <Link href={`/stage/${stage.slug}`} className="flex items-center gap-4 p-4 hover:bg-panel/40">
+                    <span
+                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
+                        stage.complete ? "bg-[#15803d] text-white" : stage.open ? "bg-cream text-white" : "bg-panel text-cream-dim"
+                      }`}
+                    >
+                      {stage.complete ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : stage.id}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={`block font-semibold ${stage.open ? "text-cream" : "text-cream-dim"}`}>{stage.title}</span>
+                      {stage.open ? (
+                        <span className="mt-1.5 flex items-center gap-3">
+                          <MiniBar done={stage.progress.done} total={stage.progress.total} />
+                          <span className="shrink-0 text-xs tabular-nums text-cream-dim">
+                            {stage.progress.done}/{stage.progress.total}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-sm text-cream-dim">Overview free</span>
+                      )}
+                    </span>
+                    {stage.open ? (
+                      stage.free && !paid ? <Badge tone="free">Free</Badge> : null
+                    ) : (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-cream-dim">
+                        <Lock className="h-3.5 w-3.5" aria-hidden /> Locked
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <HouseSummary project={project} />
+          {!paid ? (
+            <div className={`${card} p-5`}>
+              <p className="font-display text-lg font-bold text-cream">Unlock every stage</p>
+              <p className="mt-2 text-sm leading-6 text-cream-dim">
+                All eight stages, the photo assistant and progress tracking for the whole build.
+              </p>
+              <Link href="/#pricing" className={`${btnPrimary} mt-4 w-full`}>See plans</Link>
+            </div>
+          ) : null}
+          <div className={`${card} p-5`}>
+            <p className="flex items-center gap-2 font-semibold text-cream">
+              <Home className="h-4 w-4 text-gold" aria-hidden /> How to use this
+            </p>
+            <ol className="mt-3 space-y-2 text-sm leading-6 text-cream-dim">
+              <li>1. Open the stage your builder is working on.</li>
+              <li>2. Walk the site and tick each check you can see.</li>
+              <li>3. If a red flag shows up, ask before paying the next draw.</li>
+            </ol>
+          </div>
+        </aside>
+      </Container>
+    </>
   );
 }

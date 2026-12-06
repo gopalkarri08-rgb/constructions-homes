@@ -25,7 +25,7 @@ export default function CancelMembership() {
         type="button"
         onClick={onClick}
         disabled={pending}
-        className="inline-flex h-11 items-center justify-center rounded-full border border-line px-4 text-sm text-cream hover:border-gold/40 disabled:opacity-60"
+        className="inline-flex h-11 items-center justify-center rounded-lg border border-line px-4 text-sm text-cream hover:border-gold/40 disabled:opacity-60"
       >
         {pending ? "Cancelling…" : "Cancel monthly plan"}
       </button>
@@ -33,7 +33,7 @@ export default function CancelMembership() {
         Access stays until the end of the period already paid.
       </p>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-[#f0cfc4]">
+        <p role="alert" className="mt-2 text-sm text-[#991b1b]">
           {error}
         </p>
       ) : null}

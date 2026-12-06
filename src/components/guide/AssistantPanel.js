@@ -113,12 +113,12 @@ export default function AssistantPanel({
             rows={1}
             onChange={(event) => setText(event.target.value)}
             placeholder="Ask what to check on this step"
-            className="max-h-24 min-h-11 flex-1 resize-none rounded-full border border-line bg-ink-soft px-4 py-2.5 text-base text-cream outline-none placeholder:text-[#9c9284] focus:border-gold/70"
+            className="max-h-24 min-h-11 flex-1 resize-none rounded-lg border border-line bg-ink-soft px-4 py-2.5 text-base text-cream outline-none placeholder:text-[#8a96a3] focus:border-gold/70"
           />
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-cream"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-cream"
             aria-label="Add a photo"
           >
             <Camera className="h-5 w-5" aria-hidden />
@@ -137,7 +137,7 @@ export default function AssistantPanel({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream text-ink disabled:opacity-60"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-cream text-ink disabled:opacity-60"
             aria-label="Send"
           >
             <ArrowUp className="h-5 w-5" aria-hidden />

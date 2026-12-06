@@ -48,3 +48,28 @@ export function progressFor(subStages, keys, skippedSlugs = new Set()) {
   }
   return { done, total, bySub };
 }
+
+/** All ticks and skips for a user, grouped by stage. One query each. */
+export async function getAllProgressData(userId) {
+  const empty = { ready: false, checks: new Map(), skips: new Map() };
+  if (!userId || !isSupabaseConfigured()) return empty;
+  const supabase = await createClient();
+  const [checkResult, skipResult] = await Promise.all([
+    supabase.from("user_item_checks").select("stage_slug, sub_stage_slug, item_slug, checked").eq("user_id", userId),
+    supabase.from("user_step_skips").select("stage_slug, sub_stage_slug, skipped").eq("user_id", userId),
+  ]);
+  if (checkResult.error) return empty;
+  const checks = new Map();
+  for (const row of checkResult.data ?? []) {
+    if (!row.checked) continue;
+    if (!checks.has(row.stage_slug)) checks.set(row.stage_slug, new Set());
+    checks.get(row.stage_slug).add(checkKey(row.sub_stage_slug, row.item_slug));
+  }
+  const skips = new Map();
+  for (const row of skipResult.data ?? []) {
+    if (!row.skipped) continue;
+    if (!skips.has(row.stage_slug)) skips.set(row.stage_slug, new Set());
+    skips.get(row.stage_slug).add(row.sub_stage_slug);
+  }
+  return { ready: true, checks, skips };
+}

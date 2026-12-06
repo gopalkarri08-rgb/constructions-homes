@@ -1,30 +1,19 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import AssistantPanel from "@/components/guide/AssistantPanel";
-import InfoStrip from "@/components/guide/InfoStrip";
-import MemberColumn from "@/components/guide/MemberColumn";
-import ProgressMeter from "@/components/guide/ProgressMeter";
-import StageBoard from "@/components/guide/StageBoard";
-import LockedStage from "@/components/LockedStage";
-import { getPublicStage, publicStages } from "@/data/stages-public";
-import { progressFor } from "@/lib/checks";
+import StageWorkspace from "@/components/member/StageWorkspace";
+import StageOverview from "@/components/StageOverview";
+import { getPublicStage } from "@/data/stages-public";
 import { loadGuide } from "@/lib/guide";
 import { pageMeta } from "@/lib/meta";
-import { projectLine } from "@/lib/project-options";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const stage = getPublicStage(slug);
   if (!stage) {
-    return pageMeta({
-      title: "Stage",
-      description: "A construction stage on Constructions.homes.",
-      path: `/stage/${slug}`,
-    });
+    return pageMeta({ title: "Stage", description: "A construction stage on Constructions.homes.", path: `/stage/${slug}` });
   }
   return pageMeta({
-    title: stage.title,
-    description: stage.teaser,
+    title: `${stage.title}: what to check when building a custom home`,
+    description: `${stage.teaser} Inspection: ${stage.inspection}.`,
     path: `/stage/${stage.slug}`,
   });
 }
@@ -35,7 +24,7 @@ export default async function StagePage({ params }) {
   if (guide.missing) notFound();
   if (!guide.entitled) {
     return (
-      <LockedStage
+      <StageOverview
         stage={guide.preview}
         signedIn={Boolean(guide.viewer.user)}
         ordersReady={guide.payments.orders}
@@ -43,74 +32,5 @@ export default async function StagePage({ params }) {
       />
     );
   }
-
-  const { preview, tree, checks, skips } = guide;
-  const progress = progressFor(tree.subStages, checks.keys, skips.slugs);
-  const index = publicStages.findIndex((stage) => stage.slug === preview.slug);
-  const previous = publicStages[index - 1] ?? null;
-  const next = publicStages[index + 1] ?? null;
-  const steps = tree.subStages.map((subStage) => {
-    const subProgress = progress.bySub[subStage.slug];
-    return {
-      slug: subStage.slug,
-      title: subStage.title,
-      summary: subStage.summary,
-      optional: Boolean(subStage.optional),
-      why: subStage.why,
-      timeHint: subStage.timeHint,
-      done: subProgress.done,
-      total: subProgress.total,
-      skipped: subProgress.skipped,
-      items: subStage.items.map((entry) => ({ slug: entry.slug, title: entry.title })),
-    };
-  });
-  const nextStep = steps.find((step) => !step.skipped && step.done < step.total);
-
-  return (
-    <MemberColumn
-      back={{ href: "/dashboard", label: "Back to your stages" }}
-      kicker={`Stage ${String(preview.id).padStart(2, "0")}`}
-      title={preview.title}
-      note={projectLine(guide.project)}
-      lede="Read what this stage is for, then open a step and work through the checks."
-      progress={<ProgressMeter done={progress.done} total={progress.total} />}
-      hint={
-        nextStep
-          ? `What to do next: ${nextStep.title}.`
-          : "Every required step in this stage is checked or skipped."
-      }
-      crumbs={[
-        { href: "/dashboard", label: "Your stages" },
-        { label: preview.title },
-      ]}
-      assistant={<AssistantPanel stageSlug={preview.slug} scopeLabel={preview.title} />}
-    >
-      <InfoStrip />
-      {!checks.ready ? (
-        <p className="mb-4 text-sm text-cream-dim">
-          Ticks on each check save to your account once the database is connected. Until then they stay on this device.
-        </p>
-      ) : null}
-      <StageBoard stageSlug={preview.slug} brief={tree.brief} steps={steps} />
-      <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Other stages">
-        {previous ? (
-          <Link href={`/stage/${previous.slug}`} className="rounded-lg border border-line px-4 py-3">
-            <span className="text-[0.68rem] uppercase tracking-[0.16em] text-gold">Previous stage</span>
-            <span className="mt-1 block font-display text-xl text-cream">{previous.title}</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link
-            href={`/stage/${next.slug}`}
-            className="rounded-lg border border-line px-4 py-3 sm:text-right"
-          >
-            <span className="text-[0.68rem] uppercase tracking-[0.16em] text-gold">Next stage</span>
-            <span className="mt-1 block font-display text-xl text-cream">{next.title}</span>
-          </Link>
-        ) : null}
-      </nav>
-    </MemberColumn>
-  );
+  return <StageWorkspace guide={guide} />;
 }
