@@ -13,6 +13,7 @@ import {
 import { safeNext } from "@/lib/safe-next";
 import { getViewer } from "@/lib/session";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { lookupZip } from "@/lib/zip-lookup";
 
 function text(formData, key, max) {
   return String(formData.get(key) || "")
@@ -88,10 +89,28 @@ export async function saveProject(_prev, formData) {
   const parsed = readProject(formData);
   if (parsed.error) return { error: parsed.error };
 
+  // ZIP code: look up the county, then take the climate and radon zones from it.
+  const zip = text(formData, "zip", 10);
+  if (zip && !/^\d{5}$/.test(zip)) return { error: "Use the 5-digit ZIP code, or leave it blank." };
+  const place = { zip: zip || null, county_fips: null, county_name: null, radon_zone: null };
+  if (zip) {
+    const found = await lookupZip(zip);
+    if (found?.state && found.state !== parsed.value.state) {
+      return { error: `ZIP ${zip} is in ${found.state}. Choose ${found.state}, or check the ZIP.` };
+    }
+    if (found?.countyFips) {
+      place.county_fips = found.countyFips;
+      place.county_name = found.countyName;
+      place.radon_zone = found.radonZone;
+      if (found.climateZone) parsed.value.climate_zone = String(found.climateZone);
+    }
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.from("projects").upsert(
     {
       ...parsed.value,
+      ...place,
       user_id: viewer.user.id,
       updated_at: new Date().toISOString(),
     },

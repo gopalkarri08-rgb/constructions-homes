@@ -21,7 +21,18 @@ function Field({ label, children, hint }) {
 const ZONE_LOOKUP = "https://basc.pnnl.gov/building-assemblies/climate-zone-lookup";
 
 /** Climate zone: filled in for one-zone states, limited to the state's zones otherwise. */
-function ClimateZoneField({ stateName, zones, allZones, initial }) {
+function ClimateZoneField({ stateName, zones, allZones, initial, fromZip }) {
+  if (fromZip?.zone) {
+    return (
+      <div>
+        <span className="text-sm text-cream">Climate zone</span>
+        <input type="hidden" name="climate_zone" value={String(fromZip.zone)} />
+        <p className="mt-2 rounded-lg border border-line bg-panel px-3.5 py-3 text-sm text-cream">
+          Zone {fromZip.zone}, from your ZIP ({fromZip.county}). Change the ZIP to change it.
+        </p>
+      </div>
+    );
+  }
   if (zones.length === 1) {
     return (
       <div>
@@ -92,7 +103,7 @@ export default function ProjectForm({
           autoComplete="off"
         />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-[1fr_1fr_8rem]">
         <Field label="City">
           <input
             className={fieldClass}
@@ -120,7 +131,24 @@ export default function ProjectForm({
             ))}
           </select>
         </Field>
+        <Field label="ZIP code">
+          <input
+            className={fieldClass}
+            name="zip"
+            inputMode="numeric"
+            pattern="\d{5}"
+            maxLength={5}
+            defaultValue={house.zip || ""}
+            placeholder="e.g. 78701"
+            autoComplete="postal-code"
+          />
+        </Field>
       </div>
+      <p className="-mt-2 text-sm leading-6 text-cream-dim">
+        {house.county_name
+          ? `From your ZIP: ${house.county_name}, climate zone ${house.climate_zone}${house.radon_zone ? `, EPA radon zone ${house.radon_zone}` : ""}.`
+          : "Add the ZIP where you are building. We use it to work out your climate zone and radon risk, so you do not have to look them up."}
+      </p>
       <fieldset>
         <legend className="text-sm text-cream">Foundation</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -174,6 +202,7 @@ export default function ProjectForm({
       ) : null}
       <ClimateZoneField
         key={stateName}
+        fromZip={house.county_name && house.state === stateName ? { county: house.county_name, zone: house.climate_zone } : null}
         stateName={stateName}
         zones={zones}
         allZones={climateZones}

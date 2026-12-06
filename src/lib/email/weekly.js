@@ -14,7 +14,7 @@ export async function sendWeeklyEmail(admin, profile, { force = false, to = null
   const [{ data: userData }, { data: memberships }, { data: project }, { data: checks }] = await Promise.all([
     admin.auth.admin.getUserById(profile.id),
     admin.from("memberships").select("plan, stage_slug, status, expires_at").eq("user_id", profile.id),
-    admin.from("projects").select("name, current_stage_slug, state, foundation_type, climate_zone, coastal, construction_type, budget_preference").eq("user_id", profile.id).maybeSingle(),
+    admin.from("projects").select("name, current_stage_slug, state, foundation_type, climate_zone, coastal, radon_zone, construction_type, budget_preference").eq("user_id", profile.id).maybeSingle(),
     admin.from("user_item_checks").select("stage_slug, sub_stage_slug, item_slug, checked").eq("user_id", profile.id),
   ]);
   const email = to || userData?.user?.email;

@@ -209,10 +209,35 @@ export default async function DashboardPage({ searchParams }) {
             <div className={`${card} p-5`}>
               <p className="font-display text-lg font-bold text-cream">Building in {stateRules.state}</p>
               <dl className="mt-3 space-y-2 text-sm">
-                <div>
-                  <dt className="text-xs text-cream-dim">Climate zones</dt>
-                  <dd className="text-cream">{stateRules.climate_zones} (check your county)</dd>
-                </div>
+                {project?.county_name ? (
+                  <>
+                    <div>
+                      <dt className="text-xs text-cream-dim">Your county</dt>
+                      <dd className="text-cream">{project.county_name}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-cream-dim">Climate zone</dt>
+                      <dd className="text-cream">Zone {project.climate_zone} (from your ZIP)</dd>
+                    </div>
+                    {project.radon_zone ? (
+                      <div>
+                        <dt className="text-xs text-cream-dim">Radon</dt>
+                        <dd className="text-cream">
+                          EPA zone {project.radon_zone}:{" "}
+                          {project.radon_zone === 1 ? "highest risk. Ask for a radon pipe under the slab." : project.radon_zone === 2 ? "moderate risk. Test after move-in." : "lower risk. A test after move-in is still cheap."}
+                        </dd>
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <div>
+                    <dt className="text-xs text-cream-dim">Climate zones</dt>
+                    <dd className="text-cream">
+                      {stateRules.climate_zones}.{" "}
+                      <Link href="/project" className="font-semibold text-gold">Add your ZIP</Link> to get yours.
+                    </dd>
+                  </div>
+                )}
                 {stateRules.residential_code ? (
                   <div>
                     <dt className="text-xs text-cream-dim">Building code</dt>
@@ -223,6 +248,17 @@ export default async function DashboardPage({ searchParams }) {
                   <div>
                     <dt className="text-xs text-cream-dim">Energy code</dt>
                     <dd className="text-cream">{stateRules.energy_code}</dd>
+                  </div>
+                ) : null}
+                {project?.zip ? (
+                  <div>
+                    <dt className="text-xs text-cream-dim">Flood zone</dt>
+                    <dd className="text-cream">
+                      Depends on the exact lot.{" "}
+                      <a href={`https://msc.fema.gov/portal/search?AddressQuery=${encodeURIComponent(project.zip)}`} target="_blank" rel="noreferrer" className="font-semibold text-gold">
+                        Check it on FEMA&apos;s flood map
+                      </a>
+                    </dd>
                   </div>
                 ) : null}
                 {stateRules.notes ? (

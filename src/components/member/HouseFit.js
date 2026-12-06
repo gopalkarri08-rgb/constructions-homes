@@ -10,7 +10,7 @@ function reasonFor(when, profile) {
   if (!when) return null;
   if (when.wind) return profile.wind === "statewide" ? `${profile.state} builds to high-wind rules` : `your lot is under ${profile.state}'s coastal hurricane rules`;
   if (when.termite) return `termites are common in ${profile.state}`;
-  if (when.radon) return `radon is common in ${profile.state}`;
+  if (when.radon) return profile.county && profile.radonZone === 1 ? `${profile.county} is in the EPA's highest radon zone` : `radon is common in ${profile.state}`;
   if (when.expansive) return `expansive clay is common in ${profile.state}`;
   if (when.minZone && !when.foundation) return "your house is in a cold climate";
   if (when.foundation && profile.foundation) {
@@ -47,7 +47,7 @@ export function HouseFitNote({ tree }) {
     asks.push(`Is your lot near the ${profile.state} coast? Tell us and we add the hurricane checks if it is.`);
   }
   if (!profile.zone && profile.coldest !== profile.warmest) {
-    asks.push(`${profile.state} spans climate zones ${profile.zones.join(", ")}. Pick yours and we add cold-climate checks if they apply.`);
+    asks.push(`${profile.state} spans climate zones ${profile.zones.join(", ")}. Add your ZIP code and we work out your zone, radon risk and the checks that go with them.`);
   }
   if (!added.length && !asks.length) return null;
   return (
@@ -150,7 +150,7 @@ export function InsulationTargets({ profile, energyCode = null }) {
       </h2>
       <p className="mt-1 text-sm leading-6 text-cream-dim">
         {profile.zone
-          ? `Climate zone ${profile.zone}${profile.zoneSource === "state" ? ` (all of ${profile.state} is zone ${profile.zone})` : ""}. `
+          ? `Climate zone ${profile.zone}${profile.zoneSource === "state" ? ` (all of ${profile.state} is zone ${profile.zone})` : profile.zoneSource === "county" && profile.county ? ` (${profile.county}, from your ZIP)` : ""}. `
           : `${profile.state} spans zones ${zones.join(", ")}. `}
         These are the model-code minimums. Higher R is better; the numbers on your permit&apos;s energy forms are the ones that count.
       </p>

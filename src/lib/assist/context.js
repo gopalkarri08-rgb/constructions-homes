@@ -48,7 +48,7 @@ function climateLine(project) {
   const zones = profile.zone ? [profile.zone] : profile.zones;
   if (!zones.length) return "";
   const label = profile.zone
-    ? `IECC climate zone: ${profile.zone}${profile.zoneSource === "state" ? " (the whole state is in this zone)" : ""}`
+    ? `IECC climate zone: ${profile.zone}${profile.zoneSource === "state" ? " (the whole state is in this zone)" : profile.zoneSource === "county" ? ` (from the county: ${profile.county})` : ""}`
     : `IECC climate zone: not chosen; the state spans zones ${zones.join(", ")}`;
   const targets = zones
     .map((zone) => {
@@ -65,6 +65,8 @@ export function projectContext(project) {
   const facts = [
     project.construction_type ? `Build type: ${buildTypeLabel(project.construction_type) || project.construction_type}` : "",
     project.city || project.state ? `Location: ${[project.city, project.state].filter(Boolean).join(", ")}` : "",
+    project.county_name ? `County: ${project.county_name}${project.zip ? ` (ZIP ${project.zip})` : ""}` : "",
+    project.radon_zone ? `EPA radon zone for the county: ${project.radon_zone} (1 = highest predicted indoor radon, 3 = lowest)` : "",
     climateLine(project),
     project.foundation_type ? `Foundation: ${foundationLabel(project.foundation_type) || project.foundation_type}` : "",
     project.stories ? `Stories: ${project.stories}` : "",
