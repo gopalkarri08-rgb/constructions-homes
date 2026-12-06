@@ -21,15 +21,13 @@ export default async function SignupPage({ searchParams }) {
   return (
     <Container className="py-14 sm:py-20">
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-ink-soft px-5 py-6 shadow-sm sm:px-7">
-        <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">Account</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-cream sm:text-5xl">
-          Sign up
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Free account</p>
+        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">
+          Create your free account
         </h1>
         <p className="mt-4 text-base leading-7 text-cream-dim">
-          Your name and the place the house will stand are saved with the account.
-          The stage guidance opens after a membership. We use that information to
-          personalize the guide. We do not sell it. The guide is educational, not
-          a substitute for your builder or your local building official.
+          Open the full Framing stage free and track your progress. No card needed.
+          We use your details only to personalize the guide and never sell them.
         </p>
         {viewer.configured ? null : (
           <p className="mt-6 rounded-lg border border-gold/30 bg-ink-soft px-4 py-3 text-sm leading-relaxed text-cream-dim">

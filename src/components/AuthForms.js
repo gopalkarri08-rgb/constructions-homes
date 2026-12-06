@@ -142,7 +142,7 @@ export function SignupForm({ nextPath }) {
             id="location"
             name="location"
             autoComplete="address-level2"
-            placeholder="e.g. Whitefield, Bengaluru"
+            placeholder="e.g. Austin, TX"
             required
             className={fieldClass}
           />
