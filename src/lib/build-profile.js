@@ -125,7 +125,8 @@ const EXPANSIVE_STATES = new Set(["Texas", "Colorado", "Oklahoma", "Arizona", "L
  * local: no statewide residential code; each city or county adopts one, and some rural areas have none.
  * cities: Texas, where counties generally cannot adopt a building code.
  */
-const LOCAL_CODE_STATES = new Set(["Arizona", "Colorado", "Illinois", "Kansas", "Missouri", "Wyoming"]);
+// From the ICC code adoption chart (April 2026): no statewide residential code, or local enforcement only.
+const LOCAL_CODE_STATES = new Set(["Alaska", "Arizona", "Colorado", "Illinois", "Kansas", "Missouri", "Nevada", "Vermont", "Wyoming", "Mississippi"]);
 const CITY_ONLY_STATES = new Set(["Texas"]);
 
 export function zonesForState(state) {

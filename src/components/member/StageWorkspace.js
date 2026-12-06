@@ -27,6 +27,7 @@ import { progressFor } from "@/lib/checks";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { projectLine } from "@/lib/project-options";
 import { getPhotos, photosByKey } from "@/lib/records";
+import { createClient } from "@/lib/supabase/server";
 
 function Bar({ done, total }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -154,6 +155,12 @@ export default async function StageWorkspace({ guide }) {
   const next = publicStages[index + 1] ?? null;
   const paid = hasPaidAccess(viewer.memberships);
   const photoMap = photosByKey(paid ? await getPhotos(viewer.user.id, { stageSlug: stage.slug }) : []);
+  let stateEnergyCode = null;
+  if (stage.slug === "insulation-air-sealing" && project?.state) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("state_rules").select("energy_code").eq("state", project.state).maybeSingle();
+    stateEnergyCode = data?.energy_code ?? null;
+  }
 
   let nextItem = null;
   for (const step of tree.subStages) {
@@ -271,7 +278,7 @@ export default async function StageWorkspace({ guide }) {
 
           <HouseFitNote tree={tree} />
           <InspectionNotice profile={tree.profile} />
-          {stage.slug === "insulation-air-sealing" ? <InsulationTargets profile={tree.profile} /> : null}
+          {stage.slug === "insulation-air-sealing" ? <InsulationTargets profile={tree.profile} energyCode={stateEnergyCode} /> : null}
 
           {/* Steps: each one folds; finished or skipped steps start folded */}
           {tree.subStages.map((step, stepIndex) => {

@@ -123,7 +123,7 @@ const ROWS = [
 ];
 
 /** The insulation numbers a first-time owner needs, for their climate zone. */
-export function InsulationTargets({ profile }) {
+export function InsulationTargets({ profile, energyCode = null }) {
   if (!profile?.zones?.length && !profile?.zone) {
     return (
       <div className={`${card} flex items-start gap-3 p-5`}>
@@ -154,6 +154,16 @@ export function InsulationTargets({ profile }) {
           : `${profile.state} spans zones ${zones.join(", ")}. `}
         These are the model-code minimums. Higher R is better; the numbers on your permit&apos;s energy forms are the ones that count.
       </p>
+      {energyCode ? (
+        <p className="mt-2 rounded-lg bg-panel px-3 py-2 text-sm leading-6 text-cream">
+          <span className="font-semibold">{profile.state} energy code:</span> {energyCode}.{" "}
+          {/2009|2012|2015|2018/.test(energyCode) && !/2021|2024|2025/.test(energyCode)
+            ? "That edition asks for less than the numbers below, so these are a better-than-minimum target. Your permit's energy form shows the legal minimum."
+            : /home rule|set by each/i.test(energyCode)
+              ? "Your city or county decides; the numbers below are a sound target."
+              : ""}
+        </p>
+      ) : null}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
           <thead>
