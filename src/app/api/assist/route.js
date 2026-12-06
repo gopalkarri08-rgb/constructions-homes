@@ -3,7 +3,8 @@ import { getStageContent, getSubStage, getItem } from "@/content";
 import { isStageSlug } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
 import { buildMemberContext } from "@/lib/assist/context";
-import { assist } from "@/lib/assist/provider";
+import { assist, assistConfigured } from "@/lib/assist/provider";
+import { checkAiLimit, recordAiUsage } from "@/lib/assist/usage";
 import { getViewer } from "@/lib/session";
 
 export async function POST(request) {
@@ -63,11 +64,19 @@ export async function POST(request) {
     photo = { base64: bytes.toString("base64"), mediaType, size: bytes.length };
   }
 
+  const kind = photo ? "photo" : "chat";
+  if (assistConfigured()) {
+    const limit = await checkAiLimit(viewer.user.id, kind);
+    if (!limit.ok) return NextResponse.json({ error: limit.message });
+  }
+
   const result = await assist({
     context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
     message,
     image: photo,
+    kind,
   });
+  if (result.reply && result.model) await recordAiUsage(viewer.user.id, kind, result.model);
 
   return NextResponse.json(result);
 }

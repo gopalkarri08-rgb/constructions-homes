@@ -8,6 +8,7 @@ import { getStageContent } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage, planName } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
+import { aiUsageSummary } from "@/lib/assist/usage";
 import { getAllProgressData, progressFor } from "@/lib/checks";
 import { pageMeta } from "@/lib/meta";
 import { formatWhen } from "@/lib/plans";
@@ -46,6 +47,7 @@ export default async function DashboardPage({ searchParams }) {
   if (ready && !project && params.later !== "1") redirect("/project");
 
   const paid = hasPaidAccess(viewer.memberships);
+  const usage = paid ? await aiUsageSummary(viewer.user.id) : null;
   const activePlan = (viewer.memberships ?? []).find((m) => m.status === "active" || m.status === "cancelled");
 
   const stages = publicStages.map((stage) => {
@@ -224,6 +226,23 @@ export default async function DashboardPage({ searchParams }) {
                 All eight stages, the photo assistant and progress tracking for the whole build.
               </p>
               <Link href="/pricing" className={`${btnPrimary} mt-4 w-full`}>See plans</Link>
+            </div>
+          ) : null}
+          {usage ? (
+            <div className={`${card} p-5`}>
+              <p className="font-display text-lg font-bold text-cream">AI reviews, last 30 days</p>
+              <ul className="mt-3 space-y-3">
+                {usage.map((row) => (
+                  <li key={row.kind}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="capitalize text-cream">{row.label}</span>
+                      <span className="tabular-nums text-cream-dim">{row.used} of {row.month}</span>
+                    </div>
+                    <MiniBar done={Math.min(row.used, row.month)} total={row.month} />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs leading-5 text-cream-dim">Daily limits: 30 photo reviews, 60 questions, 5 second opinions.</p>
             </div>
           ) : null}
           <div className={`${card} p-5`}>

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Camera, Loader2, ScanSearch, Sparkles, Trash2 } from "lucide-react";
 
 const MAX_EDGE = 1600;
 
@@ -21,6 +21,42 @@ async function shrink(file) {
 
 function when(value) {
   return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function SecondOpinion({ photoId }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function run() {
+    setBusy(true);
+    setError("");
+    const response = await fetch("/api/photos/second-opinion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: photoId }),
+    }).catch(() => null);
+    const data = response ? await response.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (!response?.ok) {
+      setError(data.error || "Could not get a second opinion. Try again.");
+      return;
+    }
+    router.refresh();
+  }
+  return (
+    <div className="no-print">
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold text-cream hover:border-gold disabled:opacity-60"
+      >
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <ScanSearch className="h-3.5 w-3.5 text-gold" aria-hidden />}
+        {busy ? "Looking closely… (up to a minute)" : "Get a detailed second opinion"}
+      </button>
+      {error ? <p className="mt-1.5 text-xs text-[#b91c1c]">{error}</p> : null}
+    </div>
+  );
 }
 
 export function PhotoCard({ photo, onDelete, deleting }) {
@@ -57,7 +93,18 @@ export function PhotoCard({ photo, onDelete, deleting }) {
             </p>
             <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-cream">{photo.ai_comment}</p>
           </div>
-        ) : photo.ai_status === "off" ? (
+        ) : null}
+        {photo.ai_second_opinion ? (
+          <div className="rounded-md border border-[#1d4ed8]/20 bg-[#1d4ed8]/5 p-3">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#1d4ed8]">
+              <ScanSearch className="h-3.5 w-3.5" aria-hidden /> Detailed second opinion
+            </p>
+            <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-cream">{photo.ai_second_opinion}</p>
+          </div>
+        ) : photo.ai_status === "done" && onDelete ? (
+          <SecondOpinion photoId={photo.id} />
+        ) : null}
+        {photo.ai_status === "done" ? null : photo.ai_status === "off" ? (
           <p className="text-xs text-cream-dim">Saved. AI review will be available soon.</p>
         ) : photo.ai_status === "error" ? (
           <p className="text-xs text-[#b91c1c]">The review did not finish. Delete and upload again to retry.</p>

@@ -13,7 +13,7 @@ export async function getPhotos(userId, { stageSlug } = {}) {
   const supabase = await createClient();
   let query = supabase
     .from("photos")
-    .select("id, stage_slug, sub_stage_slug, item_slug, storage_path, caption, ai_status, ai_comment, created_at")
+    .select("id, stage_slug, sub_stage_slug, item_slug, storage_path, caption, ai_status, ai_comment, ai_second_opinion, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(500);

@@ -5,6 +5,7 @@ import { isStageSlug } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
 import { buildMemberContext } from "@/lib/assist/context";
 import { assist, assistConfigured } from "@/lib/assist/provider";
+import { checkAiLimit, recordAiUsage } from "@/lib/assist/usage";
 import { PHOTO_BUCKET } from "@/lib/records";
 import { getViewer } from "@/lib/session";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -64,6 +65,11 @@ export async function POST(request) {
   if (!TYPES.has(file.type)) return NextResponse.json({ error: "Use a JPEG, PNG or WebP photo." }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: "That photo is too large. Try again." }, { status: 400 });
 
+  if (assistConfigured()) {
+    const limit = await checkAiLimit(viewer.user.id, "photo");
+    if (!limit.ok) return NextResponse.json({ error: limit.message }, { status: 429 });
+  }
+
   const supabase = await createClient();
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -99,7 +105,9 @@ export async function POST(request) {
       context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
       message: reviewPrompt(item, caption),
       image: { base64: bytes.toString("base64"), mediaType: file.type, size: bytes.length },
+      kind: "photo",
     });
+    if (result.reply) await recordAiUsage(viewer.user.id, "photo", result.model);
     await supabase
       .from("photos")
       .update(result.reply ? { ai_status: "done", ai_comment: result.reply } : { ai_status: "error", ai_comment: result.error })
