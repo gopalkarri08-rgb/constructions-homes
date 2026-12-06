@@ -8,14 +8,14 @@ import { budgetLabel, foundationLabel } from "@/lib/project-options";
 /** Why a house-specific check is on this page, in the owner's words. */
 function reasonFor(when, profile) {
   if (!when) return null;
-  if (when.wind) return profile.wind === "statewide" ? `high-wind rules in ${profile.state}` : `hurricane rules on the ${profile.state} coast`;
+  if (when.wind) return profile.wind === "statewide" ? `${profile.state} builds to high-wind rules` : `your lot is under ${profile.state}'s coastal hurricane rules`;
   if (when.termite) return `termites are common in ${profile.state}`;
   if (when.radon) return `radon is common in ${profile.state}`;
   if (when.expansive) return `expansive clay is common in ${profile.state}`;
-  if (when.minZone && !when.foundation) return "your cold climate";
+  if (when.minZone && !when.foundation) return "your house is in a cold climate";
   if (when.foundation && profile.foundation) {
-    const base = `your ${foundationLabel(profile.foundation).toLowerCase()} foundation`;
-    return when.minZone ? `${base} in your climate` : base;
+    const base = `you are building on a ${foundationLabel(profile.foundation).toLowerCase()}`;
+    return when.minZone ? `${base} in a climate that needs it` : base;
   }
   return null;
 }
@@ -71,7 +71,7 @@ export function HouseFitNote({ tree }) {
         {added.map((entry) => (
           <li key={entry.slug} className="text-sm leading-6 text-cream">
             <a href={`#item-${entry.slug}`} className="font-medium text-gold hover:underline">{entry.title}</a>
-            <span className="text-cream-dim">, because of {entry.reason}</span>
+            <span className="text-cream-dim">, because {entry.reason}</span>
           </li>
         ))}
       </ul>
