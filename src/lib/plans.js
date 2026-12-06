@@ -10,7 +10,7 @@ export const PLANS = {
     amountMinor: 39900,
     months: 12,
     cadence: "12 months",
-    summary: "All 8 stages and the assistant, for a year.",
+    summary: "All 8 stages, progress tracking and the photo assistant, for a year.",
     recommended: true,
   },
   monthly: {
@@ -20,7 +20,7 @@ export const PLANS = {
     amountMinor: 5900,
     months: 1,
     cadence: "per month",
-    summary: "All stages and the assistant. Cancel anytime.",
+    summary: "All 8 stages and the photo assistant. Cancel anytime.",
     recommended: false,
   },
   stage: {

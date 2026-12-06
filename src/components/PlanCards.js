@@ -57,7 +57,7 @@ export default function PlanCards({ signedIn = false, ordersReady = false, month
       <FixedPlan plan={PLANS.full_pass} signedIn={signedIn} ready={ordersReady} featured />
       <FixedPlan plan={PLANS.monthly} signedIn={signedIn} ready={monthlyReady} />
       <StageChoice
-        stages={publicStages}
+        stages={publicStages.filter((stage) => !stage.free)}
         signedIn={signedIn}
         paymentsReady={ordersReady}
       />

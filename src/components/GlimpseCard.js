@@ -47,11 +47,24 @@ export default function GlimpseCard({ stage }) {
         {stage.title}
       </h3>
       <p className="mt-3 text-[0.95rem] leading-relaxed text-cream-dim">{stage.teaser}</p>
-      <span className="mt-auto inline-flex w-fit items-center gap-1.5 pt-8 text-[0.68rem] uppercase tracking-[0.16em] text-gold">
-        <LockIcon />
-        Members
-        <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-      </span>
+      <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-line pt-4 text-sm">
+        <dt className="text-cream-dim">Inspection</dt>
+        <dd className="text-cream">{stage.inspection}</dd>
+        <dt className="text-cream-dim">Share of cost</dt>
+        <dd className="tabular-nums text-cream">{stage.costShare}% on average</dd>
+      </dl>
+      {stage.free ? (
+        <span className="mt-auto inline-flex w-fit items-center gap-1.5 pt-6 text-[0.68rem] uppercase tracking-[0.16em] text-[#9dccb0]">
+          Free with an account
+          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      ) : (
+        <span className="mt-auto inline-flex w-fit items-center gap-1.5 pt-6 text-[0.68rem] uppercase tracking-[0.16em] text-gold">
+          <LockIcon />
+          Included in plans
+          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      )}
     </Link>
   );
 }

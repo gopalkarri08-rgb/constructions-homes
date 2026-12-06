@@ -14,6 +14,7 @@ export default function Footer({ user }) {
         { href: "/", label: "Home" },
         { href: "/#stages", label: "Stages" },
         { href: "/#plans", label: "Plans" },
+        { href: "/#faq", label: "FAQ" },
         { href: "/about", label: "About" },
         { href: "/login", label: "Log in" },
         { href: "/signup", label: "Sign up" },
