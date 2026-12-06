@@ -4,7 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronRight,
   Circle,
+  Clock,
   HardHat,
   MessageSquare,
   Sparkles,
@@ -49,8 +51,7 @@ function ItemRow({ stageSlug, step, item, checked, project }) {
           <span className={`text-[0.95rem] font-medium ${checked ? "text-cream-dim line-through decoration-cream/30" : "text-cream"}`}>
             {item.title}
           </span>
-          <span className="shrink-0 text-xs font-medium text-gold group-open:hidden">Details</span>
-          <span className="hidden shrink-0 text-xs font-medium text-cream-dim group-open:inline">Close</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-cream-dim transition-transform group-open:rotate-90" aria-hidden />
         </summary>
         <div className="space-y-5 px-3 pb-5 pt-1">
           <p className="text-[0.95rem] leading-7 text-cream">{item.what}</p>
@@ -131,7 +132,7 @@ export default function StageWorkspace({ guide }) {
           </nav>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Eyebrow>Stage {stage.id} of {publicStages.length}</Eyebrow>
-            {stage.free ? <Badge tone="free">Free stage</Badge> : null}
+            {stage.free && !paid ? <Badge tone="free">Free stage</Badge> : null}
           </div>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">{stage.title}</h1>
           {project ? <p className="mt-2 text-sm text-cream-dim">{projectLine(project)}</p> : null}
@@ -153,7 +154,7 @@ export default function StageWorkspace({ guide }) {
         </Container>
       </section>
 
-      <Container className="grid gap-8 py-8 lg:grid-cols-[16rem_1fr] lg:py-10">
+      <Container className="grid gap-8 py-8 lg:grid-cols-[17rem_1fr] lg:py-10">
         {/* Step list */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">Steps</p>
@@ -168,13 +169,13 @@ export default function StageWorkspace({ guide }) {
               const complete = !sp.skipped && sp.done === sp.total;
               return (
                 <li key={step.slug} className="shrink-0">
-                  <a href={`#${step.slug}`} className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm hover:bg-panel">
+                  <a href={`#${step.slug}`} className="flex items-start gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-sm hover:bg-panel lg:whitespace-normal">
                     {complete ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" aria-hidden />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" aria-hidden />
                     ) : (
-                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-[0.65rem] font-bold tabular-nums text-cream-dim">{stepIndex + 1}</span>
+                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-panel text-[0.6rem] font-bold tabular-nums text-cream-dim">{stepIndex + 1}</span>
                     )}
-                    <span className={`truncate ${sp.skipped ? "text-cream-dim line-through" : "text-cream"}`}>{step.title}</span>
+                    <span className={`leading-5 ${sp.skipped ? "text-cream-dim line-through" : "text-cream"}`}>{step.title}</span>
                     <span className="ml-auto pl-2 text-xs tabular-nums text-cream-dim">{sp.skipped ? "—" : `${sp.done}/${sp.total}`}</span>
                   </a>
                 </li>
@@ -203,8 +204,11 @@ export default function StageWorkspace({ guide }) {
                 <p className="mt-1.5 text-sm leading-6 text-cream">{brief.minimum}</p>
               </div>
             </div>
-            <details className="mt-4">
-              <summary className="cursor-pointer text-sm font-semibold text-gold">Timing, inspection and materials</summary>
+            <details className="group/more mt-4">
+              <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-gold">
+                <ChevronRight className="h-4 w-4 transition-transform group-open/more:rotate-90" aria-hidden />
+                Timing, inspection and materials
+              </summary>
               <div className="mt-3 space-y-3 text-sm leading-6 text-cream">
                 <p className="flex gap-2"><HardHat className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden /> {stage.inspection}</p>
                 <p>{brief.duration}</p>
@@ -223,12 +227,22 @@ export default function StageWorkspace({ guide }) {
             return (
               <section key={step.slug} id={step.slug} className={`${card} scroll-mt-24 p-6 ${sp.skipped ? "opacity-60" : ""}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">
-                      Step {stepIndex + 1}{step.optional ? " · Optional" : ""}{step.timeHint ? ` · ${step.timeHint}` : ""}
-                    </p>
-                    <h2 className="mt-1 font-display text-xl font-bold text-cream">{step.title}</h2>
-                    <p className="mt-1 text-sm leading-6 text-cream-dim">{step.summary}</p>
+                  <div className="flex min-w-0 gap-3">
+                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-sm font-bold tabular-nums text-white">
+                      {stepIndex + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="font-display text-xl font-bold text-cream">
+                        {step.title}
+                        {step.optional ? <span className="ml-2 align-middle"><Badge>Optional</Badge></span> : null}
+                      </h2>
+                      <p className="mt-1 text-sm leading-6 text-cream-dim">{step.summary}</p>
+                      {step.timeHint ? (
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-cream-dim">
+                          <Clock className="h-3.5 w-3.5" aria-hidden /> {step.timeHint}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-semibold tabular-nums text-cream">{sp.skipped ? "Skipped" : `${sp.done}/${sp.total}`}</span>
@@ -236,8 +250,11 @@ export default function StageWorkspace({ guide }) {
                   </div>
                 </div>
                 {step.why?.length ? (
-                  <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-medium text-gold">Why this step matters</summary>
+                  <details className="group/why mt-3 pl-11">
+                    <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-gold">
+                      <ChevronRight className="h-4 w-4 transition-transform group-open/why:rotate-90" aria-hidden />
+                      Why this step matters
+                    </summary>
                     <ul className="mt-2 space-y-1.5">
                       {step.why.map((line) => (
                         <li key={line} className="text-sm leading-6 text-cream-dim">• {line}</li>
@@ -246,7 +263,7 @@ export default function StageWorkspace({ guide }) {
                   </details>
                 ) : null}
                 {sp.skipped ? null : (
-                  <ul className="mt-4 divide-y divide-line border-t border-line">
+                  <ul className="mt-4 divide-y divide-line border-t border-line sm:ml-11">
                     {step.items.map((item) => (
                       <ItemRow
                         key={item.slug}

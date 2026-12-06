@@ -86,16 +86,15 @@ export default function AssistantPanel({
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/95 backdrop-blur-md">
-      <form onSubmit={onSubmit} className="mx-auto w-full max-w-3xl px-3 py-2 sm:px-5">
-        <p className="truncate px-1 text-xs text-cream-dim">{scopeLabel}</p>
+    <div>
+      <form onSubmit={onSubmit} className="w-full">
         {messages.length > 0 ? (
-          <div className="mt-1 max-h-28 space-y-1 overflow-y-auto">
-            {messages.slice(-4).map((message, index) => (
+          <div className="mb-3 max-h-96 space-y-2 overflow-y-auto">
+            {messages.slice(-6).map((message, index) => (
               <p
                 key={`${message.role}-${index}`}
-                className={`rounded-2xl px-3 py-1.5 text-sm leading-snug ${
-                  message.role === "you" ? "ml-8 bg-ink-soft text-cream" : "mr-8 border border-gold/30 text-cream"
+                className={`whitespace-pre-line rounded-xl px-4 py-2.5 text-sm leading-6 ${
+                  message.role === "you" ? "ml-10 bg-cream text-white" : "mr-10 border border-line bg-ink text-cream"
                 }`}
               >
                 {message.text}
@@ -103,7 +102,7 @@ export default function AssistantPanel({
             ))}
           </div>
         ) : null}
-        <div className="mt-1 flex items-end gap-2">
+        <div className="flex items-end gap-2">
           <label htmlFor={fieldId} className="sr-only">
             Message the assistant
           </label>
@@ -112,7 +111,7 @@ export default function AssistantPanel({
             value={text}
             rows={1}
             onChange={(event) => setText(event.target.value)}
-            placeholder="Ask what to check on this step"
+            placeholder="Ask a question or add a photo from site"
             className="max-h-24 min-h-11 flex-1 resize-none rounded-lg border border-line bg-ink-soft px-4 py-2.5 text-base text-cream outline-none placeholder:text-[#8a96a3] focus:border-gold/70"
           />
           <button
@@ -126,7 +125,7 @@ export default function AssistantPanel({
           <button
             type="button"
             onClick={toggleMic}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
+            className={`hidden h-11 w-11 items-center justify-center rounded-lg border ${
               recording ? "border-gold text-gold" : "border-line text-cream"
             }`}
             aria-label={recording ? "Stop recording" : "Record a voice note"}
@@ -137,7 +136,7 @@ export default function AssistantPanel({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-cream text-ink disabled:opacity-60"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gold text-white hover:bg-gold-bright disabled:opacity-60"
             aria-label="Send"
           >
             <ArrowUp className="h-5 w-5" aria-hidden />
@@ -151,7 +150,7 @@ export default function AssistantPanel({
           className="sr-only"
           onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
         />
-        <p className="px-2 pt-2 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+        <p className="pt-2 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
         {imageFile || audioBlob || error ? (
           <p className="px-2 pt-1 text-xs text-cream-dim">
             {error ||
