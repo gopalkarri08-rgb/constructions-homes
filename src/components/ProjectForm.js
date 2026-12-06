@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { windSetting, zonesForState } from "@/lib/build-profile";
 import { saveProject } from "@/lib/project-actions";
 
@@ -85,8 +85,20 @@ export default function ProjectForm({
   nextPath,
 }) {
   const [state, action, pending] = useActionState(saveProject, null);
-  const house = initial || {};
+  // After a failed save, show what was typed rather than the saved house.
+  const typed = state?.values;
+  const house = typed
+    ? {
+        ...(initial || {}),
+        ...typed,
+        coastal: typed.coastal === "yes" ? true : typed.coastal === "no" ? false : null,
+        county_name: typed.zip === (initial?.zip || "") ? initial?.county_name : null,
+      }
+    : initial || {};
   const [stateName, setStateName] = useState(house.state || "");
+  useEffect(() => {
+    if (typed?.state !== undefined) setStateName(typed.state);
+  }, [typed]);
   const zones = zonesForState(stateName);
 
   return (

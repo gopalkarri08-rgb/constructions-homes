@@ -79,24 +79,29 @@ function readProject(formData) {
 }
 
 export async function saveProject(_prev, formData) {
+  // React resets the form after an action, so send what was typed back with any error.
+  const values = {};
+  for (const [key, value] of formData.entries()) if (typeof value === "string" && !key.startsWith("$")) values[key] = value;
+  const fail = (message) => ({ error: message, values });
+
   if (!isSupabaseConfigured()) {
-    return { error: "Accounts are not connected yet, so the house cannot be saved." };
+    return fail("Accounts are not connected yet, so the house cannot be saved.");
   }
 
   const viewer = await getViewer();
-  if (!viewer.user) return { error: "Log in to save the house." };
+  if (!viewer.user) return fail("Log in to save the house.");
 
   const parsed = readProject(formData);
-  if (parsed.error) return { error: parsed.error };
+  if (parsed.error) return fail(parsed.error);
 
   // ZIP code: look up the county, then take the climate and radon zones from it.
   const zip = text(formData, "zip", 10);
-  if (zip && !/^\d{5}$/.test(zip)) return { error: "Use the 5-digit ZIP code, or leave it blank." };
+  if (zip && !/^\d{5}$/.test(zip)) return fail("Use the 5-digit ZIP code, or leave it blank.");
   const place = { zip: zip || null, county_fips: null, county_name: null, radon_zone: null };
   if (zip) {
     const found = await lookupZip(zip);
     if (found?.state && found.state !== parsed.value.state) {
-      return { error: `ZIP ${zip} is in ${found.state}. Choose ${found.state}, or check the ZIP.` };
+      return fail(`ZIP ${zip} is in ${found.state}. Choose ${found.state}, or check the ZIP.`);
     }
     if (found?.countyFips) {
       place.county_fips = found.countyFips;
@@ -119,9 +124,9 @@ export async function saveProject(_prev, formData) {
 
   if (error) {
     if (/relation|schema cache|does not exist|column|42P01|42703|PGRST204|PGRST205/i.test(`${error.message || ""} ${error.code || ""}`)) {
-      return { error: "Saving a house is not ready yet. The US house fields still need to be migrated." };
+      return fail("Saving a house is not ready yet. The US house fields still need to be migrated.");
     }
-    return { error: "Could not save the house. Check the details and try again." };
+    return fail("Could not save the house. Check the details and try again.");
   }
 
   redirect(safeNext(formData.get("next")));
