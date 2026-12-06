@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Container from "@/components/Container";
+import TestEmailButton from "@/components/member/TestEmailButton";
 import { card, Eyebrow } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { planName } from "@/lib/access";
@@ -96,6 +97,9 @@ export default async function AdminPage() {
       <Eyebrow>Admin</Eyebrow>
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Business overview</h1>
       <p className="mt-2 text-sm text-cream-dim">Only visible to emails in ADMIN_EMAILS.</p>
+      <div className="mt-4">
+        <TestEmailButton />
+      </div>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Accounts" value={userList.length} hint={`${profiles7.count ?? 0} new this week · ${profiles30.count ?? 0} in 30 days`} />
