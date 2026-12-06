@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getStageContent, getSubStage, getItem } from "@/content";
 import { isStageSlug } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
-import { buildContext } from "@/lib/assist/context";
+import { buildMemberContext } from "@/lib/assist/context";
 import { assist } from "@/lib/assist/provider";
 import { getViewer } from "@/lib/session";
 
@@ -64,7 +64,7 @@ export async function POST(request) {
   }
 
   const result = await assist({
-    context: buildContext(stageSlug, subStageSlug, itemSlug),
+    context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
     message,
     image: photo,
   });

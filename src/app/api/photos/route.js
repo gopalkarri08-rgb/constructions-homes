@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getItem } from "@/content";
 import { isStageSlug } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
-import { buildContext } from "@/lib/assist/context";
+import { buildMemberContext } from "@/lib/assist/context";
 import { assist, assistConfigured } from "@/lib/assist/provider";
 import { PHOTO_BUCKET } from "@/lib/records";
 import { getViewer } from "@/lib/session";
@@ -96,7 +96,7 @@ export async function POST(request) {
 
   if (configured) {
     const result = await assist({
-      context: buildContext(stageSlug, subStageSlug, itemSlug),
+      context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
       message: reviewPrompt(item, caption),
       image: { base64: bytes.toString("base64"), mediaType: file.type, size: bytes.length },
     });

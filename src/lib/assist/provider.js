@@ -66,7 +66,7 @@ function systemPrompt(context) {
     "End with one or two specific questions the homeowner can ask the builder.",
     "If something could be a safety hazard (gas, live electrical, structural), say to stop and get a licensed professional.",
     "",
-    "Stage guidance:",
+    "Reference for this answer:",
     context,
   ].join("\n");
 }
