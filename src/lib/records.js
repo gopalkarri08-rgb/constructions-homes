@@ -57,3 +57,26 @@ export function photosByKey(photos) {
   }
   return map;
 }
+
+export async function getChangeOrders(userId) {
+  if (!userId || !isSupabaseConfigured()) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("change_orders")
+    .select("id, title, stage_slug, amount_usd, status, requested_on, note, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  return data ?? [];
+}
+
+export function changeOrderTotals(rows) {
+  return rows.reduce(
+    (sum, row) => {
+      const amount = Number(row.amount_usd || 0);
+      if (row.status === "approved") sum.approved += amount;
+      else if (row.status === "proposed") sum.proposed += amount;
+      return sum;
+    },
+    { approved: 0, proposed: 0 },
+  );
+}

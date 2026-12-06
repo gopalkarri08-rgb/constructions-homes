@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Camera, CheckCircle2, ClipboardCheck, FileText, Home, Lock, Wallet } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, ClipboardCheck, FileText, Home, Lock, Receipt, Scale, Wallet } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
@@ -14,6 +14,7 @@ import { pageMeta } from "@/lib/meta";
 import { formatWhen } from "@/lib/plans";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = pageMeta({
   title: "My build",
@@ -48,6 +49,16 @@ export default async function DashboardPage({ searchParams }) {
 
   const paid = hasPaidAccess(viewer.memberships);
   const usage = paid ? await aiUsageSummary(viewer.user.id) : null;
+  let stateRules = null;
+  if (project?.state) {
+    const supabase = await createClient();
+    const { data: rules } = await supabase
+      .from("state_rules")
+      .select("state, residential_code, energy_code, climate_zones, notes, source_url")
+      .eq("state", project.state)
+      .maybeSingle();
+    stateRules = rules;
+  }
   const activePlan = (viewer.memberships ?? []).find((m) => m.status === "active" || m.status === "cancelled");
 
   const stages = publicStages.map((stage) => {
@@ -194,14 +205,51 @@ export default async function DashboardPage({ searchParams }) {
 
         <aside className="space-y-6">
           <HouseSummary project={project} />
+          {stateRules ? (
+            <div className={`${card} p-5`}>
+              <p className="font-display text-lg font-bold text-cream">Building in {stateRules.state}</p>
+              <dl className="mt-3 space-y-2 text-sm">
+                <div>
+                  <dt className="text-xs text-cream-dim">Climate zones</dt>
+                  <dd className="text-cream">{stateRules.climate_zones} (check your county)</dd>
+                </div>
+                {stateRules.residential_code ? (
+                  <div>
+                    <dt className="text-xs text-cream-dim">Building code</dt>
+                    <dd className="text-cream">{stateRules.residential_code}</dd>
+                  </div>
+                ) : null}
+                {stateRules.energy_code ? (
+                  <div>
+                    <dt className="text-xs text-cream-dim">Energy code</dt>
+                    <dd className="text-cream">{stateRules.energy_code}</dd>
+                  </div>
+                ) : null}
+                {stateRules.notes ? (
+                  <div>
+                    <dt className="text-xs text-cream-dim">Watch for</dt>
+                    <dd className="text-cream">{stateRules.notes}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              <p className="mt-3 text-xs leading-5 text-cream-dim">
+                Your city or county decides which code applies. Confirm with your local building department.{" "}
+                {stateRules.source_url ? (
+                  <a href={stateRules.source_url} target="_blank" rel="noreferrer" className="font-semibold text-gold">State energy code status</a>
+                ) : null}
+              </p>
+            </div>
+          ) : null}
           <div className={`${card} p-5`}>
             <p className="font-display text-lg font-bold text-cream">Your records</p>
             <ul className="mt-3 divide-y divide-line">
               {[
+                { href: "/bids", icon: Scale, label: "Compare bids", text: "Upload 2–3 quotes, see the differences" },
+                { href: "/changes", icon: Receipt, label: "Change orders", text: "Running total against your budget" },
                 { href: "/diary", icon: Camera, label: "Photo diary", text: "Site photos with AI review" },
                 { href: "/payments", icon: Wallet, label: "Payments", text: "Draws tied to each stage" },
                 { href: "/inspections", icon: ClipboardCheck, label: "Inspections", text: "Dates and results" },
-                { href: "/report", icon: FileText, label: "Handover report", text: "Everything in one PDF" },
+                { href: "/report", icon: FileText, label: "Handover report", text: "One PDF, or a link to share" },
               ].map((entry) => {
                 const Icon = entry.icon;
                 return (
@@ -242,7 +290,7 @@ export default async function DashboardPage({ searchParams }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs leading-5 text-cream-dim">Daily limits: 30 photo reviews, 60 questions, 5 second opinions.</p>
+              <p className="mt-3 text-xs leading-5 text-cream-dim">Daily limits: 30 photo reviews, 60 questions, 5 second opinions, 3 bid comparisons.</p>
             </div>
           ) : null}
           <div className={`${card} p-5`}>
@@ -253,6 +301,7 @@ export default async function DashboardPage({ searchParams }) {
               <li>1. Open the stage your builder is working on.</li>
               <li>2. Walk the site, tick each check and add a photo for review.</li>
               <li>3. Before paying a draw, check Payments for open items.</li>
+              <li className="pt-1 text-xs">Tip: add this site to your phone&apos;s home screen (Share → Add to Home Screen on iPhone, menu → Install app on Android). Stages you have opened still load with weak signal.</li>
             </ol>
           </div>
         </aside>

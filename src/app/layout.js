@@ -1,6 +1,7 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import RegisterSW from "@/components/RegisterSW";
 import RouteProgress from "@/components/RouteProgress";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
@@ -66,6 +67,7 @@ export default async function RootLayout({ children }) {
           {children}
         </main>
         <Footer user={viewer.user} />
+        <RegisterSW />
       </body>
     </html>
   );

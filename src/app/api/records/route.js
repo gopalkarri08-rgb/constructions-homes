@@ -5,6 +5,7 @@ import { getViewer } from "@/lib/session";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 const DRAW_STATUS = new Set(["planned", "paid", "on_hold"]);
+const CO_STATUS = new Set(["proposed", "approved", "rejected"]);
 const RESULTS = new Set(["not_scheduled", "scheduled", "passed", "failed", "partial"]);
 
 function text(value, max) {
@@ -66,6 +67,28 @@ export async function POST(request) {
       updated_at: new Date().toISOString(),
     };
     const { error } = await supabase.from("inspections").upsert(row, { onConflict: "user_id,stage_slug" });
+    return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
+  }
+
+  if (body.kind === "change_order") {
+    if (body.action === "delete") {
+      const { error } = await supabase.from("change_orders").delete().eq("id", body.id).eq("user_id", userId);
+      return error ? NextResponse.json({ error: "Could not delete." }, { status: 503 }) : NextResponse.json({ ok: true });
+    }
+    const row = {
+      title: text(body.title, 160),
+      stage_slug: isStageSlug(body.stage_slug) ? body.stage_slug : null,
+      amount_usd: money(body.amount_usd) ?? 0,
+      status: CO_STATUS.has(body.status) ? body.status : "proposed",
+      requested_on: date(body.requested_on),
+      note: text(body.note, 500),
+    };
+    if (!row.title) return NextResponse.json({ error: "Describe the change." }, { status: 400 });
+    const query =
+      body.action === "update"
+        ? supabase.from("change_orders").update(row).eq("id", body.id).eq("user_id", userId)
+        : supabase.from("change_orders").insert({ ...row, user_id: userId });
+    const { error } = await query;
     return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
   }
 

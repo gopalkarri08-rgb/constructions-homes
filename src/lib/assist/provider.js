@@ -16,15 +16,16 @@ import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
  * the limited "second opinion".
  */
 const DEFAULT_MODELS = {
-  anthropic: { chat: "claude-haiku-5-5", photo: "claude-sonnet-5-5", second_opinion: "claude-opus-5-5" },
-  openai: { chat: "gpt-5-mini", photo: "gpt-5-mini", second_opinion: "gpt-5-mini" },
-  gemini: { chat: "gemini-2.5-flash", photo: "gemini-2.5-flash", second_opinion: "gemini-2.5-flash" },
+  anthropic: { chat: "claude-haiku-5-5", photo: "claude-sonnet-5-5", second_opinion: "claude-opus-5-5", bid_compare: "claude-sonnet-5-5" },
+  openai: { chat: "gpt-5-mini", photo: "gpt-5-mini", second_opinion: "gpt-5-mini", bid_compare: "gpt-5-mini" },
+  gemini: { chat: "gemini-2.5-flash", photo: "gemini-2.5-flash", second_opinion: "gemini-2.5-flash", bid_compare: "gemini-2.5-flash" },
 };
 
 const MODEL_ENV = {
   chat: "ASSIST_MODEL",
   photo: "ASSIST_MODEL_PHOTO",
   second_opinion: "ASSIST_MODEL_SECOND_OPINION",
+  bid_compare: "ASSIST_MODEL_BIDS",
 };
 
 export function modelFor(kind = "chat") {
@@ -33,7 +34,8 @@ export function modelFor(kind = "chat") {
   return override || DEFAULT_MODELS[provider]?.[kind] || DEFAULT_MODELS[provider]?.chat || "";
 }
 
-const MAX_OUTPUT_TOKENS = { chat: 700, photo: 900, second_opinion: 1400 };
+const MAX_OUTPUT_TOKENS = { chat: 700, photo: 900, second_opinion: 1400, bid_compare: 4000 };
+const TIMEOUTS = { bid_compare: 150_000, second_opinion: 80_000 };
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const TIMEOUT_MS = 45_000;
 
@@ -60,15 +62,17 @@ export async function assist(input) {
   if (input.image && input.image.size > MAX_IMAGE_BYTES) {
     return { error: "That photo is too large. Use one under 5 MB." };
   }
+  const files = input.files ?? (input.image ? [input.image] : []);
+  const timeout = TIMEOUTS[kind] || TIMEOUT_MS;
 
   const system = systemPrompt(input.context, kind);
   const message = input.message || "Review this photo against the checklist for this step.";
 
   try {
     let reply;
-    if (provider === "anthropic") reply = await callAnthropic(model, system, message, input.image, maxTokens);
-    else if (provider === "openai") reply = await callOpenAI(model, system, message, input.image, maxTokens);
-    else reply = await callGemini(model, system, message, input.image, maxTokens);
+    if (provider === "anthropic") reply = await callAnthropic(model, system, message, files, maxTokens, timeout);
+    else if (provider === "openai") reply = await callOpenAI(model, system, message, files, maxTokens, timeout);
+    else reply = await callGemini(model, system, message, files, maxTokens, timeout);
     return { reply: reply?.trim() || "No answer came back. Try again in a moment.", model };
   } catch (error) {
     console.error("assist failed", provider, error?.message);
@@ -80,7 +84,9 @@ function systemPrompt(context, kind = "chat") {
   return [
     "You help a US homeowner who is not a builder check work on their own custom-home or renovation site.",
     "Use the reference below as your source. Plain language, short bullet points.",
-    kind === "second_opinion"
+    kind === "bid_compare"
+      ? "You are comparing builder bids. Be thorough and structured; use tables where helpful. Never tell the homeowner which builder to hire; explain the differences so they can decide."
+      : kind === "second_opinion"
       ? "This is a detailed second opinion: be thorough (up to 400 words), look closely at every visible detail, and say how confident you are in each point."
       : kind === "photo"
         ? "Be concrete: under 250 words."
@@ -94,12 +100,12 @@ function systemPrompt(context, kind = "chat") {
   ].join("\n");
 }
 
-async function post(url, headers, body) {
+async function post(url, headers, body, timeout = TIMEOUT_MS) {
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -108,19 +114,21 @@ async function post(url, headers, body) {
   return data;
 }
 
-async function callAnthropic(model, system, message, image, maxTokens) {
+async function callAnthropic(model, system, message, files, maxTokens, timeout) {
   const content = [];
-  if (image) {
-    content.push({
-      type: "image",
-      source: { type: "base64", media_type: image.mediaType, data: image.base64 },
-    });
+  for (const file of files) {
+    if (file.mediaType === "application/pdf") {
+      content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: file.base64 } });
+    } else {
+      content.push({ type: "image", source: { type: "base64", media_type: file.mediaType, data: file.base64 } });
+    }
   }
   content.push({ type: "text", text: message });
   const data = await post(
     "https://api.anthropic.com/v1/messages",
     { "x-api-key": process.env.ASSIST_API_KEY, "anthropic-version": "2023-06-01" },
     { model, max_tokens: maxTokens, system, messages: [{ role: "user", content }] },
+    timeout,
   );
   return (data.content || [])
     .filter((part) => part.type === "text")
@@ -128,13 +136,14 @@ async function callAnthropic(model, system, message, image, maxTokens) {
     .join("\n");
 }
 
-async function callOpenAI(model, system, message, image, maxTokens) {
+async function callOpenAI(model, system, message, files, maxTokens, timeout) {
   const content = [{ type: "text", text: message }];
-  if (image) {
-    content.push({
-      type: "image_url",
-      image_url: { url: `data:${image.mediaType};base64,${image.base64}` },
-    });
+  for (const file of files) {
+    if (file.mediaType === "application/pdf") {
+      content.push({ type: "file", file: { filename: file.name || "quote.pdf", file_data: `data:application/pdf;base64,${file.base64}` } });
+    } else {
+      content.push({ type: "image_url", image_url: { url: `data:${file.mediaType};base64,${file.base64}` } });
+    }
   }
   const data = await post(
     "https://api.openai.com/v1/chat/completions",
@@ -147,13 +156,13 @@ async function callOpenAI(model, system, message, image, maxTokens) {
         { role: "user", content },
       ],
     },
+    timeout,
   );
   return data.choices?.[0]?.message?.content || "";
 }
 
-async function callGemini(model, system, message, image, maxTokens) {
-  const parts = [];
-  if (image) parts.push({ inline_data: { mime_type: image.mediaType, data: image.base64 } });
+async function callGemini(model, system, message, files, maxTokens, timeout) {
+  const parts = files.map((file) => ({ inline_data: { mime_type: file.mediaType, data: file.base64 } }));
   parts.push({ text: message });
   const data = await post(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
@@ -163,6 +172,7 @@ async function callGemini(model, system, message, image, maxTokens) {
       contents: [{ role: "user", parts }],
       generationConfig: { maxOutputTokens: maxTokens },
     },
+    timeout,
   );
   return (data.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("\n");
 }

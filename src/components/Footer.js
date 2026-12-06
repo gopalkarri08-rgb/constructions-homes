@@ -10,6 +10,7 @@ const columns = [
       { href: "/stages", label: "All stages" },
       { href: "/stage/framing", label: "Framing (free)" },
       { href: "/before-you-sign", label: "Before you sign (free)" },
+      { href: "/guides", label: "Guides" },
     ],
   },
   {

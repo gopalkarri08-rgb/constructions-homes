@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import CancelMembership from "@/components/CancelMembership";
 import Container from "@/components/Container";
+import EmailPreference from "@/components/member/EmailPreference";
 import HouseSummary from "@/components/HouseSummary";
 import { signOut } from "@/lib/auth-actions";
 import { planName } from "@/lib/access";
@@ -49,8 +50,9 @@ export default async function AccountPage() {
         <p className="mt-1 text-sm text-cream-dim">{viewer.profile.location}</p>
       ) : null}
 
-      <div className="mt-10 max-w-2xl">
+      <div className="mt-10 max-w-2xl space-y-4">
         <HouseSummary project={project} />
+        <EmailPreference initial={viewer.profile?.weekly_email} />
       </div>
 
       <h2 className="mt-12 font-display text-3xl font-semibold text-cream">Membership</h2>

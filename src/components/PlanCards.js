@@ -6,7 +6,14 @@ import StageChoice from "./StageChoice";
 
 const FEATURES = {
   free: ["Before-you-sign contract checklist", "All stage overviews", "The full Framing stage", "Progress saved to your account"],
-  full_pass: ["All 8 stages, every check", "Red flags and builder questions", "Photo assistant", "Progress tracking for your house", "12 months of access"],
+  full_pass: [
+    "All 8 stages, every check",
+    "AI photo review on every check",
+    "Builder bid comparison",
+    "Change orders, payments and inspections",
+    "Shareable handover report",
+    "12 months of access",
+  ],
   monthly: ["Everything in the Project Pass", "Billed monthly", "Cancel any time"],
 };
 

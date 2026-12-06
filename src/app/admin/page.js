@@ -1,0 +1,174 @@
+import { notFound, redirect } from "next/navigation";
+import Container from "@/components/Container";
+import { card, Eyebrow } from "@/components/ui";
+import { isAdmin } from "@/lib/admin";
+import { planName } from "@/lib/access";
+import { getViewer } from "@/lib/session";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Admin · Constructions.homes", robots: { index: false, follow: false } };
+
+/** Rough cost per AI call in USD, for a quick view. Exact spend is in the Anthropic Console. */
+const COST_PER_CALL = {
+  "claude-haiku-5-5": 0.0006,
+  "claude-sonnet-5-5": 0.017,
+  "claude-opus-5-5": 0.035,
+};
+const DEFAULT_COST = { chat: 0.0006, photo: 0.017, second_opinion: 0.035, bid_compare: 0.15 };
+const DAY = 24 * 60 * 60 * 1000;
+
+function usd(value, digits = 0) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+}
+function day(value) {
+  return value ? new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
+}
+
+function Stat({ label, value, hint }) {
+  return (
+    <div className={`${card} p-5`}>
+      <p className="text-sm text-cream-dim">{label}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-cream">{value}</p>
+      {hint ? <p className="mt-1 text-xs text-cream-dim">{hint}</p> : null}
+    </div>
+  );
+}
+
+export default async function AdminPage() {
+  const viewer = await getViewer();
+  if (!viewer.user) redirect("/login?next=/admin");
+  if (!isAdmin(viewer.user)) notFound();
+  const admin = createAdminClient();
+  if (!admin) {
+    return <Container className="py-12"><p className="text-cream">Add SUPABASE_SERVICE_ROLE_KEY to use the admin page.</p></Container>;
+  }
+
+  const since30 = new Date(Date.now() - 30 * DAY).toISOString();
+  const since7 = new Date(Date.now() - 7 * DAY).toISOString();
+  const [users, memberships, payments, usage, leads, photos, bids, profiles7, profiles30] = await Promise.all([
+    admin.auth.admin.listUsers({ page: 1, perPage: 200 }),
+    admin.from("memberships").select("user_id, plan, stage_slug, status, expires_at, created_at"),
+    admin.from("payments").select("event, amount, currency, plan, created_at").order("created_at", { ascending: false }).limit(500),
+    admin.from("ai_usage").select("kind, model, created_at").gte("created_at", since30).limit(20000),
+    admin.from("leads").select("email, source, created_at").order("created_at", { ascending: false }).limit(200),
+    admin.from("photos").select("id", { count: "exact", head: true }),
+    admin.from("bid_comparisons").select("id", { count: "exact", head: true }),
+    admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since7),
+    admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since30),
+  ]);
+
+  const userList = users.data?.users ?? [];
+  const now = Date.now();
+  const live = (memberships.data ?? []).filter(
+    (m) => (m.status === "active" || m.status === "cancelled") && (!m.expires_at || new Date(m.expires_at).getTime() > now),
+  );
+  const payingUsers = new Set(live.map((m) => m.user_id));
+  const byPlan = live.reduce((acc, m) => ({ ...acc, [m.plan]: (acc[m.plan] || 0) + 1 }), {});
+
+  const captured = (payments.data ?? []).filter((p) => p.event === "payment.captured" || p.event === "subscription.charged");
+  const revenue = captured.reduce((acc, p) => {
+    const key = (p.currency || "USD").toUpperCase();
+    acc[key] = (acc[key] || 0) + Number(p.amount || 0) / 100;
+    return acc;
+  }, {});
+  const revenue30 = captured
+    .filter((p) => p.created_at >= since30)
+    .reduce((acc, p) => {
+      const key = (p.currency || "USD").toUpperCase();
+      acc[key] = (acc[key] || 0) + Number(p.amount || 0) / 100;
+      return acc;
+    }, {});
+
+  const usageRows = usage.data ?? [];
+  const usageByKind = usageRows.reduce((acc, row) => {
+    const cost = COST_PER_CALL[row.model] ?? DEFAULT_COST[row.kind] ?? 0;
+    acc[row.kind] = acc[row.kind] || { calls: 0, cost: 0 };
+    acc[row.kind].calls += 1;
+    acc[row.kind].cost += cost;
+    return acc;
+  }, {});
+  const aiCost = Object.values(usageByKind).reduce((sum, row) => sum + row.cost, 0);
+  const money = (obj) => Object.entries(obj).map(([cur, val]) => `${cur} ${val.toLocaleString("en-US", { maximumFractionDigits: 0 })}`).join(" · ") || "0";
+
+  return (
+    <Container className="py-10 sm:py-12">
+      <Eyebrow>Admin</Eyebrow>
+      <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Business overview</h1>
+      <p className="mt-2 text-sm text-cream-dim">Only visible to emails in ADMIN_EMAILS.</p>
+
+      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Accounts" value={userList.length} hint={`${profiles7.count ?? 0} new this week · ${profiles30.count ?? 0} in 30 days`} />
+        <Stat label="Paying members" value={payingUsers.size} hint={Object.entries(byPlan).map(([plan, n]) => `${planName(plan)}: ${n}`).join(" · ") || "None yet"} />
+        <Stat label="Revenue, all time" value={money(revenue)} hint={`Last 30 days: ${money(revenue30)}`} />
+        <Stat label="AI cost, last 30 days" value={usd(aiCost, 2)} hint="Estimate. Exact spend: Anthropic Console." />
+      </section>
+
+      <section className="mt-4 grid gap-4 sm:grid-cols-3">
+        <Stat label="Emails collected" value={leads.data?.length ?? 0} hint="From the Before-you-sign PDF form" />
+        <Stat label="Photos uploaded" value={photos.count ?? 0} />
+        <Stat label="Bid comparisons" value={bids.count ?? 0} />
+      </section>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        <section>
+          <h2 className="font-display text-xl font-bold text-cream">AI usage, last 30 days</h2>
+          <table className="mt-3 w-full overflow-hidden rounded-xl border border-line bg-ink-soft text-left text-sm">
+            <thead className="bg-panel/60 text-cream-dim">
+              <tr><th className="p-3 font-medium">Type</th><th className="p-3 font-medium">Calls</th><th className="p-3 font-medium">Est. cost</th></tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {Object.entries(usageByKind).map(([kind, row]) => (
+                <tr key={kind}><td className="p-3 text-cream">{kind.replace("_", " ")}</td><td className="p-3 tabular-nums text-cream">{row.calls}</td><td className="p-3 tabular-nums text-cream">{usd(row.cost, 2)}</td></tr>
+              ))}
+              {!Object.keys(usageByKind).length ? <tr><td colSpan={3} className="p-3 text-cream-dim">No AI calls yet.</td></tr> : null}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-cream">Recent payments</h2>
+          <table className="mt-3 w-full overflow-hidden rounded-xl border border-line bg-ink-soft text-left text-sm">
+            <thead className="bg-panel/60 text-cream-dim">
+              <tr><th className="p-3 font-medium">Date</th><th className="p-3 font-medium">Plan</th><th className="p-3 font-medium">Amount</th></tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {captured.slice(0, 10).map((p, i) => (
+                <tr key={i}><td className="p-3 text-cream">{day(p.created_at)}</td><td className="p-3 text-cream-dim">{p.plan ? planName(p.plan) : "—"}</td><td className="p-3 tabular-nums text-cream">{(p.currency || "USD").toUpperCase()} {(Number(p.amount || 0) / 100).toLocaleString("en-US")}</td></tr>
+              ))}
+              {!captured.length ? <tr><td colSpan={3} className="p-3 text-cream-dim">No payments yet.</td></tr> : null}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-cream">Newest accounts</h2>
+          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-ink-soft text-sm">
+            {[...userList]
+              .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""))
+              .slice(0, 15)
+              .map((u) => (
+                <li key={u.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <span className="truncate text-cream">{u.email}</span>
+                  <span className="shrink-0 text-xs text-cream-dim">{payingUsers.has(u.id) ? "Paid · " : ""}{day(u.created_at)}</span>
+                </li>
+              ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-cream">Emails collected</h2>
+          <ul className="mt-3 max-h-96 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-ink-soft text-sm">
+            {(leads.data ?? []).map((lead) => (
+              <li key={`${lead.email}-${lead.source}`} className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="truncate text-cream">{lead.email}</span>
+                <span className="shrink-0 text-xs text-cream-dim">{day(lead.created_at)}</span>
+              </li>
+            ))}
+            {!leads.data?.length ? <li className="px-3 py-2 text-cream-dim">None yet.</li> : null}
+          </ul>
+        </section>
+      </div>
+    </Container>
+  );
+}

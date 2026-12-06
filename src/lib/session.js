@@ -21,7 +21,7 @@ export const getViewer = cache(async () => {
   }
 
   const [profileResult, membershipResult] = await Promise.all([
-    supabase.from("profiles").select("name, location").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("name, location, weekly_email").eq("id", user.id).maybeSingle(),
     supabase
       .from("memberships")
       .select(

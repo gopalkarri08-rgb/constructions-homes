@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Container from "@/components/Container";
+import { btnPrimary, Eyebrow } from "@/components/ui";
+import { getGuide, guides } from "@/content/guides";
+import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
+import { pageMeta } from "@/lib/meta";
+
+export function generateStaticParams() {
+  return guides.map((guide) => ({ slug: guide.slug }));
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const guide = getGuide(slug);
+  if (!guide) return pageMeta({ title: "Guide", description: "A guide on Constructions.homes.", path: `/guides/${slug}` });
+  return pageMeta({ title: guide.title, description: guide.description, path: `/guides/${guide.slug}` });
+}
+
+export default async function GuidePage({ params }) {
+  const { slug } = await params;
+  const guide = getGuide(slug);
+  if (!guide) notFound();
+  const others = guides.filter((entry) => entry.slug !== guide.slug).slice(0, 3);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: guide.title,
+    description: guide.description,
+    dateModified: guide.updated,
+    publisher: { "@type": "Organization", name: "Constructions.homes" },
+  };
+
+  return (
+    <Container className="py-12 sm:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Link href="/guides" className="inline-flex items-center gap-1.5 text-sm text-cream-dim hover:text-cream">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> All guides
+      </Link>
+      <article className="mx-auto mt-6 max-w-3xl">
+        <Eyebrow>Guide · {guide.readMinutes} min read</Eyebrow>
+        <h1 className="mt-3 text-balance font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">{guide.title}</h1>
+        <p className="mt-4 text-lg leading-8 text-cream-dim">{guide.description}</p>
+        <p className="mt-2 text-xs text-cream-dim">
+          Updated {new Date(guide.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+        </p>
+        {guide.sections.map((section) => (
+          <section key={section.heading} className="mt-10">
+            <h2 className="font-display text-2xl font-bold text-cream">{section.heading}</h2>
+            {(section.paragraphs || []).map((text) => (
+              <p key={text.slice(0, 40)} className="mt-3 text-[1.05rem] leading-8 text-cream">{text}</p>
+            ))}
+            {section.list ? (
+              <ul className="mt-3 space-y-2">
+                {section.list.map((item) => (
+                  <li key={item} className="flex gap-3 text-[1.05rem] leading-7 text-cream">
+                    <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ))}
+        <div className="mt-12 rounded-xl border border-gold/30 bg-gold/5 p-6">
+          <p className="font-display text-xl font-bold text-cream">Check it on your own site</p>
+          <p className="mt-2 text-cream-dim">Use the checklist on your phone while you walk the site, and keep a record of what you found.</p>
+          <Link href={guide.cta.href} className={`${btnPrimary} mt-4`}>
+            {guide.cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+        <p className="mt-8 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+        <nav className="mt-10 border-t border-line pt-6" aria-label="More guides">
+          <p className="text-sm font-semibold text-cream">More guides</p>
+          <ul className="mt-3 space-y-2">
+            {others.map((entry) => (
+              <li key={entry.slug}>
+                <Link href={`/guides/${entry.slug}`} className="text-gold hover:text-gold-bright">{entry.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </article>
+    </Container>
+  );
+}

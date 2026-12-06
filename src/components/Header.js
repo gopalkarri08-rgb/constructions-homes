@@ -11,6 +11,7 @@ import Logo from "./Logo";
 const PUBLIC_LINKS = [
   { href: "/stages", label: "Stages" },
   { href: "/before-you-sign", label: "Free checklist" },
+  { href: "/guides", label: "Guides" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
 ];
@@ -18,12 +19,20 @@ const PUBLIC_LINKS = [
 const MEMBER_LINKS = [
   { href: "/dashboard", label: "My build" },
   { href: "/stages", label: "Stages" },
+  { href: "/bids", label: "Bids" },
   { href: "/diary", label: "Photos" },
+  { href: "/changes", label: "Changes" },
   { href: "/payments", label: "Payments" },
-  { href: "/inspections", label: "Inspections" },
   { href: "/report", label: "Report" },
   { href: "/account", label: "Account" },
 ];
+
+/** Remove offline copies of member pages when someone logs out on a shared device. */
+function clearOfflineCopies() {
+  try {
+    caches?.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
+  } catch {}
+}
 
 export default function Header({ user }) {
   const pathname = usePathname();
@@ -57,13 +66,13 @@ export default function Header({ user }) {
       <header className="sticky top-0 z-40 border-b border-line bg-ink-soft/90 backdrop-blur" aria-hidden={open || undefined}>
         <Container className="flex h-16 items-center justify-between gap-4">
           <Logo href={user ? "/dashboard" : "/"} />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
-                className={`rounded-md px-3 py-2 text-sm font-medium ${
+                className={`rounded-md px-2.5 py-2 text-sm font-medium lg:px-3 ${
                   isCurrent(link.href) ? "bg-panel text-cream" : "text-cream-dim hover:bg-panel hover:text-cream"
                 }`}
               >
@@ -71,9 +80,9 @@ export default function Header({ user }) {
               </Link>
             ))}
           </nav>
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             {user ? (
-              <form action={signOut}>
+              <form action={signOut} onSubmit={clearOfflineCopies}>
                 <button type="submit" className="rounded-md px-3 py-2 text-sm font-medium text-cream-dim hover:bg-panel hover:text-cream">
                   Log out
                 </button>
@@ -94,7 +103,7 @@ export default function Header({ user }) {
           </div>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-cream md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-cream lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpenPath(open ? null : pathname)}
@@ -105,7 +114,7 @@ export default function Header({ user }) {
         </Container>
       </header>
       {open ? (
-        <div className="fixed inset-0 z-50 flex flex-col bg-ink-soft md:hidden">
+        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink-soft lg:hidden">
           <div className="flex h-16 items-center justify-between border-b border-line px-5">
             <div onClick={() => setOpenPath(null)}>
               <Logo />
@@ -132,7 +141,7 @@ export default function Header({ user }) {
               </Link>
             ))}
             {user ? (
-              <form action={signOut} className="mt-8">
+              <form action={signOut} className="mt-8" onSubmit={clearOfflineCopies}>
                 <button type="submit" className="flex h-12 w-full items-center justify-center rounded-lg border border-line text-sm font-medium text-cream">
                   Log out
                 </button>

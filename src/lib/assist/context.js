@@ -1,6 +1,7 @@
 import "server-only";
 import { getStageContent, getSubStage } from "@/content";
 import { getProject } from "@/lib/project";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { budgetLabel, buildTypeLabel, foundationLabel, formatUsd } from "@/lib/project-options";
 
 /** Plain-text stage guidance passed to the assistant as reference. */
@@ -53,8 +54,30 @@ export function projectContext(project) {
   ].join("\n");
 }
 
-/** Stage guidance plus the member's house facts, ready to send to the assistant. */
+/** State-level reference: climate zones, code facts and local notes. */
+export async function stateContext(stateName) {
+  if (!stateName || !isSupabaseConfigured()) return "";
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("state_rules")
+    .select("state, residential_code, energy_code, climate_zones, notes")
+    .eq("state", stateName)
+    .maybeSingle();
+  if (!data) return "";
+  return [
+    `State rules for ${data.state}:`,
+    data.climate_zones ? `- IECC climate zones in the state: ${data.climate_zones} (varies by county)` : "",
+    data.residential_code ? `- Residential building code: ${data.residential_code}` : "- Residential building code edition: not on file; tell the homeowner to confirm with the local building department.",
+    data.energy_code ? `- Residential energy code: ${data.energy_code}` : "- Energy code edition: not on file; confirm locally.",
+    data.notes ? `- Local notes: ${data.notes}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Stage guidance plus the member's house and state facts, ready to send to the assistant. */
 export async function buildMemberContext(userId, stageSlug, subStageSlug, itemSlug) {
   const { project } = await getProject(userId);
-  return [projectContext(project), buildContext(stageSlug, subStageSlug, itemSlug)].filter(Boolean).join("\n\n");
+  const state = await stateContext(project?.state);
+  return [projectContext(project), state, buildContext(stageSlug, subStageSlug, itemSlug)].filter(Boolean).join("\n\n");
 }
