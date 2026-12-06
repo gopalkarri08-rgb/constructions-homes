@@ -34,7 +34,10 @@ export function modelFor(kind = "chat") {
   return override || DEFAULT_MODELS[provider]?.[kind] || DEFAULT_MODELS[provider]?.chat || "";
 }
 
-const MAX_OUTPUT_TOKENS = { chat: 700, photo: 900, second_opinion: 1400, bid_compare: 4000 };
+// Generous ceilings: newer models can spend part of the budget reasoning before the
+// visible answer, and the prompts already ask for short replies. Billing is per token
+// actually used, so a higher ceiling does not raise the cost of a normal answer.
+const MAX_OUTPUT_TOKENS = { chat: 2500, photo: 3000, second_opinion: 5000, bid_compare: 10000 };
 const TIMEOUTS = { bid_compare: 150_000, second_opinion: 80_000 };
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const TIMEOUT_MS = 45_000;
@@ -130,10 +133,15 @@ async function callAnthropic(model, system, message, files, maxTokens, timeout) 
     { model, max_tokens: maxTokens, system, messages: [{ role: "user", content }] },
     timeout,
   );
-  return (data.content || [])
+  const text = (data.content || [])
     .filter((part) => part.type === "text")
     .map((part) => part.text)
     .join("\n");
+  if (data.stop_reason === "max_tokens") {
+    console.warn("assist reply hit max_tokens", model, maxTokens);
+    return `${text.trim()}\n\n_(Answer cut short. Ask a narrower question for the rest.)_`;
+  }
+  return text;
 }
 
 async function callOpenAI(model, system, message, files, maxTokens, timeout) {

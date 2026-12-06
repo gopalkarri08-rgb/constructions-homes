@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Loader2, ScanSearch, Sparkles, Trash2 } from "lucide-react";
+import Markdown from "@/components/Markdown";
 
 const MAX_EDGE = 1600;
 
@@ -91,7 +92,7 @@ export function PhotoCard({ photo, onDelete, deleting }) {
             <p className="flex items-center gap-1.5 text-xs font-semibold text-gold">
               <Sparkles className="h-3.5 w-3.5" aria-hidden /> AI review
             </p>
-            <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-cream">{photo.ai_comment}</p>
+            <Markdown text={photo.ai_comment} className="mt-1.5 [&>*:first-child]:mt-0" />
           </div>
         ) : null}
         {photo.ai_second_opinion ? (
@@ -99,7 +100,7 @@ export function PhotoCard({ photo, onDelete, deleting }) {
             <p className="flex items-center gap-1.5 text-xs font-semibold text-[#1d4ed8]">
               <ScanSearch className="h-3.5 w-3.5" aria-hidden /> Detailed second opinion
             </p>
-            <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-cream">{photo.ai_second_opinion}</p>
+            <Markdown text={photo.ai_second_opinion} className="mt-1.5 [&>*:first-child]:mt-0" />
           </div>
         ) : photo.ai_status === "done" && onDelete ? (
           <SecondOpinion photoId={photo.id} />

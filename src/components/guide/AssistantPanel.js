@@ -3,6 +3,7 @@
 import { ArrowUp, Camera, Mic } from "lucide-react";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { useRef, useState } from "react";
+import Markdown from "@/components/Markdown";
 
 export default function AssistantPanel({
   stageSlug,
@@ -90,16 +91,22 @@ export default function AssistantPanel({
       <form onSubmit={onSubmit} className="w-full">
         {messages.length > 0 ? (
           <div className="mb-3 max-h-96 space-y-2 overflow-y-auto">
-            {messages.slice(-6).map((message, index) => (
-              <p
-                key={`${message.role}-${index}`}
-                className={`whitespace-pre-line rounded-xl px-4 py-2.5 text-sm leading-6 ${
-                  message.role === "you" ? "ml-10 bg-cream text-white" : "mr-10 border border-line bg-ink text-cream"
-                }`}
-              >
-                {message.text}
-              </p>
-            ))}
+            {messages.slice(-6).map((message, index) =>
+              message.role === "you" ? (
+                <p
+                  key={`${message.role}-${index}`}
+                  className="ml-10 whitespace-pre-line rounded-xl bg-cream px-4 py-2.5 text-sm leading-6 text-white"
+                >
+                  {message.text}
+                </p>
+              ) : (
+                <Markdown
+                  key={`${message.role}-${index}`}
+                  text={message.text}
+                  className="mr-10 rounded-xl border border-line bg-ink px-4 py-2.5 text-cream [&>*:first-child]:mt-0"
+                />
+              ),
+            )}
           </div>
         ) : null}
         <div className="flex items-end gap-2">
@@ -111,6 +118,13 @@ export default function AssistantPanel({
             value={text}
             rows={1}
             onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            enterKeyHint="send"
             placeholder="Ask a question or add a photo from site"
             className="max-h-24 min-h-11 flex-1 resize-none rounded-lg border border-line bg-ink-soft px-4 py-2.5 text-base text-cream outline-none placeholder:text-[#8a96a3] focus:border-gold/70"
           />
