@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, CheckCircle2, FileSignature, Home, Lock } from "lucide-react";
+import { ArrowRight, CheckCircle2, Home, Lock } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
 import { getStageContent } from "@/content";
-import { beforeYouSign, BYS_SLUG } from "@/content/before-you-sign";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage, planName } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
@@ -76,8 +75,6 @@ export default async function DashboardPage({ searchParams }) {
     stages[0];
 
   const name = viewer.profile?.name?.split(" ")[0];
-  const bysTotal = beforeYouSign.reduce((sum, section) => sum + section.items.length, 0);
-  const bysDone = Math.min(data.checks.get(BYS_SLUG)?.size ?? 0, bysTotal);
 
   return (
     <>
@@ -155,21 +152,7 @@ export default async function DashboardPage({ searchParams }) {
           <section>
             <h2 className="font-display text-xl font-bold text-cream">All stages</h2>
             <ol className={`${card} mt-4 divide-y divide-line`}>
-              <li>
-                <Link href="/before-you-sign" className="flex items-center gap-4 p-4 hover:bg-panel/40">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/10 text-gold">
-                    <FileSignature className="h-4 w-4" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-cream">Before you sign</span>
-                    <span className="mt-1.5 flex items-center gap-3">
-                      <MiniBar done={bysDone} total={bysTotal} />
-                      <span className="shrink-0 text-xs tabular-nums text-cream-dim">{bysDone}/{bysTotal}</span>
-                    </span>
-                  </span>
-                  <Badge tone="free">Free</Badge>
-                </Link>
-              </li>
+
               {stages.map((stage) => (
                 <li key={stage.slug}>
                   <Link href={`/stage/${stage.slug}`} className="flex items-center gap-4 p-4 hover:bg-panel/40">

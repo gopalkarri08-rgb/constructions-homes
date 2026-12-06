@@ -30,7 +30,7 @@ const columns = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ user }) {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <footer className="mt-auto border-t border-line bg-ink-soft">
@@ -48,7 +48,16 @@ export default function Footer() {
               </a>
             ) : null}
           </div>
-          {columns.map((column) => (
+          {columns
+            .map((column) => ({
+              ...column,
+              links: column.links.filter((link) =>
+                user
+                  ? !["/before-you-sign", "/login", "/signup", "/stage/framing"].includes(link.href)
+                  : link.href !== "/dashboard",
+              ),
+            }))
+            .map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="text-sm font-semibold text-cream">{column.title}</p>
               <ul className="mt-4 space-y-3">
