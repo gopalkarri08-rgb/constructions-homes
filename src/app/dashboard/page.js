@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, CheckCircle2, Home, Lock } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, ClipboardCheck, FileText, Home, Lock, Wallet } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
@@ -192,6 +192,31 @@ export default async function DashboardPage({ searchParams }) {
 
         <aside className="space-y-6">
           <HouseSummary project={project} />
+          <div className={`${card} p-5`}>
+            <p className="font-display text-lg font-bold text-cream">Your records</p>
+            <ul className="mt-3 divide-y divide-line">
+              {[
+                { href: "/diary", icon: Camera, label: "Photo diary", text: "Site photos with AI review" },
+                { href: "/payments", icon: Wallet, label: "Payments", text: "Draws tied to each stage" },
+                { href: "/inspections", icon: ClipboardCheck, label: "Inspections", text: "Dates and results" },
+                { href: "/report", icon: FileText, label: "Handover report", text: "Everything in one PDF" },
+              ].map((entry) => {
+                const Icon = entry.icon;
+                return (
+                  <li key={entry.href}>
+                    <Link href={entry.href} className="flex items-center gap-3 py-3 hover:text-gold">
+                      <Icon className="h-4 w-4 shrink-0 text-gold" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-cream">{entry.label}</span>
+                        <span className="block text-xs text-cream-dim">{entry.text}</span>
+                      </span>
+                      {paid ? null : <Lock className="h-3.5 w-3.5 text-cream-dim" aria-hidden />}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
           {!paid ? (
             <div className={`${card} p-5`}>
               <p className="font-display text-lg font-bold text-cream">Unlock every stage</p>
@@ -207,8 +232,8 @@ export default async function DashboardPage({ searchParams }) {
             </p>
             <ol className="mt-3 space-y-2 text-sm leading-6 text-cream-dim">
               <li>1. Open the stage your builder is working on.</li>
-              <li>2. Walk the site and tick each check you can see.</li>
-              <li>3. If a red flag shows up, ask before paying the next draw.</li>
+              <li>2. Walk the site, tick each check and add a photo for review.</li>
+              <li>3. Before paying a draw, check Payments for open items.</li>
             </ol>
           </div>
         </aside>

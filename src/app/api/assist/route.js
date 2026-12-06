@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getStageContent, getSubStage, getItem } from "@/content";
 import { isStageSlug } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
+import { buildContext } from "@/lib/assist/context";
 import { assist } from "@/lib/assist/provider";
 import { getViewer } from "@/lib/session";
 
@@ -71,30 +72,3 @@ export async function POST(request) {
   return NextResponse.json(result);
 }
 
-function buildContext(stageSlug, subStageSlug, itemSlug) {
-  const stage = getStageContent(stageSlug);
-  const lines = [];
-  const brief = stage.brief;
-  lines.push(`Stage: ${stageSlug}`);
-  lines.push(`What happens: ${brief.happens}`);
-  lines.push(`Best practice: ${brief.best}`);
-  lines.push(`Minimum acceptable: ${brief.minimum}`);
-  lines.push(`Checklist: ${brief.checklist.join(" | ")}`);
-  lines.push(`Red flags: ${brief.redFlags.join(" | ")}`);
-  if (subStageSlug) {
-    const found = getSubStage(stageSlug, subStageSlug);
-    if (found) {
-      lines.push(`Step: ${found.subStage.title}. ${found.subStage.summary}`);
-      const items = itemSlug
-        ? found.subStage.items.filter((entry) => entry.slug === itemSlug)
-        : found.subStage.items;
-      for (const entry of items) {
-        lines.push(
-          `Item: ${entry.title}. ${entry.what} Best: ${entry.best} Minimum: ${entry.minimum} ` +
-            `How to check: ${entry.howToCheck.join("; ")}. Red flags: ${entry.redFlags.join("; ")}.`,
-        );
-      }
-    }
-  }
-  return lines.join("\n");
-}

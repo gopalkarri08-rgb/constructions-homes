@@ -26,6 +26,7 @@ const columns = [
       { href: "/login", label: "Log in" },
       { href: "/signup", label: "Create free account" },
       { href: "/dashboard", label: "My build" },
+      { href: "/pricing", label: "Plans" },
     ],
   },
 ];
@@ -54,7 +55,7 @@ export default function Footer({ user }) {
               links: column.links.filter((link) =>
                 user
                   ? !["/before-you-sign", "/login", "/signup", "/stage/framing"].includes(link.href)
-                  : link.href !== "/dashboard",
+                  : link.href !== "/dashboard" && !(column.title === "Account" && link.href === "/pricing"),
               ),
             }))
             .map((column) => (

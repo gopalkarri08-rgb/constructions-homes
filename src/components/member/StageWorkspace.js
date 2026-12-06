@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
+  Camera,
   ArrowRight,
   CheckCircle2,
   ChevronRight,
@@ -15,6 +16,7 @@ import ProductOptions from "@/components/guide/ProductOptions";
 import SkipStep from "@/components/guide/SkipStep";
 import Container from "@/components/Container";
 import AssistantWidget from "@/components/member/AssistantWidget";
+import ItemPhotos from "@/components/member/ItemPhotos";
 import { Badge, card, Eyebrow } from "@/components/ui";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess } from "@/lib/access";
@@ -22,6 +24,7 @@ import { checkKey } from "@/lib/check-key";
 import { progressFor } from "@/lib/checks";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { projectLine } from "@/lib/project-options";
+import { getPhotos, photosByKey } from "@/lib/records";
 
 function Bar({ done, total }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -35,7 +38,7 @@ function Bar({ done, total }) {
   );
 }
 
-function ItemRow({ stageSlug, step, item, checked, project }) {
+function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
   return (
     <li id={`item-${item.slug}`} className="scroll-mt-24 flex gap-2 py-1">
       <ItemTick
@@ -50,6 +53,11 @@ function ItemRow({ stageSlug, step, item, checked, project }) {
           <span className={`text-[0.95rem] font-medium ${checked ? "text-cream-dim line-through decoration-cream/30" : "text-cream"}`}>
             {item.title}
           </span>
+          {photos.length ? (
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs text-cream-dim">
+              <Camera className="h-3.5 w-3.5" aria-hidden /> {photos.length}
+            </span>
+          ) : null}
           <ChevronRight className="h-4 w-4 shrink-0 text-cream-dim transition-transform group-open:rotate-90" aria-hidden />
         </summary>
         <div className="space-y-5 px-3 pb-5 pt-1">
@@ -94,6 +102,16 @@ function ItemRow({ stageSlug, step, item, checked, project }) {
               ))}
             </ul>
           </div>
+          <div className="rounded-lg border border-line p-4">
+            <ItemPhotos
+              stageSlug={stageSlug}
+              subStageSlug={step.slug}
+              itemSlug={item.slug}
+              photos={photos}
+              allowed={paid}
+              label="Photo review"
+            />
+          </div>
           <ProductOptions itemSlug={item.slug} project={project} />
         </div>
       </details>
@@ -101,7 +119,7 @@ function ItemRow({ stageSlug, step, item, checked, project }) {
   );
 }
 
-export default function StageWorkspace({ guide }) {
+export default async function StageWorkspace({ guide }) {
   const { preview: stage, tree, checks, skips, project, viewer } = guide;
   const brief = tree.brief;
   const progress = progressFor(tree.subStages, checks.keys, skips.slugs);
@@ -109,6 +127,7 @@ export default function StageWorkspace({ guide }) {
   const previous = publicStages[index - 1] ?? null;
   const next = publicStages[index + 1] ?? null;
   const paid = hasPaidAccess(viewer.memberships);
+  const photoMap = photosByKey(paid ? await getPhotos(viewer.user.id, { stageSlug: stage.slug }) : []);
 
   let nextItem = null;
   for (const step of tree.subStages) {
@@ -277,6 +296,8 @@ export default function StageWorkspace({ guide }) {
                           item={item}
                           checked={checks.keys.has(checkKey(step.slug, item.slug))}
                           project={project}
+                          photos={photoMap.get(`${step.slug}/${item.slug}`) ?? []}
+                          paid={paid}
                         />
                       ))}
                     </ul>
@@ -285,6 +306,16 @@ export default function StageWorkspace({ guide }) {
               </details>
             );
           })}
+
+          {/* Photos for the stage that are not tied to one check */}
+          <section className={`${card} p-6`}>
+            <ItemPhotos
+              stageSlug={stage.slug}
+              photos={photoMap.get("__stage__") ?? []}
+              allowed={paid}
+              label="Other photos for this stage"
+            />
+          </section>
 
           {/* Stage-level red flags and questions */}
           <section className="grid gap-4 md:grid-cols-2">

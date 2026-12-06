@@ -1,0 +1,73 @@
+import { NextResponse } from "next/server";
+import { isStageSlug } from "@/data/stages-public";
+import { hasPaidAccess } from "@/lib/access";
+import { getViewer } from "@/lib/session";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+
+const DRAW_STATUS = new Set(["planned", "paid", "on_hold"]);
+const RESULTS = new Set(["not_scheduled", "scheduled", "passed", "failed", "partial"]);
+
+function text(value, max) {
+  const out = String(value ?? "").trim().slice(0, max);
+  return out || null;
+}
+function date(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "")) ? value : null;
+}
+function money(value) {
+  if (value === "" || value === null || value === undefined) return null;
+  const n = Number(String(value).replace(/[$,\s]/g, ""));
+  return Number.isFinite(n) && n >= 0 && n < 1e10 ? Math.round(n * 100) / 100 : null;
+}
+
+/** Create, update and delete payment draws and inspections for the signed-in member. */
+export async function POST(request) {
+  if (!isSupabaseConfigured()) return NextResponse.json({ error: "Accounts are not connected yet." }, { status: 503 });
+  const viewer = await getViewer();
+  if (!viewer.user) return NextResponse.json({ error: "Log in first." }, { status: 401 });
+  if (!hasPaidAccess(viewer.memberships)) {
+    return NextResponse.json({ error: "Trackers come with a paid plan." }, { status: 403 });
+  }
+  const body = await request.json().catch(() => ({}));
+  const supabase = await createClient();
+  const userId = viewer.user.id;
+
+  if (body.kind === "draw") {
+    if (body.action === "delete") {
+      const { error } = await supabase.from("draws").delete().eq("id", body.id).eq("user_id", userId);
+      return error ? NextResponse.json({ error: "Could not delete." }, { status: 503 }) : NextResponse.json({ ok: true });
+    }
+    const row = {
+      label: text(body.label, 120),
+      stage_slug: isStageSlug(body.stage_slug) ? body.stage_slug : null,
+      amount_usd: money(body.amount_usd),
+      status: DRAW_STATUS.has(body.status) ? body.status : "planned",
+      paid_on: date(body.paid_on),
+      note: text(body.note, 500),
+    };
+    if (!row.label) return NextResponse.json({ error: "Give the payment a name." }, { status: 400 });
+    const query =
+      body.action === "update"
+        ? supabase.from("draws").update(row).eq("id", body.id).eq("user_id", userId)
+        : supabase.from("draws").insert({ ...row, user_id: userId });
+    const { error } = await query;
+    return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
+  }
+
+  if (body.kind === "inspection") {
+    if (!isStageSlug(body.stage_slug)) return NextResponse.json({ error: "Unknown stage." }, { status: 400 });
+    const row = {
+      user_id: userId,
+      stage_slug: body.stage_slug,
+      name: text(body.name, 160) || "Inspection",
+      scheduled_on: date(body.scheduled_on),
+      result: RESULTS.has(body.result) ? body.result : "not_scheduled",
+      note: text(body.note, 500),
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabase.from("inspections").upsert(row, { onConflict: "user_id,stage_slug" });
+    return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
+  }
+
+  return NextResponse.json({ error: "Unknown request." }, { status: 400 });
+}

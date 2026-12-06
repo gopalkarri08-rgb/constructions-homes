@@ -18,7 +18,10 @@ const PUBLIC_LINKS = [
 const MEMBER_LINKS = [
   { href: "/dashboard", label: "My build" },
   { href: "/stages", label: "Stages" },
-  { href: "/pricing", label: "Plans" },
+  { href: "/diary", label: "Photos" },
+  { href: "/payments", label: "Payments" },
+  { href: "/inspections", label: "Inspections" },
+  { href: "/report", label: "Report" },
   { href: "/account", label: "Account" },
 ];
 
