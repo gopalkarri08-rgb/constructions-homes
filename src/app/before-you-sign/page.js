@@ -73,7 +73,7 @@ export default async function BeforeYouSignPage() {
         </Container>
       </section>
 
-      <Container className="grid gap-10 py-12 lg:grid-cols-[15rem_1fr] lg:py-16">
+      <Container className="grid grid-cols-1 gap-10 py-12 lg:grid-cols-[15rem_1fr] lg:py-16">
         <nav aria-label="Sections" className="no-print hidden lg:block">
           <ol className="sticky top-24 space-y-1 text-sm">
             {beforeYouSign.map((section, index) => (

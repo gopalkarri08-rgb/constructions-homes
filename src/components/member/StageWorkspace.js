@@ -198,9 +198,9 @@ export default async function StageWorkspace({ guide }) {
         </Container>
       </section>
 
-      <Container className="grid gap-8 pb-24 pt-8 lg:grid-cols-[17rem_1fr] lg:pt-10">
+      <Container className="grid grid-cols-1 gap-8 pb-24 pt-8 lg:grid-cols-[17rem_1fr] lg:pt-10">
         {/* Step list */}
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">Steps</p>
           <ol className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
             <li className="shrink-0">
