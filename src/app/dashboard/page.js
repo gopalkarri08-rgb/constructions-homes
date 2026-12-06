@@ -4,7 +4,7 @@ import { ArrowRight, Camera, CheckCircle2, ClipboardCheck, FileText, Home, Lock,
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
-import { getStageContent } from "@/content";
+import { stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage, planName } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
@@ -63,7 +63,7 @@ export default async function DashboardPage({ searchParams }) {
 
   const stages = publicStages.map((stage) => {
     const open = membershipCoversStage(viewer.memberships, stage.slug);
-    const tree = getStageContent(stage.slug);
+    const tree = stageFor(stage.slug, project);
     const keys = data.checks.get(stage.slug) ?? new Set();
     const skipped = data.skips.get(stage.slug) ?? new Set();
     const progress = progressFor(tree.subStages, keys, skipped);

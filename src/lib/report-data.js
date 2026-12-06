@@ -1,5 +1,5 @@
 import "server-only";
-import { getItem, getStageContent } from "@/content";
+import { getItem, stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { checkKey } from "@/lib/check-key";
 import { progressFor } from "@/lib/checks";
@@ -14,7 +14,7 @@ export async function loadReport(supabase, userId) {
   const [project, checks, skips, inspections, draws, changes, photos] = await Promise.all([
     supabase
       .from("projects")
-      .select("name, city, state, stories, foundation_type, construction_type, budget_preference, budget_usd, home_size_sqft")
+      .select("name, city, state, stories, foundation_type, climate_zone, coastal, construction_type, budget_preference, budget_usd, home_size_sqft")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("user_item_checks").select("stage_slug, sub_stage_slug, item_slug, checked").eq("user_id", userId),
@@ -44,7 +44,7 @@ export async function loadReport(supabase, userId) {
   }
 
   const stages = publicStages.map((stage) => {
-    const tree = getStageContent(stage.slug);
+    const tree = stageFor(stage.slug, project.data ?? null);
     const keys = checkMap.get(stage.slug) ?? new Set();
     const skipped = skipMap.get(stage.slug) ?? new Set();
     const progress = progressFor(tree.subStages, keys, skipped);

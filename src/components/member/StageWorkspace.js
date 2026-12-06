@@ -17,6 +17,7 @@ import SkipStep from "@/components/guide/SkipStep";
 import Container from "@/components/Container";
 import AssistantWidget from "@/components/member/AssistantWidget";
 import ItemPhotos from "@/components/member/ItemPhotos";
+import { BudgetPicks, HouseFitNote, InspectionNotice, InsulationTargets } from "@/components/member/HouseFit";
 import { Badge, card, Eyebrow } from "@/components/ui";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess } from "@/lib/access";
@@ -235,6 +236,10 @@ export default async function StageWorkspace({ guide }) {
             </details>
           </section>
 
+          <HouseFitNote tree={tree} />
+          <InspectionNotice profile={tree.profile} />
+          {stage.slug === "insulation-air-sealing" ? <InsulationTargets profile={tree.profile} /> : null}
+
           {/* Steps: each one folds; finished or skipped steps start folded */}
           {tree.subStages.map((step, stepIndex) => {
             const sp = progress.bySub[step.slug];
@@ -306,6 +311,8 @@ export default async function StageWorkspace({ guide }) {
               </details>
             );
           })}
+
+          <BudgetPicks tree={tree} project={project} />
 
           {/* Photos for the stage that are not tied to one check */}
           <section className={`${card} p-6`}>

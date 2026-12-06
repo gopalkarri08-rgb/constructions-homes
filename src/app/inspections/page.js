@@ -6,6 +6,9 @@ import { publicStages } from "@/data/stages-public";
 import { requireMember } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getInspections } from "@/lib/records";
+import { InspectionNotice } from "@/components/member/HouseFit";
+import { buildProfile } from "@/lib/build-profile";
+import { getProject } from "@/lib/project";
 
 export const metadata = pageMeta({
   title: "Inspections",
@@ -15,7 +18,12 @@ export const metadata = pageMeta({
 
 export default async function InspectionsPage() {
   const { viewer, paid } = await requireMember("/inspections");
-  const rows = paid ? await getInspections(viewer.user.id) : [];
+  const [rows, { project }] = await Promise.all([
+    paid ? getInspections(viewer.user.id) : Promise.resolve([]),
+    getProject(viewer.user.id),
+  ]);
+  const profile = buildProfile(project);
+  const privateOnly = profile && profile.inspections !== "state";
   const byStage = new Map(rows.map((row) => [row.stage_slug, row]));
 
   return (
@@ -23,9 +31,11 @@ export default async function InspectionsPage() {
       <Eyebrow>Records</Eyebrow>
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Inspections</h1>
       <p className="mt-2 max-w-2xl text-cream-dim">
-        Record the date and result of each city inspection. A failed or partial result usually means
-        corrections, so hold the next payment until the re-inspection passes. Your city&apos;s list may differ.
+        Record the date and result of each inspection{privateOnly ? ", whether the city does it or a private inspector you hire" : ""}. A
+        failed or partial result usually means corrections, so hold the next payment until the re-inspection passes.
+        Your building department&apos;s list may differ.
       </p>
+      <InspectionNotice profile={profile} className="mt-5 max-w-3xl" />
       <div className="mt-8">
         {!paid ? (
           <Upsell title="Keep every inspection on record" text="Dates, results and corrections for each stage, in one place and in your final report. Included in every paid plan." />

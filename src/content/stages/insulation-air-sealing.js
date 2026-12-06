@@ -151,15 +151,15 @@ export const stage = {
     sub(
       "blower-door",
       "Ask about a blower-door test",
-      "A blower-door test measures leakage. Some jurisdictions and energy programs require it. Many ordinary permits do not.",
+      "A blower-door test measures how leaky the finished shell is. Energy codes from the 2012 edition on require it for new homes in most states; additions and renovations often do not.",
       [
         item(
           "schedule-blower",
-          "Decide if you want a blower-door number",
-          "The test depressurizes the house and reports leakage. It is required in some energy codes and optional in others.",
-          "If the permit requires it, schedule it at the stage the code names, often near the end. If it does not, you can still buy the test as information.",
-          "Skipping an optional test does not skip the insulation inspection.",
-          ["Ask whether the permit lists a leakage target.", "If you order one privately, say so before the last minute."],
+          "Get a blower-door number",
+          "A tester seals a fan into an exterior door, pulls air out of the house, and reports leakage as air changes per hour at 50 pascals (ACH50). Lower is tighter.",
+          "The test is booked near the end of the build, and an early test before drywall is used to find leaks while they are still easy to seal. The report shows a number below the limit on the permit.",
+          "Where the permit requires a test, a written report under the limit is required before final. Where it does not, skipping it does not skip the insulation inspection.",
+          ["Ask whether the permit lists a leakage target, such as 3 or 5 ACH50.", "Ask for a test before drywall too, so leaks can still be fixed cheaply."],
           ["A required test is missing from the schedule.", "Someone quotes a pass without a report."],
           ["Is a blower-door test required for this permit, or optional?"],
         ),

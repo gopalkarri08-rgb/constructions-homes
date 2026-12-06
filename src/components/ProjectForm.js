@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { windSetting, zonesForState } from "@/lib/build-profile";
 import { saveProject } from "@/lib/project-actions";
 
 const fieldClass =
@@ -14,6 +15,50 @@ function Field({ label, children, hint }) {
       {children}
       {hint ? <span className="mt-1.5 block text-sm leading-6 text-cream-dim">{hint}</span> : null}
     </label>
+  );
+}
+
+const ZONE_LOOKUP = "https://basc.pnnl.gov/building-assemblies/climate-zone-lookup";
+
+/** Climate zone: filled in for one-zone states, limited to the state's zones otherwise. */
+function ClimateZoneField({ stateName, zones, allZones, initial }) {
+  if (zones.length === 1) {
+    return (
+      <div>
+        <span className="text-sm text-cream">Climate zone</span>
+        <input type="hidden" name="climate_zone" value={String(zones[0])} />
+        <p className="mt-2 rounded-lg border border-line bg-panel px-3.5 py-3 text-sm text-cream">
+          Zone {zones[0]}. All of {stateName} is in this zone, so there is nothing to look up.
+        </p>
+      </div>
+    );
+  }
+  const options = zones.length ? zones.map(String) : allZones;
+  return (
+    <Field
+      label="Climate zone"
+      hint={
+        <>
+          {zones.length
+            ? `${stateName} spans zones ${zones.join(", ")}, depending on the county. `
+            : "Choose your state first. "}
+          Your permit&apos;s energy form names it, or{" "}
+          <a href={ZONE_LOOKUP} target="_blank" rel="noreferrer" className="text-gold underline">
+            look it up by ZIP code
+          </a>
+          . Not sure is fine: we show the numbers for each zone in your state.
+        </>
+      }
+    >
+      <select className={fieldClass} name="climate_zone" defaultValue={initial}>
+        <option value="">Not sure</option>
+        {options.map((zone) => (
+          <option key={zone} value={zone}>
+            Zone {zone}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
@@ -30,6 +75,8 @@ export default function ProjectForm({
 }) {
   const [state, action, pending] = useActionState(saveProject, null);
   const house = initial || {};
+  const [stateName, setStateName] = useState(house.state || "");
+  const zones = zonesForState(stateName);
 
   return (
     <form action={action} className="space-y-5">
@@ -58,7 +105,13 @@ export default function ProjectForm({
           />
         </Field>
         <Field label="State">
-          <select className={fieldClass} name="state" required defaultValue={house.state || ""}>
+          <select
+            className={fieldClass}
+            name="state"
+            required
+            value={stateName}
+            onChange={(event) => setStateName(event.target.value)}
+          >
             <option value="">Choose</option>
             {states.map((stateName) => (
               <option key={stateName} value={stateName}>
@@ -89,19 +142,43 @@ export default function ProjectForm({
           ))}
         </div>
       </fieldset>
-      <Field
-        label="IECC climate zone"
-        hint="Optional. Look up your county on the Department of Energy climate-zone map. A zone number is enough. Leave it blank if you are not sure."
-      >
-        <select className={fieldClass} name="climate_zone" defaultValue={house.climate_zone || ""}>
-          <option value="">Not sure</option>
-          {climateZones.map((zone) => (
-            <option key={zone} value={zone}>
-              Zone {zone}
-            </option>
-          ))}
-        </select>
-      </Field>
+      {windSetting(stateName) === "coastal" ? (
+        <fieldset>
+          <legend className="text-sm text-cream">Is the lot near the coast?</legend>
+          <span className="mt-1 block text-sm leading-6 text-cream-dim">
+            Coastal parts of {stateName} build to hurricane (windstorm) rules: impact windows, roof straps, a sealed roof deck.
+            Your permit or building department can tell you if your address is in that area.
+          </span>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+            {[
+              ["yes", "Yes, coastal rules apply"],
+              ["no", "No, it is inland"],
+              ["", "Not sure yet"],
+            ].map(([value, label]) => (
+              <label
+                key={label}
+                className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold"
+              >
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name="coastal"
+                  value={value}
+                  defaultChecked={(house.coastal === true ? "yes" : house.coastal === false ? "no" : "") === value}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+      <ClimateZoneField
+        key={stateName}
+        stateName={stateName}
+        zones={zones}
+        allZones={climateZones}
+        initial={zones.length === 0 || zones.includes(Number(house.climate_zone)) ? house.climate_zone || "" : ""}
+      />
       <Field label="Home size" hint="Finished square feet. Leave blank if you do not know it yet.">
         <input
           className={fieldClass}
@@ -110,7 +187,7 @@ export default function ProjectForm({
           min={200}
           max={20000}
           defaultValue={house.home_size_sqft ?? ""}
-          placeholder="2400"
+          placeholder="e.g. 2400"
         />
       </Field>
       <fieldset>
@@ -200,7 +277,7 @@ export default function ProjectForm({
           inputMode="numeric"
           min={10000}
           defaultValue={house.budget_usd ?? ""}
-          placeholder="650000"
+          placeholder="e.g. 650000"
         />
       </Field>
       {state?.error ? (

@@ -39,7 +39,7 @@ export default function ProductOptions({ itemSlug, project }) {
               <p className="mt-2 text-sm leading-6 text-cream">{category.buy}</p>
               <p className="mt-1 text-sm leading-6 text-cream-dim">{category.standard}</p>
               <ul className="mt-4 grid gap-3 lg:grid-cols-3">
-                {category.brands.map((entry) => {
+                {[...category.brands].sort((a, b) => Number(b.tier === tier) - Number(a.tier === tier)).map((entry) => {
                   const fits = Boolean(tier) && entry.tier === tier;
                   return (
                     <li
@@ -73,7 +73,6 @@ export default function ProductOptions({ itemSlug, project }) {
                   );
                 })}
               </ul>
-              <p className="mt-4 text-sm leading-6 text-cream-dim">US pricing coming soon.</p>
             </div>
           );
         })}

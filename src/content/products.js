@@ -376,6 +376,7 @@ const itemCategories = {
   "check-subfloor": ["sheathing"],
   "install-wrb": ["wrb"],
   "set-windows": ["windows"],
+  "impact-openings": ["windows"],
   "set-exterior-doors": ["windows"],
   "install-shingles": ["roofing"],
   "install-underlayment": ["roofing"],

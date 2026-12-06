@@ -1,9 +1,10 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { getStageContent } from "@/content";
+import { stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
 import { getAllProgressData, progressFor } from "@/lib/checks";
+import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
 
 /** Loads the signed-in viewer for a member page, or sends them to log in. */
@@ -16,9 +17,9 @@ export async function requireMember(path) {
 
 /** Progress per stage plus the unchecked items, for trackers and the report. */
 export async function stageProgress(viewer) {
-  const data = await getAllProgressData(viewer.user.id);
+  const [data, { project }] = await Promise.all([getAllProgressData(viewer.user.id), getProject(viewer.user.id)]);
   return publicStages.map((stage) => {
-    const tree = getStageContent(stage.slug);
+    const tree = stageFor(stage.slug, project);
     const keys = data.checks.get(stage.slug) ?? new Set();
     const skipped = data.skips.get(stage.slug) ?? new Set();
     const progress = progressFor(tree.subStages, keys, skipped);

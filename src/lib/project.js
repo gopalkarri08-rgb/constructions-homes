@@ -21,7 +21,7 @@ export async function getProject(userId) {
   const { data, error } = await supabase
     .from("projects")
     .select(
-      "id, name, city, state, home_size_sqft, stories, foundation_type, climate_zone, construction_type, current_stage_slug, budget_preference, budget_usd",
+      "id, name, city, state, home_size_sqft, stories, foundation_type, climate_zone, construction_type, current_stage_slug, budget_preference, budget_usd, coastal",
     )
     .eq("user_id", userId)
     .maybeSingle();

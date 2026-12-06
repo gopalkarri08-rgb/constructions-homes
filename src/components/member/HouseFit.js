@@ -1,0 +1,253 @@
+import Link from "next/link";
+import { Gauge, HardHat, Home, ShieldAlert, Wallet } from "lucide-react";
+import { card } from "@/components/ui";
+import { categoriesForItem } from "@/content/products";
+import { INSULATION_SOURCE, IECC_2021_INSULATION } from "@/lib/build-profile";
+import { budgetLabel, foundationLabel } from "@/lib/project-options";
+
+/** Why a house-specific check is on this page, in the owner's words. */
+function reasonFor(when, profile) {
+  if (!when) return null;
+  if (when.wind) return profile.wind === "statewide" ? `high-wind rules in ${profile.state}` : `hurricane rules on the ${profile.state} coast`;
+  if (when.termite) return `termites are common in ${profile.state}`;
+  if (when.radon) return `radon is common in ${profile.state}`;
+  if (when.expansive) return `expansive clay is common in ${profile.state}`;
+  if (when.minZone && !when.foundation) return "your cold climate";
+  if (when.foundation && profile.foundation) {
+    const base = `your ${foundationLabel(profile.foundation).toLowerCase()} foundation`;
+    return when.minZone ? `${base} in your climate` : base;
+  }
+  return null;
+}
+
+/** "Because your house is X, this stage also has Y." Makes the tailoring visible. */
+export function HouseFitNote({ tree }) {
+  const profile = tree.profile;
+  if (!profile) {
+    return (
+      <div className={`${card} flex items-start gap-3 p-5`}>
+        <Home className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden />
+        <p className="text-sm leading-6 text-cream">
+          This is the general checklist.{" "}
+          <Link href="/project" className="font-semibold text-gold">Add your house</Link> (state, foundation and city) and we add the
+          checks your foundation, climate and local hazards need.
+        </p>
+      </div>
+    );
+  }
+  const added = [];
+  for (const step of tree.subStages) {
+    for (const entry of step.items) {
+      const reason = reasonFor(entry.when, profile);
+      if (reason) added.push({ slug: entry.slug, title: entry.title, reason });
+    }
+  }
+  const asks = [];
+  if (profile.askCoastal) {
+    asks.push(`Is your lot near the ${profile.state} coast? Tell us and we add the hurricane checks if it is.`);
+  }
+  if (!profile.zone && profile.coldest !== profile.warmest) {
+    asks.push(`${profile.state} spans climate zones ${profile.zones.join(", ")}. Pick yours and we add cold-climate checks if they apply.`);
+  }
+  if (!added.length && !asks.length) return null;
+  return (
+    <div className={`${card} p-5`}>
+      {asks.length ? (
+        <div className={added.length ? "mb-4 border-b border-line pb-4" : ""}>
+          {asks.map((line) => (
+            <p key={line} className="text-sm leading-6 text-cream">
+              {line}{" "}
+              <Link href="/project" className="font-semibold text-gold">Update your house</Link>
+            </p>
+          ))}
+        </div>
+      ) : null}
+      {added.length ? (
+      <p className="flex items-center gap-2 text-sm font-semibold text-cream">
+        <Home className="h-4 w-4 text-gold" aria-hidden /> Added for your house
+      </p>
+      ) : null}
+      <ul className="mt-2 space-y-1.5">
+        {added.map((entry) => (
+          <li key={entry.slug} className="text-sm leading-6 text-cream">
+            <a href={`#item-${entry.slug}`} className="font-medium text-gold hover:underline">{entry.title}</a>
+            <span className="text-cream-dim">, because of {entry.reason}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-cream-dim">
+        Wrong details? <Link href="/project" className="text-gold">Edit your house</Link> and the list updates.
+      </p>
+    </div>
+  );
+}
+
+/** Who inspects, where the state leaves it to cities or counties. */
+export function inspectionWarning(profile) {
+  if (!profile?.state) return null;
+  if (profile.inspections === "cities") {
+    return {
+      title: "Check who inspects your lot",
+      text: `In ${profile.state}, counties generally cannot adopt a building code. Inside city limits the city inspects. In an unincorporated area there may be no residential inspections at all. If nobody inspects, hire a private inspector or engineer for phase inspections: before the slab pour, at framing, before drywall, and at the end.`,
+    };
+  }
+  if (profile.inspections === "local") {
+    return {
+      title: "Check who inspects your lot",
+      text: `${profile.state} has no statewide residential building code. Each city or county adopts its own, and some rural areas have none. Call the building department with your address. If nobody inspects, hire a private inspector or engineer for each stage.`,
+    };
+  }
+  return null;
+}
+
+export function InspectionNotice({ profile, className = "" }) {
+  const warning = inspectionWarning(profile);
+  if (!warning) return null;
+  return (
+    <div className={`rounded-xl border border-[#b45309]/30 bg-[#b45309]/5 p-5 ${className}`}>
+      <p className="flex items-center gap-2 text-sm font-semibold text-[#b45309]">
+        <ShieldAlert className="h-4 w-4" aria-hidden /> {warning.title}
+      </p>
+      <p className="mt-1.5 text-sm leading-6 text-cream">{warning.text}</p>
+    </div>
+  );
+}
+
+const ROWS = [
+  ["ceiling", "Attic or ceiling"],
+  ["wall", "Exterior walls (wood frame)"],
+  ["floor", "Floor over an unheated space"],
+  ["basement", "Basement walls"],
+  ["crawl", "Crawlspace walls"],
+  ["slab", "Slab edge"],
+];
+
+/** The insulation numbers a first-time owner needs, for their climate zone. */
+export function InsulationTargets({ profile }) {
+  if (!profile?.zones?.length && !profile?.zone) {
+    return (
+      <div className={`${card} flex items-start gap-3 p-5`}>
+        <Gauge className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden />
+        <p className="text-sm leading-6 text-cream">
+          <Link href="/project" className="font-semibold text-gold">Add your state</Link> to see the insulation levels your climate zone needs.
+        </p>
+      </div>
+    );
+  }
+  const zones = profile.zone ? [profile.zone] : profile.zones;
+  const rows = ROWS.filter(([key]) => {
+    if (!profile.foundation) return true;
+    if (key === "basement") return profile.foundation === "basement";
+    if (key === "crawl") return profile.foundation === "crawlspace";
+    if (key === "slab") return profile.foundation === "slab";
+    if (key === "floor") return profile.foundation === "crawlspace";
+    return true;
+  });
+  return (
+    <section className={`${card} p-6`} aria-labelledby="targets">
+      <h2 id="targets" className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+        <Gauge className="h-5 w-5 text-gold" aria-hidden /> Insulation to expect in your house
+      </h2>
+      <p className="mt-1 text-sm leading-6 text-cream-dim">
+        {profile.zone
+          ? `Climate zone ${profile.zone}${profile.zoneSource === "state" ? ` (all of ${profile.state} is zone ${profile.zone})` : ""}. `
+          : `${profile.state} spans zones ${zones.join(", ")}. `}
+        These are the model-code minimums. Higher R is better; the numbers on your permit&apos;s energy forms are the ones that count.
+      </p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
+          <thead>
+            <tr>
+              <th className="border-b border-line py-2 pr-3 font-semibold text-cream">Where</th>
+              {zones.map((zone) => (
+                <th key={zone} className="border-b border-line px-3 py-2 font-semibold text-cream">Zone {zone}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([key, label]) => (
+              <tr key={key} className="align-top">
+                <td className="border-b border-line py-2 pr-3 text-cream-dim">{label}</td>
+                {zones.map((zone) => (
+                  <td key={zone} className="border-b border-line px-3 py-2 font-medium text-cream">{IECC_2021_INSULATION[zone][key]}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!profile.zone && zones.length > 1 ? (
+        <p className="mt-3 text-sm leading-6 text-cream">
+          Not sure which zone you are in? Your permit&apos;s energy form names it, or{" "}
+          <Link href="/project" className="font-semibold text-gold">pick your zone</Link> to see one column.
+        </p>
+      ) : null}
+      <p className="mt-3 text-xs leading-5 text-cream-dim">
+        “Board” means rigid foam over the studs (continuous insulation). Source:{" "}
+        <a href={INSULATION_SOURCE.url} className="underline" target="_blank" rel="noreferrer">{INSULATION_SOURCE.label}</a>. Your state may use an older edition or its own amendments.
+      </p>
+    </section>
+  );
+}
+
+/** One line per material in this stage: what the owner's budget level usually buys. */
+export function BudgetPicks({ tree, project }) {
+  const seen = new Map();
+  for (const step of tree.subStages) {
+    for (const entry of step.items) {
+      for (const category of categoriesForItem(entry.slug)) {
+        if (!seen.has(category.id)) seen.set(category.id, { category, itemSlug: entry.slug });
+      }
+    }
+  }
+  if (!seen.size) return null;
+  const tier = project?.budget_preference || "";
+  const wind = tree.profile?.wind;
+  return (
+    <section className={`${card} p-6`} aria-labelledby="budget-picks">
+      <h2 id="budget-picks" className="flex items-center gap-2 font-display text-lg font-bold text-cream">
+        <Wallet className="h-5 w-5 text-gold" aria-hidden />
+        {tier ? `What a ${budgetLabel(tier)} budget usually buys here` : "Materials in this stage"}
+      </h2>
+      {!tier ? (
+        <p className="mt-1 text-sm text-cream-dim">
+          <Link href="/project" className="font-semibold text-gold">Set your budget level</Link> to see the matching options.
+        </p>
+      ) : (
+        <p className="mt-1 text-sm text-cream-dim">Compare these with what your contract and allowances name. Open a check for all three levels.</p>
+      )}
+      <ul className="mt-4 divide-y divide-line border-t border-line">
+        {[...seen.values()].map(({ category, itemSlug }) => {
+          const pick = category.brands.find((brand) => brand.tier === tier);
+          return (
+            <li key={category.id} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr]">
+              <a href={`#item-${itemSlug}`} className="text-sm font-semibold text-cream hover:text-gold">{category.title}</a>
+              <div className="text-sm leading-6">
+                {pick ? (
+                  <>
+                    <span className="font-medium text-cream">{pick.name}</span>
+                    <span className="text-cream-dim"> · {pick.grade}</span>
+                  </>
+                ) : (
+                  <span className="text-cream-dim">{category.buy}</span>
+                )}
+                {wind && category.id === "windows" ? (
+                  <p className="mt-1 flex gap-1.5 text-[#b45309]">
+                    <HardHat className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
+                    In your wind area, impact rating or approved shutters come before any budget level.
+                  </p>
+                ) : null}
+                {wind && category.id === "roofing" ? (
+                  <p className="mt-1 flex gap-1.5 text-[#b45309]">
+                    <HardHat className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
+                    Pick roofing rated for the design wind speed on your permit, installed with the maker&apos;s high-wind nailing.
+                  </p>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

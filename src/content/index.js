@@ -1,6 +1,8 @@
 import "server-only";
 import { publicStages } from "@/data/stages-public";
 import { checkKey } from "@/lib/check-key";
+import { applies, buildProfile } from "@/lib/build-profile";
+import { itemConditions, localItems, stepPatches } from "./local-checks";
 import { assertProductMap } from "./products";
 import { stage as dryIn } from "./stages/dry-in";
 import { stage as drywall } from "./stages/drywall";
@@ -14,6 +16,23 @@ import { stage as foundation } from "./stages/site-preparation-foundation";
 const trees = [foundation, framing, dryIn, mep, insulation, drywall, finishes, exterior];
 
 const bySlug = new Map(trees.map((stage) => [stage.slug, stage]));
+
+// Fold the house-specific checks into the stage trees once, at load.
+for (const entry of localItems) {
+  const step = bySlug.get(entry.stage)?.subStages.find((candidate) => candidate.slug === entry.sub);
+  if (!step) throw new Error(`Local check ${entry.item.slug} points at unknown step ${entry.stage}/${entry.sub}`);
+  const at = entry.after ? step.items.findIndex((existing) => existing.slug === entry.after) : -1;
+  if (entry.after && at < 0) throw new Error(`Local check ${entry.item.slug}: no item ${entry.after}`);
+  step.items.splice(at < 0 ? step.items.length : at + 1, 0, entry.item);
+}
+for (const tree of trees) {
+  for (const step of tree.subStages) {
+    Object.assign(step, stepPatches[`${tree.slug}/${step.slug}`] ?? {});
+    for (const entry of step.items) {
+      if (itemConditions[entry.slug]) entry.when = itemConditions[entry.slug];
+    }
+  }
+}
 const allItemSlugs = new Set();
 
 const briefLists = ["why", "checklist", "redFlags", "questions", "materials", "assistantQuestions"];
@@ -70,6 +89,30 @@ export function getStageContent(slug) {
   return bySlug.get(slug) ?? null;
 }
 
+/**
+ * The stage as this house sees it: checks that do not apply are removed, step titles
+ * follow the foundation, and step settings follow the house. project may be null.
+ */
+export function stageFor(slug, project) {
+  const tree = getStageContent(slug);
+  if (!tree) return null;
+  const profile = buildProfile(project);
+  const subStages = [];
+  for (const step of tree.subStages) {
+    const items = step.items.filter((entry) => applies(entry.when, profile));
+    if (items.length === 0) continue;
+    let shaped = { ...step, items };
+    if (step.titles && profile?.foundation && step.titles[profile.foundation]) {
+      shaped.title = step.titles[profile.foundation];
+    }
+    for (const override of step.overrides ?? []) {
+      if (profile && applies(override.when, profile)) shaped = { ...shaped, ...override.set };
+    }
+    subStages.push(shaped);
+  }
+  return { ...tree, subStages, profile };
+}
+
 export function getSubStage(stageSlug, subSlug) {
   const stage = getStageContent(stageSlug);
   if (!stage) return null;
@@ -92,8 +135,8 @@ export function getItem(stageSlug, subSlug, itemSlug) {
   };
 }
 
-export function countStage(stageSlug) {
-  const stage = getStageContent(stageSlug);
+export function countStage(stageSlug, project = null) {
+  const stage = stageFor(stageSlug, project);
   if (!stage) return { subStages: 0, items: 0 };
   return {
     subStages: stage.subStages.length,

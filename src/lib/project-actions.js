@@ -72,6 +72,7 @@ function readProject(formData) {
       current_stage_slug: stage || null,
       budget_preference: budgetPreference,
       budget_usd: budget.value,
+      coastal: formData.get("coastal") === "yes" ? true : formData.get("coastal") === "no" ? false : null,
     },
   };
 }

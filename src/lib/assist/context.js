@@ -1,12 +1,13 @@
 import "server-only";
-import { getStageContent, getSubStage } from "@/content";
+import { stageFor } from "@/content";
+import { buildProfile, IECC_2021_INSULATION } from "@/lib/build-profile";
 import { getProject } from "@/lib/project";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { budgetLabel, buildTypeLabel, foundationLabel, formatUsd } from "@/lib/project-options";
 
 /** Plain-text stage guidance passed to the assistant as reference. */
-export function buildContext(stageSlug, subStageSlug, itemSlug) {
-  const stage = getStageContent(stageSlug);
+export function buildContext(stageSlug, subStageSlug, itemSlug, project = null) {
+  const stage = stageFor(stageSlug, project);
   const lines = [];
   const brief = stage.brief;
   lines.push(`Stage: ${stageSlug}`);
@@ -15,13 +16,17 @@ export function buildContext(stageSlug, subStageSlug, itemSlug) {
   lines.push(`Minimum acceptable: ${brief.minimum}`);
   lines.push(`Checklist: ${brief.checklist.join(" | ")}`);
   lines.push(`Red flags: ${brief.redFlags.join(" | ")}`);
+  if (!subStageSlug) {
+    lines.push("Checks that apply to this house in this stage:");
+    for (const step of stage.subStages) {
+      lines.push(`- ${step.title}: ${step.items.map((entry) => entry.title).join("; ")}`);
+    }
+  }
   if (subStageSlug) {
-    const found = getSubStage(stageSlug, subStageSlug);
-    if (found) {
-      lines.push(`Step: ${found.subStage.title}. ${found.subStage.summary}`);
-      const items = itemSlug
-        ? found.subStage.items.filter((entry) => entry.slug === itemSlug)
-        : found.subStage.items;
+    const step = stage.subStages.find((entry) => entry.slug === subStageSlug);
+    if (step) {
+      lines.push(`Step: ${step.title}. ${step.summary}`);
+      const items = itemSlug ? step.items.filter((entry) => entry.slug === itemSlug) : step.items;
       for (const entry of items) {
         lines.push(
           `Item: ${entry.title}. ${entry.what} Best: ${entry.best} Minimum: ${entry.minimum} ` +
@@ -33,13 +38,30 @@ export function buildContext(stageSlug, subStageSlug, itemSlug) {
   return lines.join("\n");
 }
 
+function climateLine(project) {
+  const profile = buildProfile(project);
+  if (!profile) return "";
+  const zones = profile.zone ? [profile.zone] : profile.zones;
+  if (!zones.length) return "";
+  const label = profile.zone
+    ? `IECC climate zone: ${profile.zone}${profile.zoneSource === "state" ? " (the whole state is in this zone)" : ""}`
+    : `IECC climate zone: not chosen; the state spans zones ${zones.join(", ")}`;
+  const targets = zones
+    .map((zone) => {
+      const t = IECC_2021_INSULATION[zone];
+      return `zone ${zone}: ceiling ${t.ceiling}; walls ${t.wall}; floor over unheated space ${t.floor}; basement walls ${t.basement}; slab edge ${t.slab}`;
+    })
+    .join(" | ");
+  return `${label}. 2021 IECC prescriptive insulation minimums (the state may use another edition or amendments; the permit's energy forms govern): ${targets}`;
+}
+
 /** One block of facts about the member's house, so answers fit their build. */
 export function projectContext(project) {
   if (!project) return "";
   const facts = [
     project.construction_type ? `Build type: ${buildTypeLabel(project.construction_type) || project.construction_type}` : "",
     project.city || project.state ? `Location: ${[project.city, project.state].filter(Boolean).join(", ")}` : "",
-    project.climate_zone ? `IECC climate zone: ${project.climate_zone}` : "",
+    climateLine(project),
     project.foundation_type ? `Foundation: ${foundationLabel(project.foundation_type) || project.foundation_type}` : "",
     project.stories ? `Stories: ${project.stories}` : "",
     project.home_size_sqft ? `Size: about ${project.home_size_sqft} sq ft` : "",
@@ -79,5 +101,5 @@ export async function stateContext(stateName) {
 export async function buildMemberContext(userId, stageSlug, subStageSlug, itemSlug) {
   const { project } = await getProject(userId);
   const state = await stateContext(project?.state);
-  return [projectContext(project), state, buildContext(stageSlug, subStageSlug, itemSlug)].filter(Boolean).join("\n\n");
+  return [projectContext(project), state, buildContext(stageSlug, subStageSlug, itemSlug, project)].filter(Boolean).join("\n\n");
 }

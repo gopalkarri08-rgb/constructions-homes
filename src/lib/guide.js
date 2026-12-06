@@ -1,5 +1,5 @@
 import "server-only";
-import { getItem, getStageContent, getSubStage } from "@/content";
+import { getItem, getSubStage, stageFor } from "@/content";
 import { getPublicStage } from "@/data/stages-public";
 import { membershipCoversStage } from "@/lib/access";
 import { getStageChecks } from "@/lib/checks";
@@ -22,12 +22,12 @@ export async function loadGuide(stageSlug) {
     return { missing: false, preview, viewer, payments, entitled: false };
   }
 
-  const tree = getStageContent(preview.slug);
   const [checks, skips, projectResult] = await Promise.all([
     getStageChecks(viewer.user.id, preview.slug),
     getStepSkips(viewer.user.id, preview.slug),
     getProject(viewer.user.id),
   ]);
+  const tree = stageFor(preview.slug, projectResult.project);
   return {
     missing: false,
     preview,

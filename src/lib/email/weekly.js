@@ -1,5 +1,5 @@
 import "server-only";
-import { getStageContent } from "@/content";
+import { getStageContent, stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { membershipCoversStage } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
@@ -14,7 +14,7 @@ export async function sendWeeklyEmail(admin, profile, { force = false, to = null
   const [{ data: userData }, { data: memberships }, { data: project }, { data: checks }] = await Promise.all([
     admin.auth.admin.getUserById(profile.id),
     admin.from("memberships").select("plan, stage_slug, status, expires_at").eq("user_id", profile.id),
-    admin.from("projects").select("name, current_stage_slug").eq("user_id", profile.id).maybeSingle(),
+    admin.from("projects").select("name, current_stage_slug, state, foundation_type, climate_zone, coastal, construction_type, budget_preference").eq("user_id", profile.id).maybeSingle(),
     admin.from("user_item_checks").select("stage_slug, sub_stage_slug, item_slug, checked").eq("user_id", profile.id),
   ]);
   const email = to || userData?.user?.email;
@@ -23,7 +23,7 @@ export async function sendWeeklyEmail(admin, profile, { force = false, to = null
   const done = new Set((checks ?? []).filter((c) => c.checked).map((c) => `${c.stage_slug}:${checkKey(c.sub_stage_slug, c.item_slug)}`));
   const open = (slug) => {
     const items = [];
-    for (const step of getStageContent(slug).subStages) {
+    for (const step of stageFor(slug, project ?? null).subStages) {
       for (const item of step.items) if (!done.has(`${slug}:${checkKey(step.slug, item.slug)}`)) items.push(item.title);
     }
     return items;
