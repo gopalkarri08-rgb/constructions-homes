@@ -5,6 +5,7 @@ import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
 import { getStageContent } from "@/content";
+import { beforeYouSign, BYS_SLUG } from "@/content/before-you-sign";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage, planName } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
@@ -75,6 +76,8 @@ export default async function DashboardPage({ searchParams }) {
     stages[0];
 
   const name = viewer.profile?.name?.split(" ")[0];
+  const bysTotal = beforeYouSign.reduce((sum, section) => sum + section.items.length, 0);
+  const bysDone = Math.min(data.checks.get(BYS_SLUG)?.size ?? 0, bysTotal);
 
   return (
     <>
@@ -159,7 +162,10 @@ export default async function DashboardPage({ searchParams }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-cream">Before you sign</span>
-                    <span className="text-sm text-cream-dim">Bid and contract checklist</span>
+                    <span className="mt-1.5 flex items-center gap-3">
+                      <MiniBar done={bysDone} total={bysTotal} />
+                      <span className="shrink-0 text-xs tabular-nums text-cream-dim">{bysDone}/{bysTotal}</span>
+                    </span>
                   </span>
                   <Badge tone="free">Free</Badge>
                 </Link>

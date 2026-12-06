@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { textStore } from "./localStore";
 
-export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = false, label }) {
+export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = false, label, endpoint = "/api/checks" }) {
   const router = useRouter();
   const store = textStore(`tick:${stageSlug}:${subStageSlug}:${itemSlug}`);
   const local = useSyncExternalStore(store.subscribe, store.get, () => null);
@@ -14,7 +14,7 @@ export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = 
   async function toggle() {
     const next = !on;
     setOverride(next);
-    const response = await fetch("/api/checks", {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ stageSlug, subStageSlug, itemSlug, checked: next }),

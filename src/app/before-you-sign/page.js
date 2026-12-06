@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { AlertTriangle, ArrowRight, Cloud } from "lucide-react";
 import Container from "@/components/Container";
 import LocalTick from "@/components/LocalTick";
-import PrintButton from "@/components/PrintButton";
+import ItemTick from "@/components/guide/ItemTick";
+import PdfGate from "@/components/PdfGate";
+import SyncLocalTicks from "@/components/SyncLocalTicks";
 import { Badge, btnPrimary, btnSecondary, card, Eyebrow } from "@/components/ui";
-import { beforeYouSign } from "@/content/before-you-sign";
+import { beforeYouSign, BYS_SLUG } from "@/content/before-you-sign";
+import { checkKey } from "@/lib/check-key";
+import { getStageChecks } from "@/lib/checks";
+import { getViewer } from "@/lib/session";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { pageMeta } from "@/lib/meta";
 
@@ -15,8 +20,12 @@ export const metadata = pageMeta({
   path: "/before-you-sign",
 });
 
-export default function BeforeYouSignPage() {
+export default async function BeforeYouSignPage() {
   const total = beforeYouSign.reduce((sum, section) => sum + section.items.length, 0);
+  const viewer = await getViewer();
+  const signedIn = Boolean(viewer.user);
+  const checks = signedIn ? await getStageChecks(viewer.user.id, BYS_SLUG) : { ready: false, keys: new Set() };
+  const done = checks.keys.size;
 
   return (
     <>
@@ -34,14 +43,33 @@ export default function BeforeYouSignPage() {
             out, an allowance that was too low, or a payment schedule that runs ahead of the
             work. Go through these {total} checks before you sign.
           </p>
-          <div className="no-print mt-8 flex flex-col gap-3 sm:flex-row">
-            <PrintButton className={btnSecondary} />
+          <div className="no-print mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">
+            <PdfGate signedIn={signedIn} className={btnSecondary} />
             <Link href="/stage/framing" className={btnPrimary}>
               Next: see a full stage guide free
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
-          <p className="no-print mt-4 text-sm text-cream-dim">Your ticks are saved on this device.</p>
+          {signedIn ? (
+            <p className="no-print mt-5 flex items-center gap-2 text-sm text-cream-dim">
+              <Cloud className="h-4 w-4 text-[#15803d]" aria-hidden />
+              Progress saved to your account: {done} of {total} checks done.
+            </p>
+          ) : (
+            <div className="no-print mt-6 flex max-w-2xl flex-col gap-3 rounded-xl border border-gold/30 bg-gold/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-cream">
+                <span className="font-semibold">Save your progress.</span> Ticks stay on this device only. Create a free
+                account to keep them and use them on your phone on site.
+              </p>
+              <Link
+                href={`/signup?next=${encodeURIComponent("/before-you-sign")}`}
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-gold px-4 text-sm font-semibold text-white hover:bg-gold-bright"
+              >
+                Save my progress
+              </Link>
+            </div>
+          )}
+          {signedIn ? <SyncLocalTicks stageSlug={BYS_SLUG} endpoint="/api/bys-checks" /> : null}
         </Container>
       </section>
 
@@ -67,8 +95,19 @@ export default function BeforeYouSignPage() {
               <p className="mt-3 max-w-2xl text-base leading-7 text-cream-dim">{section.intro}</p>
               <ul className="mt-6 divide-y divide-line border-y border-line">
                 {section.items.map((item) => (
-                  <li key={item.title} className="flex gap-4 py-4">
-                    <LocalTick storageKey={`bys:${section.slug}:${item.title}`} label={item.title} />
+                  <li key={item.slug} className="flex gap-3 py-4">
+                    {signedIn ? (
+                      <ItemTick
+                        stageSlug={BYS_SLUG}
+                        subStageSlug={section.slug}
+                        itemSlug={item.slug}
+                        initial={checks.keys.has(checkKey(section.slug, item.slug))}
+                        label={item.title}
+                        endpoint="/api/bys-checks"
+                      />
+                    ) : (
+                      <LocalTick storageKey={`tick:${BYS_SLUG}:${section.slug}:${item.slug}`} label={item.title} />
+                    )}
                     <div>
                       <p className="font-semibold text-cream">{item.title}</p>
                       <p className="mt-1 text-[0.95rem] leading-7 text-cream-dim">{item.detail}</p>

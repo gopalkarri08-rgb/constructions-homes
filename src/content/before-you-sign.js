@@ -4,7 +4,7 @@
  * Have a US licensed reviewer sign off before treating this as final.
  */
 
-export const beforeYouSign = [
+const sections = [
   {
     slug: "compare-bids",
     title: "Compare bids on the same scope",
@@ -187,3 +187,23 @@ export const beforeYouSign = [
     redFlags: ["The warranty is verbal only.", "Final payment is due before the certificate of occupancy."],
   },
 ];
+
+export const BYS_SLUG = "before-you-sign";
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60);
+}
+
+export const beforeYouSign = sections.map((section) => ({
+  ...section,
+  items: section.items.map((item) => ({ ...item, slug: slugify(item.title) })),
+}));
+
+export function isBysItem(sectionSlug, itemSlug) {
+  const section = beforeYouSign.find((entry) => entry.slug === sectionSlug);
+  return Boolean(section && section.items.some((item) => item.slug === itemSlug));
+}
