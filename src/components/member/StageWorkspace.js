@@ -299,7 +299,7 @@ export default function StageWorkspace({ guide }) {
             ) : (
               <p className="mt-2 text-sm leading-6 text-cream-dim">
                 Upload a photo from site or ask a question, and get an answer based on this stage&apos;s
-                checklist. Included with the <Link href="/#pricing" className="font-semibold text-gold">Project Pass and Monthly plans</Link>.
+                checklist. Included with the <Link href="/pricing" className="font-semibold text-gold">Project Pass and Monthly plans</Link>.
               </p>
             )}
           </section>

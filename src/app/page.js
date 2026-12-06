@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
@@ -119,8 +120,10 @@ function money(value) {
 
 export default async function Home() {
   const viewer = await getViewer();
+  // Logged-in members start on their build, not the marketing page.
+  if (viewer.user) redirect("/dashboard");
   const payments = paymentsAvailability();
-  const signedIn = Boolean(viewer.user);
+  const signedIn = false;
   const framing = getStageContent("framing");
   const sampleChecks = framing.brief.checklist.slice(0, 4);
   const sampleFlags = framing.brief.redFlags.slice(0, 2);

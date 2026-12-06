@@ -97,7 +97,7 @@ export default async function DashboardPage({ searchParams }) {
               <>
                 <Badge>Free account</Badge>
                 <span>Framing is open.</span>
-                <Link href="/#pricing" className="font-semibold text-gold">Unlock all stages</Link>
+                <Link href="/pricing" className="font-semibold text-gold">Unlock all stages</Link>
               </>
             )}
           </div>
@@ -215,7 +215,7 @@ export default async function DashboardPage({ searchParams }) {
               <p className="mt-2 text-sm leading-6 text-cream-dim">
                 All eight stages, the photo assistant and progress tracking for the whole build.
               </p>
-              <Link href="/#pricing" className={`${btnPrimary} mt-4 w-full`}>See plans</Link>
+              <Link href="/pricing" className={`${btnPrimary} mt-4 w-full`}>See plans</Link>
             </div>
           ) : null}
           <div className={`${card} p-5`}>

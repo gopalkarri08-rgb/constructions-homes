@@ -57,7 +57,7 @@ export default async function AccountPage() {
       {viewer.memberships.length === 0 ? (
         <p className="mt-4 max-w-lg text-base leading-7 text-cream-dim">
           No plan yet.{" "}
-          <Link href="/#plans" className="text-gold underline decoration-gold/40 underline-offset-4">
+          <Link href="/pricing" className="text-gold underline decoration-gold/40 underline-offset-4">
             See the memberships
           </Link>
           .

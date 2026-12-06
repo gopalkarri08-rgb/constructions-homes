@@ -50,7 +50,7 @@ export default async function CheckoutPage({ searchParams }) {
         {invalid ? (
           <p className="mt-4 text-cream-dim">
             That link does not match a membership.{" "}
-            <Link href="/#plans" className="text-gold underline decoration-gold/40 underline-offset-4">
+            <Link href="/pricing" className="text-gold underline decoration-gold/40 underline-offset-4">
               See the plans
             </Link>
             .

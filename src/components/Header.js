@@ -11,7 +11,7 @@ import Logo from "./Logo";
 const PUBLIC_LINKS = [
   { href: "/stages", label: "Stages" },
   { href: "/before-you-sign", label: "Free checklist" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
 ];
 
@@ -19,6 +19,7 @@ const MEMBER_LINKS = [
   { href: "/dashboard", label: "My build" },
   { href: "/stages", label: "Stages" },
   { href: "/before-you-sign", label: "Before you sign" },
+  { href: "/pricing", label: "Plans" },
   { href: "/account", label: "Account" },
 ];
 
@@ -53,7 +54,7 @@ export default function Header({ user }) {
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-ink-soft/90 backdrop-blur" aria-hidden={open || undefined}>
         <Container className="flex h-16 items-center justify-between gap-4">
-          <Logo />
+          <Logo href={user ? "/dashboard" : "/"} />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
             {links.map((link) => (
               <Link
