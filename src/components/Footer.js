@@ -19,6 +19,9 @@ const columns = [
       { href: "/about", label: "About" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#faq", label: "FAQ" },
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/refunds", label: "Refunds" },
     ],
   },
   {
