@@ -264,3 +264,51 @@ export function BudgetPicks({ tree, project }) {
     </section>
   );
 }
+
+/** Where to find the building department and an independent inspector for this house. */
+export function WhoToCall({ project, className = "" }) {
+  const place = [project?.county_name || project?.city, project?.state].filter(Boolean).join(", ");
+  const search = (words) => `https://www.google.com/search?q=${encodeURIComponent(`${place} ${words}`)}`;
+  return (
+    <section className={`${card} p-5 ${className}`} aria-labelledby="who-to-call">
+      <h2 id="who-to-call" className="font-display text-lg font-bold text-cream">Who to call</h2>
+      <ul className="mt-3 space-y-3 text-sm leading-6 text-cream">
+        <li>
+          <span className="font-semibold">Your building department.</span>{" "}
+          {place ? (
+            <>
+              Search for{" "}
+              <a href={search("building permits residential inspections")} target="_blank" rel="noreferrer" className="font-semibold text-gold">
+                building permits in {place}
+              </a>
+              . Ask which inspections your permit needs and how far ahead to book them.
+            </>
+          ) : (
+            <>
+              <a href="/project" className="font-semibold text-gold">Add your house</a> and we link to the right search.
+            </>
+          )}
+        </li>
+        <li>
+          <span className="font-semibold">An independent inspector.</span> Look for someone who does new-construction (phase)
+          inspections, ideally with an ICC residential inspector certification (R5 combination).{" "}
+          <a href="https://www.nachi.org/certified-inspectors" target="_blank" rel="noreferrer" className="font-semibold text-gold">InterNACHI directory</a>
+          {" · "}
+          <a href="https://www.homeinspector.org/" target="_blank" rel="noreferrer" className="font-semibold text-gold">ASHI</a>
+          {place ? (
+            <>
+              {" · "}
+              <a href={search("new construction phase inspection")} target="_blank" rel="noreferrer" className="font-semibold text-gold">
+                phase inspectors near {place}
+              </a>
+            </>
+          ) : null}
+        </li>
+        <li>
+          <span className="font-semibold">A structural engineer</span> for anything the plans or the inspector flag: cracked footings,
+          changed beams, or a soils problem. Ask your building department or lender for names.
+        </li>
+      </ul>
+    </section>
+  );
+}

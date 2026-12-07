@@ -6,7 +6,7 @@ import { publicStages } from "@/data/stages-public";
 import { requireMember } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getInspections } from "@/lib/records";
-import { InspectionNotice } from "@/components/member/HouseFit";
+import { InspectionNotice, WhoToCall } from "@/components/member/HouseFit";
 import { buildProfile } from "@/lib/build-profile";
 import { getProject } from "@/lib/project";
 
@@ -36,6 +36,7 @@ export default async function InspectionsPage() {
         Your building department&apos;s list may differ.
       </p>
       <InspectionNotice profile={profile} className="mt-5 max-w-3xl" />
+      <WhoToCall project={project} className="mt-5 max-w-3xl" />
       <div className="mt-8">
         {!paid ? (
           <Upsell title="Keep every inspection on record" text="Dates, results and corrections for each stage, in one place and in your final report. Included in every paid plan." />
