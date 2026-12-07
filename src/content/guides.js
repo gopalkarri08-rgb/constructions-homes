@@ -3,7 +3,9 @@
  * plain answers, and a link into the matching part of the product.
  */
 
-export const guides = [
+import { moreGuides } from "./guides-more";
+
+const baseGuides = [
   {
     slug: "pre-drywall-walkthrough-checklist",
     title: "Pre-drywall walkthrough checklist for a new home",
@@ -195,6 +197,8 @@ export const guides = [
     ],
   },
 ];
+
+export const guides = [...baseGuides, ...moreGuides];
 
 export function getGuide(slug) {
   return guides.find((guide) => guide.slug === slug) ?? null;
