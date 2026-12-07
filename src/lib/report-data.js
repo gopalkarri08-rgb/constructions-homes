@@ -14,7 +14,7 @@ export async function loadReport(supabase, userId) {
   const [project, checks, skips, inspections, draws, changes, photos] = await Promise.all([
     supabase
       .from("projects")
-      .select("name, city, state, stories, foundation_type, climate_zone, coastal, zip, county_name, radon_zone, construction_type, budget_preference, budget_usd, home_size_sqft")
+      .select("name, city, state, stories, foundation_type, climate_zone, coastal, zip, county_name, radon_zone, seismic_sdc, wildfire_risk, construction_type, budget_preference, budget_usd, home_size_sqft")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("user_item_checks").select("stage_slug, sub_stage_slug, item_slug, checked").eq("user_id", userId),

@@ -228,6 +228,21 @@ export default async function DashboardPage({ searchParams }) {
                         </dd>
                       </div>
                     ) : null}
+                    {project.seismic_sdc ? (
+                      <div>
+                        <dt className="text-xs text-cream-dim">Earthquake</dt>
+                        <dd className="text-cream">
+                          Design category {project.seismic_sdc}
+                          {/^[DE]/.test(project.seismic_sdc) ? ": extra hold-downs and straps are required." : ": no special earthquake hardware."}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {project.wildfire_risk >= 4 ? (
+                      <div>
+                        <dt className="text-xs text-cream-dim">Wildfire</dt>
+                        <dd className="text-cream">FEMA rates your county&apos;s wildfire risk as {project.wildfire_risk === 5 ? "very high" : "relatively high"}.</dd>
+                      </div>
+                    ) : null}
                   </>
                 ) : (
                   <div>

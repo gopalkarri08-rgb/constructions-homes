@@ -14,6 +14,7 @@ import { safeNext } from "@/lib/safe-next";
 import { getViewer } from "@/lib/session";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { lookupZip } from "@/lib/zip-lookup";
+import { coastalFor } from "@/data/coastal-counties";
 
 function text(formData, key, max) {
   return String(formData.get(key) || "")
@@ -97,7 +98,7 @@ export async function saveProject(_prev, formData) {
   // ZIP code: look up the county, then take the climate and radon zones from it.
   const zip = text(formData, "zip", 10);
   if (zip && !/^\d{5}$/.test(zip)) return fail("Use the 5-digit ZIP code, or leave it blank.");
-  const place = { zip: zip || null, county_fips: null, county_name: null, radon_zone: null };
+  const place = { zip: zip || null, county_fips: null, county_name: null, radon_zone: null, seismic_sdc: null, wildfire_risk: null };
   if (zip) {
     const found = await lookupZip(zip);
     if (found?.state && found.state !== parsed.value.state) {
@@ -107,8 +108,13 @@ export async function saveProject(_prev, formData) {
       place.county_fips = found.countyFips;
       place.county_name = found.countyName;
       place.radon_zone = found.radonZone;
+      place.wildfire_risk = found.wildfireRisk;
       if (found.climateZone) parsed.value.climate_zone = String(found.climateZone);
+      // Coastal hurricane rules: answered from the county where we can.
+      const coastal = coastalFor(parsed.value.state, found.countyName);
+      if (coastal !== null) parsed.value.coastal = coastal;
     }
+    if (found?.seismicSdc) place.seismic_sdc = found.seismicSdc;
   }
 
   const supabase = await createClient();

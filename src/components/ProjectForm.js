@@ -182,7 +182,14 @@ export default function ProjectForm({
           ))}
         </div>
       </fieldset>
-      {windSetting(stateName) === "coastal" ? (
+      {windSetting(stateName) === "coastal" && house.county_name && house.state === stateName && house.coastal != null && !typed ? (
+        <p className="rounded-lg border border-line bg-panel px-3.5 py-3 text-sm text-cream">
+          {house.coastal
+            ? `${house.county_name} is in ${stateName}'s coastal hurricane area, so we add the high-wind checks.`
+            : `${house.county_name} is inland, so the coastal hurricane checks are left out.`}
+          <input type="hidden" name="coastal" value={house.coastal ? "yes" : "no"} />
+        </p>
+      ) : windSetting(stateName) === "coastal" ? (
         <fieldset>
           <legend className="text-sm text-cream">Is the lot near the coast?</legend>
           <span className="mt-1 block text-sm leading-6 text-cream-dim">

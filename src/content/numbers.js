@@ -164,6 +164,29 @@ export const itemNumbers = {
     n("Sheathing nails", (p) => (p?.wind ? "8d nails every 6 in on edges and every 6 in in the field (high-wind)" : "8d nails every 6 in on edges, 12 in in the field"), IRC("Table R602.3(1)")),
     n("Nail heads", "Flush with the panel, not sunk through the face", "APA panel instructions"),
   ],
+  "flood-zone-check": [
+    n("Lowest floor in a flood zone (A or V)", "At or above the base flood elevation plus 1 ft", IRC("R322.2.1")),
+    n("Elevation certificate", "Required for a house in an A or V zone", "FEMA / local floodplain rules"),
+  ],
+  "storm-safe-room": [
+    n("Standard", "FEMA P-320 or ICC 500", "FEMA safe room guidance"),
+    n("Space per person (tornado)", "At least 3 sq ft", "ICC 500 residential shelters"),
+  ],
+  "seismic-anchorage": [
+    n("Seismic design category here", (p) => (p?.seismicSdc ? `${p.seismicSdc} (from USGS for your ZIP)` : "D or higher in much of your state"), "USGS design maps; IRC Table R301.2.2.1.1"),
+    n("Anchor bolt washers", "Square plate washers at least 3 × 3 × 0.229 in", IRC("R602.11.1")),
+    n("Anchor bolt spacing", "No more than 6 ft apart (4 ft for houses over 2 stories)", IRC("R403.1.6.1")),
+  ],
+  "roof-snow-load": [n("Snow loads the IRC tables cover", "Up to 70 psf ground snow; above that the roof needs engineering", IRC("R301.2.3"))],
+  "ember-resistant": [
+    n("Roof", "Class A fire rating", "IWUIC / California Building Code Chapter 7A"),
+    n("Vent openings", "Metal mesh no larger than 1/8 in, or listed ember-resistant vents", "IWUIC / California Building Code Chapter 7A"),
+  ],
+  "water-heater-straps": [n("Straps", "Two: one in the upper third, one in the lower third of the tank", IRC("P2801.8"))],
+  "defensible-space": [
+    n("Ember-resistant zone", "0–5 ft from the house: nothing that burns", "NFPA Firewise / CAL FIRE Zone 0"),
+    n("Lean, clean zone", "5–30 ft: spaced, trimmed plants", "NFPA Firewise"),
+  ],
   "hurricane-straps": [n("Connectors", "One at every truss or rafter end, every nail hole filled", "Connector maker's instructions")],
 
   // ---------- Dry-in ----------

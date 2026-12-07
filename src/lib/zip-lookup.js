@@ -1,5 +1,6 @@
 import "server-only";
 import { countyClimate } from "@/data/county-zones";
+import { countyRisk } from "@/data/county-risk";
 
 /**
  * ZIP code → place, county, climate zone and radon zone.
@@ -45,6 +46,25 @@ async function countyAt(lat, lon) {
   return null;
 }
 
+/**
+ * IRC seismic design category from the USGS design-maps service (ASCE 7-16, site class D,
+ * risk category II), using the short-period value SDS and IRC Table R301.2.2.1.1.
+ */
+async function seismicCategory(lat, lon) {
+  const data = await getJson(
+    `https://earthquake.usgs.gov/ws/designmaps/asce7-16.json?latitude=${lat}&longitude=${lon}&riskCategory=II&siteClass=D&title=house`,
+  );
+  const sds = Number(data?.response?.data?.sds);
+  if (!Number.isFinite(sds)) return null;
+  if (sds <= 0.17) return "A";
+  if (sds <= 0.33) return "B";
+  if (sds <= 0.5) return "C";
+  if (sds <= 0.67) return "D0";
+  if (sds <= 0.83) return "D1";
+  if (sds <= 1.25) return "D2";
+  return "E";
+}
+
 export async function lookupZip(zip) {
   if (!/^\d{5}$/.test(zip || "")) return null;
   try {
@@ -64,6 +84,8 @@ export async function lookupZip(zip) {
       climateZone: null,
       moisture: null,
       radonZone: null,
+      seismicSdc: null,
+      wildfireRisk: null,
     };
     const county = await countyAt(lat, lon);
     if (county) {
@@ -75,7 +97,10 @@ export async function lookupZip(zip) {
         result.moisture = climate.moisture;
         result.radonZone = climate.radon;
       }
+      const risk = countyRisk(county.fips);
+      if (risk) result.wildfireRisk = risk.wildfire;
     }
+    result.seismicSdc = await seismicCategory(lat, lon);
     return result;
   } catch (error) {
     console.error("zip lookup failed", zip, error?.message);

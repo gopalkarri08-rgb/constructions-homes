@@ -117,6 +117,15 @@ const RADON_STATES = new Set([
   "Wyoming",
 ]);
 
+/** States with large areas in the 250 mph tornado shelter zone (ICC 500), where safe rooms are common. */
+const TORNADO_STATES = new Set([
+  "Texas", "Oklahoma", "Kansas", "Nebraska", "Iowa", "Missouri", "Arkansas", "Louisiana",
+  "Mississippi", "Alabama", "Tennessee", "Kentucky", "Illinois", "Indiana", "South Dakota",
+]);
+
+/** States with earthquake design categories D or E across large areas, used when no ZIP is saved. */
+const SEISMIC_STATES = new Set(["California", "Washington", "Oregon", "Alaska", "Nevada", "Utah", "Hawaii", "Idaho", "Montana"]);
+
 /** Expansive (shrink-swell) clay is a common foundation problem. */
 const EXPANSIVE_STATES = new Set(["Texas", "Colorado", "Oklahoma", "Arizona", "Louisiana", "Mississippi", "California"]);
 
@@ -181,6 +190,11 @@ export function buildProfile(project) {
     county: project.county_name || null,
     expansive: EXPANSIVE_STATES.has(state),
     inspections: inspectionSetting(state),
+    // Earthquake: the USGS category for the ZIP when we have it, otherwise the state flag.
+    seismicSdc: project.seismic_sdc || null,
+    seismic: project.seismic_sdc ? /^[DE]/.test(project.seismic_sdc) : SEISMIC_STATES.has(state),
+    wildfire: (project.wildfire_risk ?? 0) >= 4,
+    tornado: TORNADO_STATES.has(state),
     newHome: !project.construction_type || project.construction_type === "new_custom",
     budget: project.budget_preference || null,
   };
@@ -198,6 +212,9 @@ export function applies(when, profile) {
   if (when.termite && !profile?.termite) return false;
   if (when.radon && !profile?.radon) return false;
   if (when.expansive && !profile?.expansive) return false;
+  if (when.seismic && !profile?.seismic) return false;
+  if (when.wildfire && !profile?.wildfire) return false;
+  if (when.tornado && !profile?.tornado) return false;
   if (when.newHome && !profile?.newHome) return false;
   // minZone: the house is surely at least this cold (its zone, or the warmest zone in its state).
   if (when.minZone && !(profile?.warmest >= when.minZone)) return false;

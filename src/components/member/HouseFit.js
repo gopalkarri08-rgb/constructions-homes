@@ -9,6 +9,9 @@ import { budgetLabel, foundationLabel } from "@/lib/project-options";
 function reasonFor(when, profile) {
   if (!when) return null;
   if (when.wind) return profile.wind === "statewide" ? `${profile.state} builds to high-wind rules` : `your lot is under ${profile.state}'s coastal hurricane rules`;
+  if (when.seismic) return profile.seismicSdc ? `your ZIP is in earthquake design category ${profile.seismicSdc}` : `earthquakes are a design load in ${profile.state}`;
+  if (when.wildfire) return profile.county ? `FEMA rates wildfire risk in ${profile.county} as high` : "your area has high wildfire risk";
+  if (when.tornado) return `tornadoes are common in ${profile.state}`;
   if (when.termite) return `termites are common in ${profile.state}`;
   if (when.radon) return profile.county && profile.radonZone === 1 ? `${profile.county} is in the EPA's highest radon zone` : `radon is common in ${profile.state}`;
   if (when.expansive) return `expansive clay is common in ${profile.state}`;
@@ -46,8 +49,8 @@ export function HouseFitNote({ tree }) {
   if (profile.askCoastal) {
     asks.push(`Is your lot near the ${profile.state} coast? Tell us and we add the hurricane checks if it is.`);
   }
-  if (!profile.zone && profile.coldest !== profile.warmest) {
-    asks.push(`${profile.state} spans climate zones ${profile.zones.join(", ")}. Add your ZIP code and we work out your zone, radon risk and the checks that go with them.`);
+  if (!profile.county) {
+    asks.push("Add your ZIP code and we work out your climate zone, radon, earthquake and wildfire risk, and add the checks that go with them.");
   }
   if (!added.length && !asks.length) return null;
   return (
