@@ -36,13 +36,21 @@ function isLive(membership, now) {
 }
 
 function coversPlan(membership, slug) {
-  if (membership.plan === "full_pass" || membership.plan === "monthly") return true;
-  return membership.plan === "stage" && membership.stage_slug === slug;
+  // Every pass (and the legacy monthly plan) opens every stage; the legacy stage plan opens one.
+  if (membership.plan === "stage") return membership.stage_slug === slug;
+  return true;
 }
 
+const PLAN_NAMES = {
+  full_pass: "New custom home pass",
+  addition: "Addition pass",
+  renovation: "Renovation pass",
+  buyer: "Buying-from-a-builder pass",
+  extension: "Extra month",
+  monthly: "Monthly",
+  stage: "Stage-wise",
+};
+
 export function planName(plan) {
-  if (plan === "full_pass") return "Full Project Pass";
-  if (plan === "monthly") return "Monthly";
-  if (plan === "stage") return "Stage-wise";
-  return "Membership";
+  return PLAN_NAMES[plan] || "Membership";
 }

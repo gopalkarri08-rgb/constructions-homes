@@ -109,8 +109,8 @@ const faqs = [
     a: "The Before-you-sign checklist and the stage overviews are free for everyone. The complete Framing stage is free with an account. No card needed.",
   },
   {
-    q: "Can I cancel?",
-    a: "Monthly can be cancelled any time and stays open until the end of the period you paid for. The Project Pass and single-stage plans are one-time payments that do not renew.",
+    q: "How much does it cost, and can I get my money back?",
+    a: "One payment for your project: $79 if you are buying from a builder, $99 for a renovation, $149 for an addition, $299 for a new custom home. Nothing renews. Every pass has a 14-day money-back guarantee.",
   },
 ];
 

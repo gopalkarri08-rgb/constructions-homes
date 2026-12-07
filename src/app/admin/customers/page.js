@@ -176,7 +176,7 @@ export default async function CustomersPage({ searchParams }) {
                   </select>
                 </label>
                 <ConfirmSubmit
-                  message={`Give ${chosen.email} all-stage access (Full Project Pass), or extend their pass?`}
+                  message={`Give ${chosen.email} all-stage access (new custom home pass), or extend their pass?`}
                   className="h-10 rounded-lg bg-gold px-4 text-sm font-semibold text-white"
                 >
                   Give or extend access

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/session";
 import { getRazorpay } from "@/lib/billing";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { isPlanId, paymentCurrency, PLANS } from "@/lib/plans";
+import { isPlanId, paymentCurrency, PLANS, quote } from "@/lib/plans";
+import { describePlan } from "@/lib/billing";
 import { getPublicStage, isStageSlug } from "@/data/stages-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -33,12 +34,10 @@ export async function POST(request) {
   }
 
   const stage = stageSlug ? getPublicStage(stageSlug) : null;
-  const description =
-    plan === "full_pass"
-      ? "Full Project Pass · 12 months"
-      : plan === "monthly"
-        ? "Monthly membership"
-        : `Stage-wise · ${stage.title}`;
+  const description = describePlan(plan, stage?.title);
+  // Upgrades pay the difference; an extension needs a live pass.
+  const priced = quote(plan, viewer.memberships);
+  if (!priced.ok) return NextResponse.json({ error: priced.message }, { status: 400 });
 
   try {
     if (plan === "monthly") {
@@ -75,7 +74,8 @@ export async function POST(request) {
       });
     }
 
-    const amount = PLANS[plan].amountMinor;
+    const amount = Math.round(priced.amount * 100);
+    if (amount < 100) return NextResponse.json({ error: "Nothing to pay for this plan." }, { status: 400 });
     const currency = paymentCurrency();
     const order = await razorpay.orders.create({
       amount,
@@ -85,6 +85,8 @@ export async function POST(request) {
         user_id: viewer.user.id,
         plan,
         stage_slug: stageSlug || "",
+        amount_minor: String(amount),
+        credit_from: priced.from || "",
       },
     });
 

@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import Razorpay from "razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { addMonths, PLANS } from "@/lib/plans";
+import { addMonths, isPassId, PLANS } from "@/lib/plans";
 import { isStageSlug } from "@/data/stages-public";
 
 export function getRazorpay() {
@@ -59,7 +59,7 @@ export async function grantFixedTerm({
   event = "payment.captured",
   eventId = null,
 }) {
-  if (plan !== "full_pass" && plan !== "stage") {
+  if (!isPassId(plan) && plan !== "extension" && plan !== "stage") {
     throw new Error("This grant is only for a fixed-term plan.");
   }
   if (plan === "stage" && !isStageSlug(stageSlug)) {
@@ -89,32 +89,41 @@ export async function grantFixedTerm({
     if (already) return { ok: true, duplicate: true };
   }
 
-  const months = PLANS[plan].months;
-  let query = admin
-    .from("memberships")
-    .select("id, expires_at, status")
-    .eq("user_id", userId)
-    .eq("plan", plan);
-  query = stageSlug ? query.eq("stage_slug", stageSlug) : query.is("stage_slug", null);
-  const { data: rows, error: readError } = await query;
-  if (readError) throw readError;
-
   const now = new Date();
-  const current = (rows ?? []).find((row) => row.status === "active" || row.status === "cancelled");
-  const currentExpiry = current?.expires_at ? new Date(current.expires_at) : null;
-  const base = currentExpiry && currentExpiry > now ? currentExpiry : now;
-  const expiresAt = addMonths(base, months).toISOString();
+  const { data: rows, error: readError } = await admin
+    .from("memberships")
+    .select("id, plan, stage_slug, expires_at, status")
+    .eq("user_id", userId);
+  if (readError) throw readError;
+  const live = (rows ?? []).filter(
+    (row) => (row.status === "active" || row.status === "cancelled") && (!row.expires_at || new Date(row.expires_at) > now),
+  );
 
-  if (current) {
+  if (plan === "extension") {
+    // One more month on the pass that ends last.
+    const target = live
+      .filter((row) => row.plan !== "stage")
+      .sort((a, b) => (b.expires_at || "9999").localeCompare(a.expires_at || "9999"))[0];
+    if (!target) throw new Error("No live pass to extend.");
+    if (!target.expires_at) return { ok: true };
     const { error } = await admin
       .from("memberships")
-      .update({
-        status: "active",
-        expires_at: expiresAt,
-        razorpay_order_id: orderId,
-        razorpay_payment_id: paymentId,
-      })
-      .eq("id", current.id);
+      .update({ expires_at: addMonths(new Date(target.expires_at), PLANS.extension.months).toISOString(), razorpay_payment_id: paymentId })
+      .eq("id", target.id);
+    if (error) throw error;
+    return { ok: true };
+  }
+
+  const months = PLANS[plan].months;
+  const same = live.find((row) => row.plan === plan && (row.stage_slug || null) === (stageSlug || null));
+  const sameExpiry = same?.expires_at ? new Date(same.expires_at) : null;
+  const expiresAt = addMonths(sameExpiry && sameExpiry > now ? sameExpiry : now, months).toISOString();
+
+  if (same) {
+    const { error } = await admin
+      .from("memberships")
+      .update({ status: "active", expires_at: expiresAt, razorpay_order_id: orderId, razorpay_payment_id: paymentId })
+      .eq("id", same.id);
     if (error) throw error;
   } else {
     const { error } = await admin.from("memberships").insert({
@@ -128,6 +137,11 @@ export async function grantFixedTerm({
       razorpay_payment_id: paymentId,
     });
     if (error) throw error;
+  }
+  if (isPassId(plan)) {
+    // An upgrade replaces the smaller pass, so the old one ends now.
+    const smaller = live.filter((row) => isPassId(row.plan) && row.plan !== plan).map((row) => row.id);
+    if (smaller.length) await admin.from("memberships").update({ status: "expired", expires_at: now.toISOString() }).in("id", smaller);
   }
 
   return { ok: true };
@@ -191,7 +205,7 @@ export async function syncMonthly({
 }
 
 export function describePlan(plan, stageTitle) {
-  if (plan === "full_pass") return `${PLANS.full_pass.name} · 12 months`;
-  if (plan === "monthly") return `${PLANS.monthly.name} membership`;
-  return `${PLANS.stage.name} · ${stageTitle ?? "one stage"}`;
+  if (plan === "stage") return `${PLANS.stage.name} · ${stageTitle ?? "one stage"}`;
+  const entry = PLANS[plan];
+  return entry ? `${entry.name} · ${entry.cadence}` : "Membership";
 }

@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { isPassId } from "@/lib/plans";
+
+const isFixedPlan = (plan) => isPassId(plan) || plan === "extension" || plan === "stage";
 import {
   getRazorpay,
   grantFixedTerm,
@@ -55,14 +58,14 @@ async function handleCaptured(payload, eventId) {
   if (!payment?.id) return;
 
   let notes = payment.notes || {};
-  if (notes.plan !== "full_pass" && notes.plan !== "stage" && payment.order_id) {
+  if (!isFixedPlan(notes.plan) && payment.order_id) {
     const razorpay = getRazorpay();
     if (!razorpay) return;
     const order = await razorpay.orders.fetch(payment.order_id);
     notes = order.notes || {};
   }
 
-  if (notes.plan !== "full_pass" && notes.plan !== "stage") return;
+  if (!isFixedPlan(notes.plan)) return;
   if (!notes.user_id) return;
   if (notes.plan === "stage" && !isStageSlug(notes.stage_slug)) return;
 

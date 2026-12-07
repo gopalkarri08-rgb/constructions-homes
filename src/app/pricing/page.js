@@ -3,32 +3,35 @@ import PlanCards from "@/components/PlanCards";
 import { SectionTitle } from "@/components/ui";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
+import { passForProject } from "@/lib/plans";
+import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
   title: "Pricing",
-  description: "Start free. Upgrade to one stage, the full Project Pass, or monthly when you need the full checklists.",
+  description: "One payment for your project: $79 buying from a builder, $99 renovation, $149 addition, $299 new custom home. 14-day money-back guarantee.",
   path: "/pricing",
 });
 
 export default async function PricingPage() {
   const viewer = await getViewer();
   const payments = paymentsAvailability();
+  const { project } = viewer.user ? await getProject(viewer.user.id) : { project: null };
   return (
     <Container className="py-14 sm:py-20">
       <SectionTitle
         eyebrow="Pricing"
-        title="Less than the cost of one fix after the drywall is up."
-        lede="Start free. Upgrade when you reach the stages you need."
+        title="One payment for your project. Less than one inspection visit."
+        lede="Pick the pass for what you are doing. Start free if you want to look around first."
         center
       />
       <div className="mt-12">
-        <PlanCards signedIn={Boolean(viewer.user)} ordersReady={payments.orders} monthlyReady={payments.monthly} />
+        <PlanCards
+          signedIn={Boolean(viewer.user)}
+          ordersReady={payments.orders}
+          recommended={project?.construction_type ? passForProject(project.construction_type) : null}
+        />
       </div>
-      <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-6 text-cream-dim">
-        Monthly can be cancelled any time and stays open until the end of the period you paid for. The Project
-        Pass and single-stage plans are one-time payments that do not renew.
-      </p>
     </Container>
   );
 }

@@ -74,7 +74,7 @@ export default function AssistantWidget({ stageSlug, stageTitle, paid }) {
               href="/pricing"
               className="inline-flex h-10 items-center justify-center rounded-lg bg-gold px-4 text-sm font-semibold text-white hover:bg-gold-bright"
             >
-              Included with Project Pass and Monthly
+              Included with every pass
             </Link>
           </div>
         )}

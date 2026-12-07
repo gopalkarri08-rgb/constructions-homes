@@ -9,7 +9,9 @@ import {
   syncMonthly,
 } from "@/lib/billing";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { addMonths, paymentCurrency, PLANS } from "@/lib/plans";
+import { addMonths, isPassId, paymentCurrency, PLANS } from "@/lib/plans";
+
+const isFixedPlan = (plan) => isPassId(plan) || plan === "extension" || plan === "stage";
 import { isStageSlug } from "@/data/stages-public";
 
 export async function POST(request) {
@@ -69,13 +71,14 @@ export async function POST(request) {
     if (notes.user_id !== viewer.user.id) {
       return NextResponse.json({ error: "This payment belongs to another account." }, { status: 403 });
     }
-    if (notes.plan !== "full_pass" && notes.plan !== "stage") {
+    if (!isFixedPlan(notes.plan)) {
       return NextResponse.json({ error: "This order is not a guide plan." }, { status: 400 });
     }
     if (notes.plan === "stage" && !isStageSlug(notes.stage_slug)) {
       return NextResponse.json({ error: "This order has no stage." }, { status: 400 });
     }
-    if (Number(order.amount) !== PLANS[notes.plan].amountMinor) {
+    // The amount was set on our server when the order was made (full price or upgrade difference).
+    if (Number(order.amount) !== Number(notes.amount_minor || PLANS[notes.plan].amountMinor)) {
       return NextResponse.json({ error: "The amount does not match the plan." }, { status: 400 });
     }
     if ((order.currency || "").toUpperCase() !== paymentCurrency()) {

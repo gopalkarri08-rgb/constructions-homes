@@ -12,15 +12,16 @@ export default function RefundsPage() {
       intro={`We want ${LEGAL.operator} to be worth what you paid. If it is not, this is how refunds work.`}
       sections={[
         {
-          heading: `${PLANS.full_pass.name} ($${PLANS.full_pass.price}) and ${PLANS.stage.name} ($${PLANS.stage.price} per stage)`,
+          heading: "14-day money-back guarantee on every pass",
           paragraphs: [
-            "Ask within 14 days of purchase for a full refund. After 14 days these one-time purchases are not refundable, but your access continues for the full period you bought.",
+            `Every pass (${["buyer", "renovation", "addition", "full_pass"].map((id) => `${PLANS[id].name} $${PLANS[id].price}`).join(", ")}) is a one-time payment. If it is not useful, ask within 14 days of purchase and we refund it in full, no questions asked. After 14 days passes are not refundable, but your access continues for the full period you bought.`,
+            `An upgrade is refundable within 14 days of the upgrade, for the amount you paid for it. An extra month (${"$"}${PLANS.extension.price}) is refundable within 14 days if you have not used any AI reviews since buying it.`,
           ],
         },
         {
-          heading: `${PLANS.monthly.name} ($${PLANS.monthly.price} per month)`,
+          heading: "Plans bought before December 2026",
           paragraphs: [
-            "Cancel any time from your account; you keep access until the end of the month you paid for and are not charged again. If you were charged for a renewal you did not mean to keep, ask within 7 days and we refund that month.",
+            `Monthly ($${PLANS.monthly.price}) and single-stage ($${PLANS.stage.price}) plans keep their original terms. Cancel monthly any time from your account; you keep access until the end of the month you paid for.`,
           ],
         },
         {

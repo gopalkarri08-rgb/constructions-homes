@@ -5,7 +5,7 @@ import PayButton from "@/components/PayButton";
 import { getPublicStage } from "@/data/stages-public";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { formatMoney, isPlanId, PLANS } from "@/lib/plans";
+import { formatMoney, isPlanId, PLANS, quote } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
@@ -36,9 +36,10 @@ export default async function CheckoutPage({ searchParams }) {
 
   const payments = paymentsAvailability();
   const plan = isPlanId(planId) ? PLANS[planId] : null;
-  const stage = planId === "stage" ? getPublicStage(stageSlug) : null;
-  const ready = planId === "monthly" ? payments.monthly : payments.orders;
-  const invalid = !plan || (planId === "stage" && !stage);
+  const stage = null;
+  const ready = payments.orders;
+  const priced = plan ? quote(planId, viewer.memberships) : null;
+  const invalid = !plan;
 
   return (
     <Container className="py-14 sm:py-20">
@@ -58,19 +59,27 @@ export default async function CheckoutPage({ searchParams }) {
         ) : (
           <>
             <p className="mt-5 font-display text-5xl font-semibold text-cream">
-              {formatMoney(plan.price)}
+              {formatMoney(priced?.ok ? priced.amount : plan.price)}
             </p>
-            <p className="mt-2 text-sm text-gold">{plan.cadence}</p>
-            <p className="mt-4 text-base leading-7 text-cream-dim">
-              {plan.summary}
-              {stage ? ` This payment is for ${stage.title}.` : ""}
-            </p>
+            <p className="mt-2 text-sm text-gold">One time · {plan.cadence}</p>
+            {priced?.ok && priced.credit ? (
+              <p className="mt-2 text-sm text-cream-dim">
+                Upgrade: {formatMoney(plan.price)} minus the {formatMoney(priced.credit)} you paid for your {PLANS[priced.from].name} pass.
+              </p>
+            ) : null}
+            <p className="mt-4 text-base leading-7 text-cream-dim">{plan.summary}</p>
+            {priced && !priced.ok ? (
+              <p className="mt-4 rounded-lg border border-line bg-panel px-4 py-3 text-sm text-cream">
+                {priced.message}{" "}
+                <Link href="/pricing" className="font-semibold text-gold">See the passes</Link>
+              </p>
+            ) : null}
             <div className="mt-8">
-              {ready ? (
+              {priced && !priced.ok ? null : ready ? (
                 <PayButton
                   plan={plan.id}
                   stageSlug={stage?.slug}
-                  label={plan.id === "monthly" ? "Start monthly plan" : "Pay with Razorpay"}
+                  label={`Pay ${formatMoney(priced?.ok ? priced.amount : plan.price)}`}
                 />
               ) : (
                 <p className="inline-flex h-12 items-center rounded-lg border border-line px-5 text-sm text-cream-dim">
@@ -79,8 +88,8 @@ export default async function CheckoutPage({ searchParams }) {
               )}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-cream-dim">
-              Razorpay opens next. A test key charges nothing real. The stage stays
-              locked until the payment is confirmed.
+              A secure payment window opens next. Your pass turns on as soon as the payment is confirmed. 14-day
+              money-back guarantee.
             </p>
           </>
         )}
