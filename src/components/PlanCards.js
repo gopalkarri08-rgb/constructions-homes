@@ -5,14 +5,16 @@ import { formatMoney, PLANS } from "@/lib/plans";
 import StageChoice from "./StageChoice";
 
 const FEATURES = {
-  free: ["Before-you-sign contract checklist", "All stage overviews", "The full Framing stage", "Progress saved to your account"],
+  free: ["Before-you-sign contract checklist", "All stage overviews", "The full Framing stage", "Progress saved to your account", "Warranty walkthrough checklist"],
   full_pass: [
-    "All 8 stages, every check",
+    "Every stage and check, shaped to your house: new build, renovation or addition",
     "AI photo review on every check",
-    "Builder bid comparison",
-    "Change orders, payments and inspections",
-    "Shareable handover report",
-    "12 months of access",
+    "AI contract review and builder bid comparison",
+    "Builder license and insurance checklist",
+    "Payments with lien waivers, change orders and inspections",
+    "Schedule with late-stage alerts, selections and allowances",
+    "Photo diary by room and wall, and a shareable handover report",
+    "12 months of access; the warranty walkthrough stays free after that",
   ],
   monthly: ["Everything in the Project Pass", "Billed monthly", "Cancel any time"],
 };
@@ -44,7 +46,7 @@ function PlanShell({ featured, children }) {
     >
       {featured ? (
         <span className="absolute -top-3 left-6 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white">
-          Best for a full build
+          Best for a full project
         </span>
       ) : null}
       {children}
@@ -116,7 +118,7 @@ export default function PlanCards({ signedIn = false, ordersReady = false, month
       </PlanShell>
       <PlanShell>
         <h3 className="font-display text-lg font-bold text-cream">{monthly.name}</h3>
-        <p className="mt-1 text-sm text-cream-dim">For shorter projects.</p>
+        <p className="mt-1 text-sm text-cream-dim">For renovations and shorter projects.</p>
         <Price amount={formatMoney(monthly.price)} cadence="per month" />
         <FeatureList items={FEATURES.monthly} />
         <div className="mt-auto flex flex-col">

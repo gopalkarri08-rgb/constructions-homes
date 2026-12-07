@@ -24,7 +24,10 @@ export default function HouseSummary({ project }) {
   const facts = [
     buildTypeLabel(project.construction_type),
     foundationLabel(project.foundation_type),
-    project.home_size_sqft ? `${Number(project.home_size_sqft).toLocaleString("en-US")} sq ft` : "",
+    project.home_size_sqft
+      ? `${Number(project.home_size_sqft).toLocaleString("en-US")} sq ft${project.construction_type === "addition" ? " added" : ""}`
+      : "",
+    project.year_built && project.construction_type !== "new_custom" ? `built ${project.year_built}` : "",
     project.city && project.state ? `${project.city}, ${project.state}` : project.city,
     project.budget_usd ? formatUsd(project.budget_usd) : "",
   ].filter(Boolean);

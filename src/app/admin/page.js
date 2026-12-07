@@ -8,7 +8,7 @@ import { getViewer } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin · Constructions.homes", robots: { index: false, follow: false } };
+export const metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 /** Rough cost per AI call in USD, for a quick view. Exact spend is in the Anthropic Console. */
 const COST_PER_CALL = {
@@ -16,7 +16,7 @@ const COST_PER_CALL = {
   "claude-sonnet-5-5": 0.017,
   "claude-opus-5-5": 0.035,
 };
-const DEFAULT_COST = { chat: 0.0006, photo: 0.017, second_opinion: 0.035, bid_compare: 0.15 };
+const DEFAULT_COST = { chat: 0.0006, photo: 0.017, second_opinion: 0.035, bid_compare: 0.15, contract_review: 0.15 };
 const DAY = 24 * 60 * 60 * 1000;
 
 function usd(value, digits = 0) {
@@ -47,7 +47,7 @@ export default async function AdminPage() {
 
   const since30 = new Date(Date.now() - 30 * DAY).toISOString();
   const since7 = new Date(Date.now() - 7 * DAY).toISOString();
-  const [users, memberships, payments, usage, leads, photos, bids, profiles7, profiles30] = await Promise.all([
+  const [users, memberships, payments, usage, leads, photos, bids, profiles7, profiles30, projects, contracts, reports, failedPhotos, failedBids, failedContracts] = await Promise.all([
     admin.auth.admin.listUsers({ page: 1, perPage: 200 }),
     admin.from("memberships").select("user_id, plan, stage_slug, status, expires_at, created_at"),
     admin.from("payments").select("event, amount, currency, plan, created_at").order("created_at", { ascending: false }).limit(500),
@@ -57,7 +57,19 @@ export default async function AdminPage() {
     admin.from("bid_comparisons").select("id", { count: "exact", head: true }),
     admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since7),
     admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since30),
+    admin.from("projects").select("construction_type, addition_type, scope, state"),
+    admin.from("contract_reviews").select("id", { count: "exact", head: true }),
+    admin.from("content_reports").select("id, stage_slug, item_slug, message, status, created_at").order("created_at", { ascending: false }).limit(50),
+    admin.from("photos").select("id", { count: "exact", head: true }).eq("ai_status", "error").gte("created_at", since30),
+    admin.from("bid_comparisons").select("id", { count: "exact", head: true }).eq("status", "error").gte("created_at", since30),
+    admin.from("contract_reviews").select("id", { count: "exact", head: true }).eq("status", "error").gte("created_at", since30),
   ]);
+  const projectRows = projects.data ?? [];
+  const typeName = { new_custom: "New house", major_renovation: "Renovation", addition: "Addition", production: "Buying from a builder" };
+  const byType = projectRows.reduce((acc, p) => ({ ...acc, [typeName[p.construction_type] || "Not set"]: (acc[typeName[p.construction_type] || "Not set"] || 0) + 1 }), {});
+  const byState = Object.entries(projectRows.reduce((acc, p) => (p.state ? { ...acc, [p.state]: (acc[p.state] || 0) + 1 } : acc), {})).sort((a, b) => b[1] - a[1]);
+  const scopeCount = Object.entries(projectRows.flatMap((p) => p.scope || []).reduce((acc, id) => ({ ...acc, [id]: (acc[id] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  const failures = (failedPhotos.count ?? 0) + (failedBids.count ?? 0) + (failedContracts.count ?? 0);
 
   const userList = users.data?.users ?? [];
   const now = Date.now();
@@ -90,7 +102,10 @@ export default async function AdminPage() {
     return acc;
   }, {});
   const aiCost = Object.values(usageByKind).reduce((sum, row) => sum + row.cost, 0);
-  const money = (obj) => Object.entries(obj).map(([cur, val]) => `${cur} ${val.toLocaleString("en-US", { maximumFractionDigits: 0 })}`).join(" · ") || "0";
+  const money = (obj) =>
+    Object.entries(obj)
+      .map(([cur, val]) => (cur === "USD" ? usd(val) : `${cur} ${val.toLocaleString("en-US", { maximumFractionDigits: 0 })}`))
+      .join(" · ") || usd(0);
 
   return (
     <Container className="py-10 sm:py-12">
@@ -108,10 +123,60 @@ export default async function AdminPage() {
         <Stat label="AI cost, last 30 days" value={usd(aiCost, 2)} hint="Estimate. Exact spend: Anthropic Console." />
       </section>
 
-      <section className="mt-4 grid gap-4 sm:grid-cols-3">
+      <section className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Emails collected" value={leads.data?.length ?? 0} hint="From the Before-you-sign PDF form" />
         <Stat label="Photos uploaded" value={photos.count ?? 0} />
-        <Stat label="Bid comparisons" value={bids.count ?? 0} />
+        <Stat label="Bid comparisons · contract reviews" value={`${bids.count ?? 0} · ${contracts.count ?? 0}`} />
+        <Stat
+          label="AI reviews that failed, 30 days"
+          value={failures}
+          hint={`Photos ${failedPhotos.count ?? 0} · bids ${failedBids.count ?? 0} · contracts ${failedContracts.count ?? 0}`}
+        />
+      </section>
+
+      <section className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className={`${card} p-5`}>
+          <p className="text-sm text-cream-dim">Projects by type ({projectRows.length})</p>
+          <ul className="mt-2 space-y-1 text-sm text-cream">
+            {Object.entries(byType).map(([name, n]) => (
+              <li key={name} className="flex justify-between gap-3"><span>{name}</span><span className="tabular-nums">{n}</span></li>
+            ))}
+            {!projectRows.length ? <li className="text-cream-dim">No houses yet.</li> : null}
+          </ul>
+        </div>
+        <div className={`${card} p-5`}>
+          <p className="text-sm text-cream-dim">Top states</p>
+          <ul className="mt-2 space-y-1 text-sm text-cream">
+            {byState.slice(0, 8).map(([name, n]) => (
+              <li key={name} className="flex justify-between gap-3"><span>{name}</span><span className="tabular-nums">{n}</span></li>
+            ))}
+            {!byState.length ? <li className="text-cream-dim">None yet.</li> : null}
+          </ul>
+        </div>
+        <div className={`${card} p-5`}>
+          <p className="text-sm text-cream-dim">What renovations touch</p>
+          <ul className="mt-2 space-y-1 text-sm text-cream">
+            {scopeCount.slice(0, 8).map(([name, n]) => (
+              <li key={name} className="flex justify-between gap-3"><span className="capitalize">{name}</span><span className="tabular-nums">{n}</span></li>
+            ))}
+            {!scopeCount.length ? <li className="text-cream-dim">No renovations yet.</li> : null}
+          </ul>
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-display text-xl font-bold text-cream">Problems reported on checks</h2>
+        <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-ink-soft text-sm">
+          {(reports.data ?? []).map((report) => (
+            <li key={report.id} className="px-3 py-3">
+              <p className="text-xs text-cream-dim">
+                {day(report.created_at)} · {report.stage_slug || "—"} / {report.item_slug || "—"}
+              </p>
+              <p className="mt-1 text-cream">{report.message}</p>
+            </li>
+          ))}
+          {reports.error ? <li className="px-3 py-3 text-cream-dim">The reports table is not set up on this database yet.</li> : !reports.data?.length ? <li className="px-3 py-3 text-cream-dim">No reports yet.</li> : null}
+        </ul>
       </section>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">

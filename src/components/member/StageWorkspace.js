@@ -26,6 +26,9 @@ import { checkKey } from "@/lib/check-key";
 import { progressFor } from "@/lib/checks";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { projectLine } from "@/lib/project-options";
+import { projectStages, workProfile } from "@/lib/build-profile";
+import StageToggle from "@/components/member/StageToggle";
+import ReportProblem from "@/components/member/ReportProblem";
 import { getPhotos, photosByKey } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,7 +45,7 @@ function Bar({ done, total }) {
 }
 
 /** The measurable numbers for a check or a stage, with the source in small print. */
-function Numbers({ rows, title = "The numbers" }) {
+function Numbers({ rows, title = "The numbers", footnote = null }) {
   if (!rows?.length) return null;
   return (
     <div className="rounded-lg border border-line bg-ink-soft">
@@ -60,6 +63,7 @@ function Numbers({ rows, title = "The numbers" }) {
           </div>
         ))}
       </dl>
+      {footnote ? <p className="border-t border-line px-4 py-2.5 text-xs leading-5 text-cream-dim">{footnote}</p> : null}
     </div>
   );
 }
@@ -86,7 +90,7 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
           ) : null}
           <ChevronRight className="h-4 w-4 shrink-0 text-cream-dim transition-transform group-open:rotate-90" aria-hidden />
         </summary>
-        <div className="space-y-5 px-3 pb-5 pt-1">
+        <div className="-ml-[3.25rem] space-y-5 pb-5 pl-1 pr-1 pt-1 sm:ml-0 sm:px-3">
           <p className="text-[0.95rem] leading-7 text-cream">{item.what}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-[#15803d]/25 bg-[#15803d]/5 p-4">
@@ -140,6 +144,17 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
             />
           </div>
           <ProductOptions itemSlug={item.slug} project={project} />
+          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <ItemTick
+              stageSlug={stageSlug}
+              subStageSlug={step.slug}
+              itemSlug={item.slug}
+              initial={checked}
+              variant="button"
+              label={`Mark "${item.title}" as checked`}
+            />
+            <ReportProblem stageSlug={stageSlug} itemSlug={item.slug} itemTitle={item.title} />
+          </div>
         </div>
       </details>
     </li>
@@ -156,10 +171,14 @@ export default async function StageWorkspace({ guide }) {
   const paid = hasPaidAccess(viewer.memberships);
   const photoMap = photosByKey(paid ? await getPhotos(viewer.user.id, { stageSlug: stage.slug }) : []);
   let stateEnergyCode = null;
-  if (stage.slug === "insulation-air-sealing" && project?.state) {
+  let codeNote = null;
+  if (project?.state) {
     const supabase = await createClient();
-    const { data } = await supabase.from("state_rules").select("energy_code").eq("state", project.state).maybeSingle();
+    const { data } = await supabase.from("state_rules").select("energy_code, residential_code").eq("state", project.state).maybeSingle();
     stateEnergyCode = data?.energy_code ?? null;
+    if (data?.residential_code) {
+      codeNote = `Section numbers are from the 2021 IRC, the model code most states adopt. ${project.state} uses ${data.residential_code}. Section numbers often match; your building department has the final word on local changes.`;
+    }
   }
 
   let nextItem = null;
@@ -177,7 +196,7 @@ export default async function StageWorkspace({ guide }) {
       <section className="border-b border-line bg-ink-soft">
         <Container className="py-8 sm:py-10">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-cream-dim">
-            <Link href="/dashboard" className="hover:text-cream">My build</Link>
+            <Link href="/dashboard" className="hover:text-cream">{workProfile(project).build === "new" ? "My build" : "My project"}</Link>
             <span aria-hidden>/</span>
             <span className="text-cream">Stage {stage.id}</span>
           </nav>
@@ -187,6 +206,26 @@ export default async function StageWorkspace({ guide }) {
           </div>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">{stage.title}</h1>
           {project ? <p className="mt-2 text-sm text-cream-dim">{projectLine(project)}</p> : null}
+          {project ? (() => {
+            const entry = projectStages(project).find((candidate) => candidate.slug === stage.slug);
+            if (!entry) return null;
+            return entry.included ? (
+              workProfile(project).build !== "new" ? (
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-cream-dim">
+                  <span>Not part of your work?</span>
+                  <StageToggle slug={stage.slug} included />
+                </div>
+              ) : null
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-panel px-4 py-3 text-sm text-cream">
+                <span className="min-w-0 flex-1">
+                  This stage is not in your project, so it is hidden from your list and your progress. Add it if the work
+                  turns out to need it.
+                </span>
+                <StageToggle slug={stage.slug} included={false} />
+              </div>
+            );
+          })() : null}
           <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
             <Bar done={progress.done} total={progress.total} />
             {nextItem ? (
@@ -253,7 +292,7 @@ export default async function StageWorkspace({ guide }) {
             </div>
             {tree.keyNumbers?.length ? (
               <div className="mt-5">
-                <Numbers rows={tree.keyNumbers} title="Key numbers for this stage" />
+                <Numbers rows={tree.keyNumbers} title="Key numbers for this stage" footnote={codeNote} />
                 <p className="mt-2 text-xs leading-5 text-cream-dim">
                   Code minimums from the 2021 IRC and IECC, which most states build to. Your plans, engineer or local code can ask for more, never less.
                 </p>
@@ -291,7 +330,7 @@ export default async function StageWorkspace({ guide }) {
                 open={!complete && !sp.skipped}
                 className={`group/step ${card} scroll-mt-24 ${sp.skipped ? "opacity-70" : ""}`}
               >
-                <summary className="flex cursor-pointer list-none items-center gap-3 p-5 sm:p-6">
+                <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:p-6">
                   <span
                     className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums text-white ${
                       complete ? "bg-[#15803d]" : "bg-cream"
@@ -308,7 +347,7 @@ export default async function StageWorkspace({ guide }) {
                   </span>
                   <ChevronRight className="h-5 w-5 shrink-0 text-cream-dim transition-transform group-open/step:rotate-90" aria-hidden />
                 </summary>
-                <div className="px-5 pb-5 sm:px-6 sm:pb-6 sm:pl-[4.25rem]">
+                <div className="px-3 pb-5 sm:px-6 sm:pb-6 sm:pl-[4.25rem]">
                   <p className="text-sm leading-6 text-cream-dim">{step.summary}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
                     {step.timeHint ? (

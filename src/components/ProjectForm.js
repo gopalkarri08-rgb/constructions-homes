@@ -83,6 +83,8 @@ export default function ProjectForm({
   budgets,
   stages,
   nextPath,
+  scopes = [],
+  additionTypes = [],
 }) {
   const [state, action, pending] = useActionState(saveProject, null);
   // After a failed save, show what was typed rather than the saved house.
@@ -100,10 +102,104 @@ export default function ProjectForm({
     if (typed?.state !== undefined) setStateName(typed.state);
   }, [typed]);
   const zones = zonesForState(stateName);
+  const [kind, setKind] = useState(house.construction_type || "");
+  useEffect(() => {
+    if (typed?.construction_type !== undefined) setKind(typed.construction_type);
+  }, [typed]);
+  const scopeSet = new Set(Array.isArray(house.scope) ? house.scope : []);
+  const isAddition = kind === "addition";
+  const isReno = kind === "major_renovation";
 
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={nextPath || "/dashboard"} />
+      <fieldset>
+        <legend className="text-sm text-cream">What are you doing?</legend>
+        <span className="mt-1 block text-sm leading-6 text-cream-dim">This decides which stages and checks you see.</span>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {buildTypes.map((type) => (
+            <label key={type.id} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-3 py-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold">
+              <input
+                className="sr-only"
+                type="radio"
+                name="construction_type"
+                value={type.id}
+                checked={kind === type.id}
+                onChange={() => setKind(type.id)}
+                required
+              />
+              {{ new_custom: "Building a custom house", production: "Buying a new home from a builder", addition: "Adding on to my house", major_renovation: "Renovating my house" }[type.id] || type.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {kind === "major_renovation" ? (
+        <fieldset>
+          <legend className="text-sm text-cream">What does the renovation touch?</legend>
+          <span className="mt-1 block text-sm leading-6 text-cream-dim">
+            Pick everything that applies. Not sure yet? Leave it blank and you will see every stage; you can switch stages off later.
+          </span>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {scopes.map((scope) => (
+              <label key={scope.id} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-3 py-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold">
+                <input className="sr-only" type="checkbox" name="scope" value={scope.id} defaultChecked={scopeSet.has(scope.id)} />
+                {scope.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+      {kind === "addition" ? (
+        <fieldset>
+          <legend className="text-sm text-cream">What kind of addition?</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {additionTypes.map((type) => (
+              <label key={type.id} className="flex cursor-pointer gap-3 rounded-lg border border-line bg-ink px-4 py-3 has-[:checked]:border-gold has-[:checked]:bg-panel">
+                <input className="mt-1 accent-[#c2410c]" type="radio" name="addition_type" value={type.id} defaultChecked={house.addition_type === type.id} />
+                <span>
+                  <span className="block text-sm text-cream">{type.label}</span>
+                  <span className="mt-0.5 block text-sm leading-6 text-cream-dim">{type.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+      {kind === "addition" || kind === "major_renovation" ? (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Year the house was built" hint="Before 1978 adds lead-paint checks; before about 1980, asbestos. A rough year is fine.">
+            <input
+              className={fieldClass}
+              name="year_built"
+              inputMode="numeric"
+              maxLength={4}
+              defaultValue={house.year_built ?? ""}
+              placeholder="e.g. 1962"
+            />
+          </Field>
+          <fieldset>
+            <legend className="text-sm text-cream">Will you live in the house during the work?</legend>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {[
+                ["yes", "Yes"],
+                ["no", "No"],
+                ["", "Not sure"],
+              ].map(([value, label]) => (
+                <label key={label} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-3 py-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold">
+                  <input
+                    className="sr-only"
+                    type="radio"
+                    name="occupied"
+                    value={value}
+                    defaultChecked={(house.occupied === true || house.occupied === "yes" ? "yes" : house.occupied === false || house.occupied === "no" ? "no" : "") === value}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      ) : null}
       <Field label="House name" hint="A name you will recognize. The street address is fine.">
         <input
           className={fieldClass}
@@ -159,10 +255,10 @@ export default function ProjectForm({
       <p className="-mt-2 text-sm leading-6 text-cream-dim">
         {house.county_name
           ? `From your ZIP: ${house.county_name}, climate zone ${house.climate_zone}${house.radon_zone ? `, EPA radon zone ${house.radon_zone}` : ""}.`
-          : "Add the ZIP where you are building. We use it to work out your climate zone and radon risk, so you do not have to look them up."}
+          : "Add the ZIP of the house or lot. We use it to work out your climate zone, radon and earthquake risk, so you do not have to look them up."}
       </p>
       <fieldset>
-        <legend className="text-sm text-cream">Foundation</legend>
+        <legend className="text-sm text-cream">{isAddition ? (house.addition_type === "detached" ? "Foundation of the new unit" : "Foundation (the addition's, or the house's for a second story)") : isReno ? "Foundation of the house" : "Foundation"}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {foundations.map((item) => (
             <label
@@ -227,19 +323,22 @@ export default function ProjectForm({
         allZones={climateZones}
         initial={zones.length === 0 || zones.includes(Number(house.climate_zone)) ? house.climate_zone || "" : ""}
       />
-      <Field label="Home size" hint="Finished square feet. Leave blank if you do not know it yet.">
+      <Field
+        label={isAddition ? "Size of the addition" : isReno ? "Size of the house" : "Home size"}
+        hint={isAddition ? "Square feet you are adding. Leave blank if you do not know it yet." : "Finished square feet. Leave blank if you do not know it yet."}
+      >
         <input
           className={fieldClass}
           name="home_size_sqft"
           inputMode="numeric"
-          min={200}
+          min={20}
           max={20000}
           defaultValue={house.home_size_sqft ?? ""}
           placeholder="e.g. 2400"
         />
       </Field>
       <fieldset>
-        <legend className="text-sm text-cream">Stories</legend>
+        <legend className="text-sm text-cream">{isAddition || isReno ? "Stories (the house when finished)" : "Stories"}</legend>
         <div className="mt-2 grid grid-cols-4 gap-2">
           {stories.map((item) => (
             <label
@@ -255,27 +354,6 @@ export default function ProjectForm({
                 required
               />
               {item.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="text-sm text-cream">What are you building?</legend>
-        <div className="mt-2 grid gap-2">
-          {buildTypes.map((type) => (
-            <label
-              key={type.id}
-              className="flex h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold"
-            >
-              <input
-                className="sr-only"
-                type="radio"
-                name="construction_type"
-                value={type.id}
-                defaultChecked={house.construction_type === type.id}
-                required
-              />
-              {type.label}
             </label>
           ))}
         </div>
@@ -318,14 +396,25 @@ export default function ProjectForm({
           ))}
         </div>
       </fieldset>
-      <Field label="Rough budget" hint="Dollars for the whole project. Leave blank if you are not sure.">
+      <Field
+        label="Rough budget"
+        hint={
+          isReno
+            ? "Dollars for the renovation, not counting a contingency. Leave blank if you are not sure."
+            : isAddition
+              ? "Dollars for the addition. Leave blank if you are not sure."
+              : kind === "production"
+                ? "The purchase price, including the lot and upgrades. Leave blank if you are not sure."
+                : "Dollars for the whole project. Leave blank if you are not sure."
+        }
+      >
         <input
           className={fieldClass}
           name="budget_usd"
           inputMode="numeric"
           min={10000}
           defaultValue={house.budget_usd ?? ""}
-          placeholder="e.g. 650000"
+          placeholder={isReno ? "e.g. 120000" : isAddition ? "e.g. 180000" : "e.g. 650000"}
         />
       </Field>
       {state?.error ? (

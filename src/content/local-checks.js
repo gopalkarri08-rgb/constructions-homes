@@ -347,6 +347,10 @@ export const itemConditions = {
 export const stepPatches = {
   "site-preparation-foundation/build-foundation": {
     titles: { slab: "Build the slab", crawlspace: "Build the crawlspace", basement: "Build the basement" },
+    overrides: [{ when: { build: ["renovation"] }, set: { title: "Repair and waterproof the foundation" } }],
+  },
+  "exterior-handover/inspections": {
+    overrides: [{ when: { existing: true }, set: { title: "Pass the final inspection" } }],
   },
   "insulation-air-sealing/blower-door": {
     overrides: [

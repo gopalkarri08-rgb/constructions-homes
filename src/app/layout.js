@@ -2,7 +2,8 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import RegisterSW from "@/components/RegisterSW";
-import RouteProgress from "@/components/RouteProgress";
+import { Suspense } from "react";
+import NavProgress from "@/components/NavProgress";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
 
@@ -61,7 +62,9 @@ export default async function RootLayout({ children }) {
         >
           Skip to content
         </a>
-        <RouteProgress />
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <Header user={viewer.user} />
         <main id="content" className="flex-1">
           {children}

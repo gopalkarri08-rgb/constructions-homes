@@ -60,6 +60,26 @@ export const stage = {
           ["Look at valleys and the eaves.", "Ask whether this climate expects ice-barrier membrane."],
           ["Felt is torn and flapping.", "The crew left the ridge open."],
           ["What underlayment did the roofing spec call for?"],
+          {
+            variants: [
+              {
+                // Warm zones: ice dams do not happen, so talk about what does matter there.
+                when: { maxZone: 3 },
+                set: {
+                  best: "Underlayment lapped 2 in at horizontal seams and 4 in at ends, two layers on roofs between 2:12 and 4:12, and metal drip edge at the eaves and rakes. In high-wind areas, the sealed or high-wind underlayment the plans call for.",
+                  howToCheck: ["Look at valleys and the eaves.", "Check for drip edge along the eaves and rakes before shingles go on."],
+                },
+              },
+              {
+                // Cold zones: the ice barrier is expected, so check for it directly.
+                when: { minZone: 5 },
+                set: {
+                  best: "Underlayment lapped 2 in at horizontal seams and 4 in at ends, two layers on roofs between 2:12 and 4:12, and self-adhering ice-barrier membrane from the eave edge to at least 24 in inside the exterior wall line.",
+                  howToCheck: ["Look at valleys and the eaves.", "Measure the ice-barrier membrane: from the eave edge to at least 24 in inside the wall below."],
+                },
+              },
+            ],
+          },
         ),
         item(
           "install-shingles",

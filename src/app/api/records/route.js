@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isStageSlug, publicStages } from "@/data/stages-public";
-import { STAGE_COST } from "@/content/costs";
+import { NON_STAGE_COST, STAGE_COST } from "@/content/costs";
+import { defaultStages } from "@/lib/build-profile";
 import { hasPaidAccess } from "@/lib/access";
 import { getViewer } from "@/lib/session";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -29,23 +30,34 @@ export async function POST(request) {
   if (!isSupabaseConfigured()) return NextResponse.json({ error: "Accounts are not connected yet." }, { status: 503 });
   const viewer = await getViewer();
   if (!viewer.user) return NextResponse.json({ error: "Log in first." }, { status: 401 });
-  // The warranty reminder is for every account, including after a plan ends.
-  if (request.headers.get("x-kind") === "move_in") {
-    const body = await request.json().catch(() => ({}));
-    const supabase = await createClient();
-    const userId = viewer.user.id;
+  const body = await request.json().catch(() => ({}));
+  const supabase = await createClient();
+  const userId = viewer.user.id;
+
+  // House settings that every account can change, including after a plan ends.
+  if (body.kind === "move_in") {
     const { error } = await supabase
       .from("projects")
       .update({ move_in_date: date(body.move_in_date), warranty_reminder_sent_at: null })
       .eq("user_id", userId);
     return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
   }
+  if (body.kind === "stage_override") {
+    if (!isStageSlug(body.stage_slug)) return NextResponse.json({ error: "Unknown stage." }, { status: 400 });
+    const { data: project } = await supabase.from("projects").select("stage_overrides, construction_type, scope, addition_type").eq("user_id", userId).maybeSingle();
+    if (!project) return NextResponse.json({ error: "Add your house first." }, { status: 400 });
+    const overrides = { ...(project.stage_overrides || {}) };
+    const auto = defaultStages(project).has(body.stage_slug);
+    // Store only changes from the default, so a later scope change still moves the rest.
+    if (Boolean(body.included) === auto) delete overrides[body.stage_slug];
+    else overrides[body.stage_slug] = Boolean(body.included);
+    const { error } = await supabase.from("projects").update({ stage_overrides: overrides }).eq("user_id", userId);
+    return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
+  }
+
   if (!hasPaidAccess(viewer.memberships)) {
     return NextResponse.json({ error: "Trackers come with a paid plan." }, { status: 403 });
   }
-  const body = await request.json().catch(() => ({}));
-  const supabase = await createClient();
-  const userId = viewer.user.id;
 
   if (body.kind === "selection") {
     if (body.action === "delete") {
@@ -114,14 +126,20 @@ export async function POST(request) {
   if (body.kind === "draw_template") {
     const total = money(body.total);
     if (!total || total < 10000) return NextResponse.json({ error: "Enter the contract price first." }, { status: 400 });
-    const rows = publicStages.map((stage) => ({
+    const row = (label, slug, share, note) => ({
       user_id: userId,
-      label: `${stage.title} draw`,
-      stage_slug: stage.slug,
-      amount_usd: Math.round((total * STAGE_COST[stage.slug].share) / 100),
+      label,
+      stage_slug: slug,
+      amount_usd: Math.round((total * share) / 100),
       status: "planned",
-      note: `Typical share: ${STAGE_COST[stage.slug].share}% (NAHB 2024). Change it to match your contract.`,
-    }));
+      note,
+    });
+    const rows = [
+      row(`Deposit: ${NON_STAGE_COST[0].title.toLowerCase()}`, null, NON_STAGE_COST[0].share, `Typical share: ${NON_STAGE_COST[0].share}% (NAHB 2024). ${NON_STAGE_COST[0].note}`),
+      ...publicStages.map((stage) =>
+        row(`${stage.title} draw`, stage.slug, STAGE_COST[stage.slug].share + (stage.slug === "exterior-handover" ? NON_STAGE_COST[1].share : 0), `Typical share: ${STAGE_COST[stage.slug].share}%${stage.slug === "exterior-handover" ? ` plus ${NON_STAGE_COST[1].share}% other costs` : ""} (NAHB 2024). Change it to match your contract.`),
+      ),
+    ];
     const { error } = await supabase.from("draws").insert(rows);
     return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
   }

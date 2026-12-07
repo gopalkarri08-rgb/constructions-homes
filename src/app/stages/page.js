@@ -42,13 +42,23 @@ export default async function StagesPage() {
         <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[1.2rem] before:top-6 before:w-px before:bg-line">
           <li className="relative flex gap-5">
             <span className="z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-white">0</span>
-            <Link href="/before-you-sign" className={`${card} lift flex flex-1 flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between`}>
-              <div>
-                <p className="font-display text-lg font-bold text-cream">Before you sign</p>
-                <p className="mt-1 text-sm leading-6 text-cream-dim">Compare builder bids and check the contract before any work starts.</p>
-              </div>
-              <Badge tone="free">Free, no account</Badge>
-            </Link>
+            {viewer.user ? (
+              <Link href="/contract" className={`${card} lift flex flex-1 flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between`}>
+                <div>
+                  <p className="font-display text-lg font-bold text-cream">Contract and builder check</p>
+                  <p className="mt-1 text-sm leading-6 text-cream-dim">Check the builder&apos;s license and insurance, and get the contract reviewed before work starts.</p>
+                </div>
+                <ArrowRight className="hidden h-5 w-5 shrink-0 text-gold sm:block" aria-hidden />
+              </Link>
+            ) : (
+              <Link href="/before-you-sign" className={`${card} lift flex flex-1 flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between`}>
+                <div>
+                  <p className="font-display text-lg font-bold text-cream">Before you sign</p>
+                  <p className="mt-1 text-sm leading-6 text-cream-dim">Compare builder bids and check the contract before any work starts.</p>
+                </div>
+                <Badge tone="free">Free, no account</Badge>
+              </Link>
+            )}
           </li>
           {publicStages.map((stage) => {
             const counts = countStage(stage.slug);

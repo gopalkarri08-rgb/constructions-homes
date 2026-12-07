@@ -13,8 +13,8 @@ export default function MoveInForm({ initial }) {
     setStatus("Saving…");
     const response = await fetch("/api/records", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-kind": "move_in" },
-      body: JSON.stringify({ move_in_date: value || null }),
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind: "move_in", move_in_date: value || null }),
     }).catch(() => null);
     if (!response?.ok) return setStatus("Could not save. Try again.");
     setStatus(value ? "Saved. We will email you about 10½ months after this date." : "Removed.");

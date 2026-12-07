@@ -7,6 +7,8 @@ import { publicStages } from "@/data/stages-public";
 import { requireMember } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getSchedule, getSelections, selectionTotals } from "@/lib/records";
+import { getProject } from "@/lib/project";
+import { projectStages } from "@/lib/build-profile";
 
 export const metadata = pageMeta({
   title: "Selections and allowances",
@@ -27,6 +29,8 @@ export default async function SelectionsPage() {
   const { viewer, paid } = await requireMember("/selections");
   const [rows, schedule] = paid ? await Promise.all([getSelections(viewer.user.id), getSchedule(viewer.user.id)]) : [[], {}];
   const totals = selectionTotals(rows);
+  const { project } = await getProject(viewer.user.id);
+  const included = new Set(projectStages(project).filter((entry) => entry.included).map((entry) => entry.slug));
   const today = new Date().toISOString().slice(0, 10);
 
   const groups = [];
@@ -75,7 +79,7 @@ export default async function SelectionsPage() {
             <SelectionsManager
               rows={rows}
               groups={groups}
-              template={SELECTION_TEMPLATE.map(({ category, item, stage_slug }) => ({ category, item, stage_slug }))}
+              template={SELECTION_TEMPLATE.filter((row) => included.has(row.stage_slug)).map(({ category, item, stage_slug }) => ({ category, item, stage_slug }))}
               stages={publicStages.map(({ slug, title }) => ({ slug, title }))}
               today={today}
             />

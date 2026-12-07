@@ -1,4 +1,5 @@
 import "server-only";
+import { projectStages } from "@/lib/build-profile";
 import { getItem, stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { checkKey } from "@/lib/check-key";
@@ -43,7 +44,8 @@ export async function loadReport(supabase, userId) {
     skipMap.get(row.stage_slug).add(row.sub_stage_slug);
   }
 
-  const stages = publicStages.map((stage) => {
+  const included = new Set(projectStages(project.data ?? null).filter((entry) => entry.included).map((entry) => entry.slug));
+  const stages = publicStages.filter((stage) => !project.data || included.has(stage.slug)).map((stage) => {
     const tree = stageFor(stage.slug, project.data ?? null);
     const keys = checkMap.get(stage.slug) ?? new Set();
     const skipped = skipMap.get(stage.slug) ?? new Set();

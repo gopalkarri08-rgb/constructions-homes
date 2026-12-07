@@ -10,6 +10,8 @@ import { beforeYouSign, BYS_SLUG } from "@/content/before-you-sign";
 import { checkKey } from "@/lib/check-key";
 import { getStageChecks } from "@/lib/checks";
 import { getViewer } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { hasPaidAccess } from "@/lib/access";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { pageMeta } from "@/lib/meta";
 
@@ -23,6 +25,8 @@ export const metadata = pageMeta({
 export default async function BeforeYouSignPage() {
   const total = beforeYouSign.reduce((sum, section) => sum + section.items.length, 0);
   const viewer = await getViewer();
+  // Signed-in members have the builder check and contract review instead.
+  if (viewer.user && hasPaidAccess(viewer.memberships)) redirect("/contract");
   const signedIn = Boolean(viewer.user);
   const checks = signedIn ? await getStageChecks(viewer.user.id, BYS_SLUG) : { ready: false, keys: new Set() };
   const done = checks.keys.size;

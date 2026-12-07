@@ -6,7 +6,7 @@ import { requireMember, stageProgress } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getDraws } from "@/lib/records";
 import TypicalSchedule from "@/components/member/TypicalSchedule";
-import { COST_SOURCES, STAGE_COST } from "@/content/costs";
+import { COST_SOURCES, NON_STAGE_COST, STAGE_COST } from "@/content/costs";
 import { getProject } from "@/lib/project";
 
 export const metadata = pageMeta({
@@ -34,8 +34,13 @@ export default async function PaymentsPage() {
   );
   const stageList = stages.map(({ slug, id, title }) => ({ slug, id, title }));
   const { project } = await getProject(viewer.user.id);
-  const typicalRows = stageList.map((stage) => ({ slug: stage.slug, title: stage.title, share: STAGE_COST[stage.slug]?.share ?? 0 }));
-  const schedule = (
+  const typicalRows = [
+    { slug: "fees", title: NON_STAGE_COST[0].title, share: NON_STAGE_COST[0].share },
+    ...stageList.map((stage) => ({ slug: stage.slug, title: stage.title, share: STAGE_COST[stage.slug]?.share ?? 0 })),
+    { slug: "other", title: NON_STAGE_COST[1].title, share: NON_STAGE_COST[1].share },
+  ];
+  const isReno = project?.construction_type === "major_renovation" || project?.construction_type === "production";
+  const schedule = isReno ? null : (
     <TypicalSchedule
       rows={typicalRows}
       initialTotal={project?.budget_usd || null}
@@ -67,7 +72,13 @@ export default async function PaymentsPage() {
                 <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-cream">{usd(totals.left)}</p>
               </div>
             </div>
-            {draws.length === 0 ? (
+            {!schedule ? (
+              <p className={`${card} mb-6 p-5 text-sm text-cream-dim`}>
+                {project?.construction_type === "production"
+                  ? "Buying from a builder, you usually pay an earnest-money deposit, upgrade deposits and the rest at closing. Add each one here with what it is for, and keep the receipts."
+                  : "Renovation payments rarely follow the new-home stage split. Tie each payment to finished work you can see: demolition done, rough-ins inspected, cabinets set. Hold back 5 to 10 percent until the final punch list is done."}
+              </p>
+            ) : draws.length === 0 ? (
               <div className={`${card} mb-6 p-5`}>
                 <p className="font-display text-lg font-bold text-cream">Not sure what a payment schedule looks like?</p>
                 <p className="mt-1 text-sm text-cream-dim">

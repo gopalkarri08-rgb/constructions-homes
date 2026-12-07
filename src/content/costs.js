@@ -13,6 +13,8 @@
  * the lot, by Census division (NAHB analysis of Census data, October 2025).
  */
 
+import { publicStages } from "@/data/stages-public";
+
 export const COST_SOURCES = [
   { label: "NAHB, Cost of Constructing a Home 2024", url: "https://www.nahb.org/blog/2025/01/cost-of-construction-survey-2024" },
   { label: "NAHB, stage durations (October 2026 survey)", url: "https://eyeonhousing.org/2026/11/interior-finishes-the-most-time-consuming-stage-of-single-family-construction/" },
@@ -20,17 +22,27 @@ export const COST_SOURCES = [
   { label: "NAHB, build times from the Census Survey of Construction", url: "https://eyeonhousing.org/2025/09/single-family-homes-are-built-faster-in-2024/" },
 ];
 
-/** Share of construction cost (percent) and typical weeks of work, per stage. Shares add to 100. */
-export const STAGE_COST = {
-  "site-preparation-foundation": { share: 18.1, weeks: "about 4–5" },
-  framing: { share: 16.6, weeks: "about 4" },
-  "dry-in": { share: 7.3, weeks: "about 2" },
-  "mep-rough-in": { share: 19.2, weeks: "about 4" },
-  "insulation-air-sealing": { share: 2.5, weeks: "about 1" },
-  drywall: { share: 4.5, weeks: "about 2" },
-  "interior-finishes": { share: 17.1, weeks: "about 6–7" },
-  "exterior-handover": { share: 14.7, weeks: "about 4–5" },
+const WEEKS = {
+  "site-preparation-foundation": "about 4–5",
+  framing: "about 4",
+  "dry-in": "about 2",
+  "mep-rough-in": "about 4",
+  "insulation-air-sealing": "about 1",
+  drywall: "about 2",
+  "interior-finishes": "about 6–7",
+  "exterior-handover": "about 4–5",
 };
+
+/**
+ * One cost split for the whole site: the stage shares in data/stages-public (NAHB 2024 line
+ * items), plus the two NAHB groups that are not a building stage. Together they add to 100.
+ */
+export const STAGE_COST = Object.fromEntries(publicStages.map((stage) => [stage.slug, { share: stage.costShare, weeks: WEEKS[stage.slug] }]));
+
+export const NON_STAGE_COST = [
+  { key: "fees", title: "Permits, design and site fees", share: 7.6, note: "Usually paid at signing or with the first draw." },
+  { key: "other", title: "Other costs", share: 2.1, note: "Often spread across the draws." },
+];
 
 export const NATIONAL = {
   costPerSqft: 166,

@@ -161,6 +161,89 @@ export function inspectionSetting(state) {
   return "state";
 }
 
+/**
+ * What kind of work this is. build: "new" | "addition" | "renovation".
+ * existing: work happens on or against a house people already use.
+ * newFoundation: new ground is dug (new homes, ground-level additions, detached units).
+ * joins: new work is joined to the existing house.
+ * lead / asbestos: shown when the house is old enough, or when the year is unknown.
+ */
+export function workProfile(project) {
+  const type = project?.construction_type;
+  const build = type === "addition" ? "addition" : type === "major_renovation" ? "renovation" : "new";
+  const additionType = build === "addition" ? project.addition_type || null : null;
+  const detached = additionType === "detached";
+  const existing = build === "renovation" || (build === "addition" && !detached);
+  const year = Number(project?.year_built) || null;
+  return {
+    build,
+    production: type === "production",
+    additionType,
+    newHome: build === "new" || detached,
+    newFoundation: build === "new" || (build === "addition" && (!additionType || additionType === "room" || detached)),
+    existing,
+    joins: build === "addition" && !detached,
+    yearBuilt: year,
+    lead: existing && (!year || year < 1978),
+    asbestos: existing && (!year || year < 1981),
+    occupied: existing && project?.occupied !== false,
+    scope: build === "renovation" && Array.isArray(project?.scope) ? project.scope : [],
+  };
+}
+
+/** Stages a renovation scope switches on. Exterior & Handover always stays for the final inspection and closeout. */
+const SCOPE_STAGES = {
+  kitchen: ["mep-rough-in", "insulation-air-sealing", "drywall", "interior-finishes"],
+  bath: ["mep-rough-in", "insulation-air-sealing", "drywall", "interior-finishes"],
+  walls: ["framing", "mep-rough-in", "drywall", "interior-finishes"],
+  basement: ["framing", "mep-rough-in", "insulation-air-sealing", "drywall", "interior-finishes"],
+  roof: ["dry-in"],
+  windows: ["dry-in"],
+  exterior: ["dry-in"],
+  electrical: ["mep-rough-in", "drywall"],
+  plumbing: ["mep-rough-in", "drywall"],
+  hvac: ["mep-rough-in"],
+  insulation: ["insulation-air-sealing", "drywall"],
+  foundation: ["site-preparation-foundation"],
+};
+const ALL_STAGES = ["site-preparation-foundation", "framing", "dry-in", "mep-rough-in", "insulation-air-sealing", "drywall", "interior-finishes", "exterior-handover"];
+
+/**
+ * Which stages are in this project, before the owner's own changes.
+ * Returns a Set of stage slugs.
+ */
+export function defaultStages(project) {
+  const work = workProfile(project);
+  if (work.build === "renovation") {
+    if (!work.scope.length || work.scope.includes("whole")) return new Set(ALL_STAGES);
+    const on = new Set(["exterior-handover"]);
+    for (const id of work.scope) for (const slug of SCOPE_STAGES[id] ?? []) on.add(slug);
+    return on;
+  }
+  if (work.additionType === "second_story" || work.additionType === "garage") {
+    return new Set(ALL_STAGES.filter((slug) => slug !== "site-preparation-foundation"));
+  }
+  return new Set(ALL_STAGES);
+}
+
+/**
+ * Stage list for the house: [{ slug, included, auto, changed }]. The owner can switch a
+ * stage on or off (stage_overrides); everything else follows the build type and scope.
+ */
+export function projectStages(project) {
+  const auto = defaultStages(project);
+  const overrides = project?.stage_overrides && typeof project.stage_overrides === "object" ? project.stage_overrides : {};
+  return ALL_STAGES.map((slug) => {
+    const changed = typeof overrides[slug] === "boolean";
+    return { slug, auto: auto.has(slug), included: changed ? overrides[slug] : auto.has(slug), changed };
+  });
+}
+
+/** The first stage of this project: where "Before work starts" goes. */
+export function firstStage(project) {
+  return projectStages(project).find((stage) => stage.included)?.slug ?? ALL_STAGES[0];
+}
+
 export function buildProfile(project) {
   if (!project) return null;
   const state = project.state || "";
@@ -195,7 +278,7 @@ export function buildProfile(project) {
     seismic: project.seismic_sdc ? /^[DE]/.test(project.seismic_sdc) : SEISMIC_STATES.has(state),
     wildfire: (project.wildfire_risk ?? 0) >= 4,
     tornado: TORNADO_STATES.has(state),
-    newHome: !project.construction_type || project.construction_type === "new_custom",
+    ...workProfile(project),
     budget: project.budget_preference || null,
     budgetUsd: Number(project.budget_usd) || null,
     sizeSqft: Number(project.home_size_sqft) || null,
@@ -209,6 +292,7 @@ export function buildProfile(project) {
  */
 export function applies(when, profile) {
   if (!when) return true;
+  if (Array.isArray(when)) return when.every((part) => applies(part, profile));
   if (when.foundation && profile?.foundation && !when.foundation.includes(profile.foundation)) return false;
   if (when.wind && !profile?.wind) return false;
   if (when.termite && !profile?.termite) return false;
@@ -218,6 +302,16 @@ export function applies(when, profile) {
   if (when.wildfire && !profile?.wildfire) return false;
   if (when.tornado && !profile?.tornado) return false;
   if (when.newHome && !profile?.newHome) return false;
+  if (when.build && !when.build.includes(profile?.build ?? "new")) return false;
+  if (when.newFoundation && profile && !profile.newFoundation) return false;
+  if (when.existing && !profile?.existing) return false;
+  if (when.joins && !profile?.joins) return false;
+  if (when.lead && !profile?.lead) return false;
+  if (when.asbestos && !profile?.asbestos) return false;
+  if (when.occupied && !profile?.occupied) return false;
+  if (when.production && !profile?.production) return false;
+  if (when.additionType && !when.additionType.includes(profile?.additionType)) return false;
+  if (when.scopeAny && profile?.build === "renovation" && profile.scope.length && !profile.scope.includes("whole") && !when.scopeAny.some((id) => profile.scope.includes(id))) return false;
   // minZone: the house is surely at least this cold (its zone, or the warmest zone in its state).
   if (when.minZone && !(profile?.warmest >= when.minZone)) return false;
   if (when.maxZone && !(profile?.coldest && profile.coldest <= when.maxZone)) return false;

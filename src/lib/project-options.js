@@ -17,6 +17,31 @@ export const BUILD_TYPES = [
   { id: "new_custom", label: "New custom home" },
   { id: "addition", label: "Addition" },
   { id: "major_renovation", label: "Major renovation" },
+  { id: "production", label: "Buying from a builder" },
+];
+
+/** What a renovation touches. Each one switches on the stages it affects (see lib/build-profile). */
+export const SCOPES = [
+  { id: "kitchen", label: "Kitchen" },
+  { id: "bath", label: "Bathrooms" },
+  { id: "walls", label: "Moving or removing walls" },
+  { id: "basement", label: "Finishing the basement" },
+  { id: "roof", label: "Roof" },
+  { id: "windows", label: "Windows and doors" },
+  { id: "exterior", label: "Siding and exterior" },
+  { id: "electrical", label: "Electrical" },
+  { id: "plumbing", label: "Plumbing" },
+  { id: "hvac", label: "Heating and cooling" },
+  { id: "insulation", label: "Insulation" },
+  { id: "foundation", label: "Foundation or waterproofing" },
+  { id: "whole", label: "Whole house" },
+];
+
+export const ADDITION_TYPES = [
+  { id: "room", label: "Room or bump-out on the ground", hint: "New foundation joined to the house." },
+  { id: "second_story", label: "Second story", hint: "Built on top of the existing house." },
+  { id: "garage", label: "Garage conversion", hint: "Turning a garage into living space." },
+  { id: "detached", label: "Detached unit (ADU)", hint: "A separate small house on the lot." },
 ];
 
 export const BUDGETS = [
@@ -95,7 +120,24 @@ export function projectLine(project) {
   if (!project?.city || !project?.stories || !project?.budget_preference) return "";
   const tier = budgetLabel(project.budget_preference);
   const stories = project.stories === "1" ? "1-story" : `${project.stories}-story`;
+  if (project.construction_type === "production") {
+    return `For your new home in ${project.city}, bought from a builder, ${tier} upgrades.`;
+  }
+  if (project.construction_type === "major_renovation") {
+    const parts = scopeLabels(project.scope);
+    const what = parts.length && !project.scope.includes("whole") ? `${parts.join(", ").toLowerCase()} renovation` : "renovation";
+    return `For your ${what} in ${project.city}, ${tier} budget.`;
+  }
+  if (project.construction_type === "addition") {
+    const kind = { room: "addition", second_story: "second-story addition", garage: "garage conversion", detached: "detached unit" }[project.addition_type] || "addition";
+    const size = project.home_size_sqft ? `${Number(project.home_size_sqft).toLocaleString("en-US")} sq ft ` : "";
+    return `For your ${size}${kind} in ${project.city}, ${tier} budget.`;
+  }
   return `For your ${stories} home in ${project.city}, ${tier} budget.`;
+}
+
+export function scopeLabels(scope) {
+  return (Array.isArray(scope) ? scope : []).map((id) => SCOPES.find((entry) => entry.id === id)?.label).filter(Boolean);
 }
 
 export function formatUsd(value) {

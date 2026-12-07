@@ -4,6 +4,8 @@ import ProjectForm from "@/components/ProjectForm";
 import { publicStages } from "@/data/stages-public";
 import { pageMeta } from "@/lib/meta";
 import {
+  ADDITION_TYPES,
+  SCOPES,
   BUDGETS,
   BUILD_TYPES,
   CLIMATE_ZONES,
@@ -49,8 +51,8 @@ export default async function ProjectPage({ searchParams }) {
         </h1>
         <p className="mt-4 text-base leading-7 text-cream-dim">
           {editing
-            ? "Change any of this. Product options on material steps follow the city and the budget preference."
-            : "A short picture of the house. We use the city and budget preference to mark product options. You can change this later."}
+            ? "Change any of this. The stages, checks and product options follow what you enter here."
+            : "A short picture of the project. The stages and checks you see follow what you enter here. You can change it later."}
         </p>
         <div className="mt-8">
           <ProjectForm
@@ -60,6 +62,8 @@ export default async function ProjectPage({ searchParams }) {
             foundations={FOUNDATIONS}
             climateZones={CLIMATE_ZONES}
             buildTypes={BUILD_TYPES}
+            scopes={SCOPES}
+            additionTypes={ADDITION_TYPES}
             budgets={BUDGETS}
             stages={publicStages.map((stage) => ({ slug: stage.slug, title: stage.title }))}
             nextPath={nextPath}

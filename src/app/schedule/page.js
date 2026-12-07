@@ -7,6 +7,8 @@ import { publicStages } from "@/data/stages-public";
 import { requireMember } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getSchedule } from "@/lib/records";
+import { getProject } from "@/lib/project";
+import { projectStages } from "@/lib/build-profile";
 
 export const metadata = pageMeta({
   title: "Schedule",
@@ -23,7 +25,9 @@ function weeksOf(text) {
 export default async function SchedulePage() {
   const { viewer, paid } = await requireMember("/schedule");
   const initial = paid ? await getSchedule(viewer.user.id) : {};
-  const stages = publicStages.map(({ id, slug, title }) => ({
+  const { project } = await getProject(viewer.user.id);
+  const included = new Set(projectStages(project).filter((entry) => entry.included).map((entry) => entry.slug));
+  const stages = publicStages.filter((stage) => included.has(stage.slug)).map(({ id, slug, title }) => ({
     id,
     slug,
     title,

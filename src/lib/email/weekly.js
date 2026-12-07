@@ -1,4 +1,5 @@
 import "server-only";
+import { projectStages } from "@/lib/build-profile";
 import { getStageContent, stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { membershipCoversStage } from "@/lib/access";
@@ -14,7 +15,7 @@ export async function sendWeeklyEmail(admin, profile, { force = false, to = null
   const [{ data: userData }, { data: memberships }, { data: project }, { data: checks }] = await Promise.all([
     admin.auth.admin.getUserById(profile.id),
     admin.from("memberships").select("plan, stage_slug, status, expires_at").eq("user_id", profile.id),
-    admin.from("projects").select("name, current_stage_slug, state, foundation_type, climate_zone, coastal, radon_zone, seismic_sdc, wildfire_risk, construction_type, budget_preference").eq("user_id", profile.id).maybeSingle(),
+    admin.from("projects").select("name, current_stage_slug, construction_type, scope, addition_type, year_built, occupied, stage_overrides, state, foundation_type, climate_zone, coastal, radon_zone, seismic_sdc, wildfire_risk, construction_type, budget_preference").eq("user_id", profile.id).maybeSingle(),
     admin.from("user_item_checks").select("stage_slug, sub_stage_slug, item_slug, checked").eq("user_id", profile.id),
   ]);
   const email = to || userData?.user?.email;
@@ -28,7 +29,8 @@ export async function sendWeeklyEmail(admin, profile, { force = false, to = null
     }
     return items;
   };
-  const covered = publicStages.filter((stage) => membershipCoversStage(memberships ?? [], stage.slug));
+  const inProject = new Set(projectStages(project ?? null).filter((entry) => entry.included).map((entry) => entry.slug));
+  const covered = publicStages.filter((stage) => membershipCoversStage(memberships ?? [], stage.slug) && inProject.has(stage.slug));
   let stage = covered.find((s) => s.slug === project?.current_stage_slug) ?? covered.find((s) => open(s.slug).length) ?? null;
   if (!stage) {
     if (!force) return { skipped: "no open stage" };

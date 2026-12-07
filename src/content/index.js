@@ -1,7 +1,8 @@
 import "server-only";
 import { publicStages } from "@/data/stages-public";
 import { checkKey } from "@/lib/check-key";
-import { applies, buildProfile } from "@/lib/build-profile";
+import { applies, buildProfile, firstStage } from "@/lib/build-profile";
+import { BEFORE_WORK, BEFORE_WORK_SLUG, BUYER_STEPS, BUYER_STEPS_SLUG, existingItems, newWorkConditions } from "./existing-house";
 import { itemConditions, localItems, stepPatches } from "./local-checks";
 import { itemNumbers, resolveNumbers, stageNumbers } from "./numbers";
 import { assertProductMap } from "./products";
@@ -19,7 +20,27 @@ const trees = [foundation, framing, dryIn, mep, insulation, drywall, finishes, e
 const bySlug = new Map(trees.map((stage) => [stage.slug, stage]));
 
 // Fold the house-specific checks into the stage trees once, at load.
-for (const entry of localItems) {
+/** Combine two conditions: both must hold. */
+function both(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return [...(Array.isArray(a) ? a : [a]), ...(Array.isArray(b) ? b : [b])];
+}
+
+// New-foundation checks that already have a house condition also need new ground to be dug.
+const NEW_GROUND_ONLY = [
+  "read-soils-report",
+  "footings-below-frost",
+  "slab-vapor-barrier",
+  "under-slab-plumbing-test",
+  "slab-steel-or-cables",
+  "slab-edge-insulation",
+  "termite-pretreat",
+  "radon-rough-in",
+  "storm-safe-room",
+];
+
+for (const entry of [...localItems, ...existingItems]) {
   const step = bySlug.get(entry.stage)?.subStages.find((candidate) => candidate.slug === entry.sub);
   if (!step) throw new Error(`Local check ${entry.item.slug} points at unknown step ${entry.stage}/${entry.sub}`);
   const at = entry.after ? step.items.findIndex((existing) => existing.slug === entry.after) : -1;
@@ -30,7 +51,9 @@ for (const tree of trees) {
   for (const step of tree.subStages) {
     Object.assign(step, stepPatches[`${tree.slug}/${step.slug}`] ?? {});
     for (const entry of step.items) {
-      if (itemConditions[entry.slug]) entry.when = itemConditions[entry.slug];
+      if (itemConditions[entry.slug]) entry.when = both(entry.when, itemConditions[entry.slug]);
+      if (newWorkConditions[entry.slug]) entry.when = both(entry.when, newWorkConditions[entry.slug]);
+      if (NEW_GROUND_ONLY.includes(entry.slug)) entry.when = both(entry.when, { newFoundation: true, build: ["new", "addition"] });
     }
   }
 }
@@ -84,6 +107,14 @@ for (const stage of publicStages) {
   }
 }
 
+for (const entry of [...BEFORE_WORK.items, ...BUYER_STEPS.items]) {
+  if (allItemSlugs.has(entry.slug)) throw new Error(`Duplicate item slug ${entry.slug}`);
+  allItemSlugs.add(entry.slug);
+}
+for (const slug of [...NEW_GROUND_ONLY, ...Object.keys(newWorkConditions)]) {
+  if (!allItemSlugs.has(slug)) throw new Error(`Condition points at unknown item ${slug}`);
+}
+
 assertProductMap(allItemSlugs);
 for (const slug of Object.keys(itemNumbers)) {
   if (!allItemSlugs.has(slug)) throw new Error(`Numbers point at unknown item ${slug}`);
@@ -102,10 +133,16 @@ export function stageFor(slug, project) {
   if (!tree) return null;
   const profile = buildProfile(project);
   const subStages = [];
-  for (const step of tree.subStages) {
+  // Renovations and attached additions start with "Before work starts" in their first stage.
+  const lead = profile?.existing ? BEFORE_WORK : profile?.production ? BUYER_STEPS : null;
+  const steps = lead && firstStage(project) === slug ? [lead, ...tree.subStages] : tree.subStages;
+  for (const step of steps) {
     const items = step.items
       .filter((entry) => applies(entry.when, profile))
-      .map((entry) => ({ ...entry, numbers: resolveNumbers(itemNumbers[entry.slug], profile) }));
+      .map((entry) => {
+        const shaped = (entry.variants ?? []).reduce((acc, variant) => (profile && applies(variant.when, profile) ? { ...acc, ...variant.set } : acc), entry);
+        return { ...shaped, numbers: resolveNumbers(itemNumbers[entry.slug], profile) };
+      });
     if (items.length === 0) continue;
     let shaped = { ...step, items };
     if (step.titles && profile?.foundation && step.titles[profile.foundation]) {
@@ -122,7 +159,7 @@ export function stageFor(slug, project) {
 export function getSubStage(stageSlug, subSlug) {
   const stage = getStageContent(stageSlug);
   if (!stage) return null;
-  const subStage = stage.subStages.find((entry) => entry.slug === subSlug) ?? null;
+  const subStage = subSlug === BEFORE_WORK_SLUG ? BEFORE_WORK : subSlug === BUYER_STEPS_SLUG ? BUYER_STEPS : stage.subStages.find((entry) => entry.slug === subSlug) ?? null;
   if (!subStage) return null;
   return { stage, subStage };
 }

@@ -3,8 +3,10 @@
 import { redirect } from "next/navigation";
 import { isStageSlug } from "@/data/stages-public";
 import {
+  ADDITION_TYPES,
   BUDGETS,
   BUILD_TYPES,
+  SCOPES,
   CLIMATE_ZONES,
   FOUNDATIONS,
   STORIES,
@@ -56,8 +58,15 @@ function readProject(formData) {
   }
   if (stage && !isStageSlug(stage)) return { error: "Choose a stage from the list." };
 
-  const size = optionalInt(formData.get("home_size_sqft"), 200, 20000);
-  if (size.error) return { error: "Home size should be between 200 and 20,000 sq ft, or blank." };
+  const isNew = constructionType === "new_custom" || constructionType === "production";
+  const size = optionalInt(formData.get("home_size_sqft"), isNew ? 200 : 20, 20000);
+  if (size.error) return { error: isNew ? "Home size should be between 200 and 20,000 sq ft, or blank." : "Size should be between 20 and 20,000 sq ft, or blank." };
+  const year = optionalInt(formData.get("year_built"), 1700, new Date().getFullYear());
+  if (year.error) return { error: "Year built should be a 4-digit year, or blank." };
+  const scope = isNew || constructionType === "addition" ? [] : formData.getAll("scope").map(String).filter((id) => SCOPES.some((s) => s.id === id));
+  const additionType = constructionType === "addition" ? text(formData, "addition_type", 20) : "";
+  if (additionType && !ADDITION_TYPES.some((t) => t.id === additionType)) return { error: "Choose the kind of addition." };
+  const occupiedRaw = formData.get("occupied");
   const budget = optionalInt(formData.get("budget_usd"), 10000, 20000000);
   if (budget.error) return { error: "Budget should be between $10,000 and $20 million, or blank." };
 
@@ -75,6 +84,10 @@ function readProject(formData) {
       budget_preference: budgetPreference,
       budget_usd: budget.value,
       coastal: formData.get("coastal") === "yes" ? true : formData.get("coastal") === "no" ? false : null,
+      year_built: isNew ? null : year.value,
+      scope: [...new Set(scope)],
+      addition_type: additionType || null,
+      occupied: isNew ? null : occupiedRaw === "yes" ? true : occupiedRaw === "no" ? false : null,
     },
   };
 }
@@ -83,6 +96,7 @@ export async function saveProject(_prev, formData) {
   // React resets the form after an action, so send what was typed back with any error.
   const values = {};
   for (const [key, value] of formData.entries()) if (typeof value === "string" && !key.startsWith("$")) values[key] = value;
+  values.scope = formData.getAll("scope").map(String);
   const fail = (message) => ({ error: message, values });
 
   if (!isSupabaseConfigured()) {

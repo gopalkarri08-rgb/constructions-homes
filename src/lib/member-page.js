@@ -6,6 +6,7 @@ import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
 import { getAllProgressData, progressFor } from "@/lib/checks";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
+import { projectStages } from "@/lib/build-profile";
 
 /** Loads the signed-in viewer for a member page, or sends them to log in. */
 export async function requireMember(path) {
@@ -18,6 +19,7 @@ export async function requireMember(path) {
 /** Progress per stage plus the unchecked items, for trackers and the report. */
 export async function stageProgress(viewer) {
   const [data, { project }] = await Promise.all([getAllProgressData(viewer.user.id), getProject(viewer.user.id)]);
+  const included = new Set(projectStages(project).filter((entry) => entry.included).map((entry) => entry.slug));
   return publicStages.map((stage) => {
     const tree = stageFor(stage.slug, project);
     const keys = data.checks.get(stage.slug) ?? new Set();
@@ -37,6 +39,7 @@ export async function stageProgress(viewer) {
       done: progress.done,
       total: progress.total,
       covered: membershipCoversStage(viewer.memberships, stage.slug),
+      included: !project || included.has(stage.slug),
     };
   });
 }

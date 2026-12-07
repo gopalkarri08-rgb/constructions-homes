@@ -19,7 +19,7 @@ Write the review in Markdown with these sections:
 ## Summary
 Contract type (fixed price, cost-plus, cost-plus with a cap, unclear), price, start and completion dates, and the three most important things to fix before signing.
 ## Payment schedule
-List every payment as written. Compare each with the typical share of construction cost for that stage (site and foundation about 18%, framing about 17%, dry-in about 7%, mechanical rough-ins about 19%, insulation and drywall about 7%, interior finishes about 17%, exterior and final about 15%; NAHB 2024). Flag a deposit over about 10%, payments due by date instead of by completed work, and payments that run ahead of the work. Say whether retainage (5–10% held to the end) is included.
+List every payment as written. Compare each with the typical share of construction cost for that stage (permits, design and site fees about 8%, foundation about 11%, framing about 17%, dry-in about 8%, mechanical rough-ins about 19%, insulation and drywall about 5%, interior finishes about 19%, exterior finishes and final steps about 12%, other about 2%; NAHB 2024). Flag a deposit over about 10%, payments due by date instead of by completed work, and payments that run ahead of the work. Say whether retainage (5–10% held to the end) is included.
 ## Allowances
 Each allowance with its amount. Flag ones that look low for the house size and budget level, and say that overages are paid by the owner.
 ## Missing or weak terms

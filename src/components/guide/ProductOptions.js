@@ -56,8 +56,12 @@ export default function ProductOptions({ itemSlug, project }) {
   const tier = TIERS.includes(project?.budget_preference) ? project.budget_preference : "";
 
   return (
-    <section className="rounded-lg border border-line bg-ink-soft px-4 py-5 sm:px-5" aria-label="Product options">
-      <h3 className="font-display text-xl font-semibold text-cream">Product options</h3>
+    <details className="group/po rounded-lg border border-line bg-ink-soft" aria-label="Product options">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-gold">
+        <span>See product options and prices ({categories.map((category) => category.title).join(", ")})</span>
+        <span aria-hidden className="transition-transform group-open/po:rotate-90">›</span>
+      </summary>
+      <div className="border-t border-line px-3 py-4 sm:px-5">
       <p className="mt-1 text-sm leading-6 text-cream-dim">
         {tier ? `Showing your ${budgetLabel(tier)} level first. ` : ""}
         {!project ? (
@@ -110,6 +114,7 @@ export default function ProductOptions({ itemSlug, project }) {
       <p className="mt-6 border-t border-line pt-4 text-xs leading-5 text-cream-dim">
         {PRODUCT_DISCLAIMER} Updated {PRODUCTS_UPDATED}.
       </p>
-    </section>
+      </div>
+    </details>
   );
 }

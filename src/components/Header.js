@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { signOut } from "@/lib/auth-actions";
 import Container from "./Container";
 import Logo from "./Logo";
@@ -17,14 +17,22 @@ const PUBLIC_LINKS = [
 ];
 
 const MEMBER_LINKS = [
-  { href: "/dashboard", label: "My build" },
+  { href: "/dashboard", label: "My project" },
   { href: "/stages", label: "Stages" },
-  { href: "/contract", label: "Contract" },
-  { href: "/schedule", label: "Schedule" },
   { href: "/diary", label: "Photos" },
-  { href: "/selections", label: "Selections" },
   { href: "/payments", label: "Payments" },
-  { href: "/changes", label: "Changes" },
+];
+
+/** Everything else, under "More" on desktop and listed in full on phones. */
+const MORE_LINKS = [
+  { href: "/contract", label: "Contract and builder check" },
+  { href: "/bids", label: "Compare bids" },
+  { href: "/schedule", label: "Schedule" },
+  { href: "/selections", label: "Selections and allowances" },
+  { href: "/changes", label: "Change orders" },
+  { href: "/inspections", label: "Inspections" },
+  { href: "/report", label: "Handover report" },
+  { href: "/warranty", label: "Warranty walkthrough" },
   { href: "/account", label: "Account" },
 ];
 
@@ -41,6 +49,26 @@ export default function Header({ user }) {
   const open = openPath === pathname;
   const closeRef = useRef(null);
   const links = user ? MEMBER_LINKS : PUBLIC_LINKS;
+  const [moreAt, setMoreAt] = useState(null);
+  const moreOpen = moreAt === pathname;
+  const moreRef = useRef(null);
+  const moreActive = user && MORE_LINKS.some((link) => pathname === link.href || pathname.startsWith(`${link.href}/`));
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    function onDown(event) {
+      if (!moreRef.current?.contains(event.target)) setMoreAt(null);
+    }
+    function onKey(event) {
+      if (event.key === "Escape") setMoreAt(null);
+    }
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [moreOpen]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -73,18 +101,48 @@ export default function Header({ user }) {
                 key={link.href}
                 href={link.href}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
-                className={`rounded-md px-2.5 py-2 text-sm font-medium lg:px-3 ${
+                className={`whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium lg:px-3 ${
                   isCurrent(link.href) ? "bg-panel text-cream" : "text-cream-dim hover:bg-panel hover:text-cream"
                 }`}
               >
                 {link.label}
               </Link>
             ))}
+            {user ? (
+              <div className="relative" ref={moreRef}>
+                <button
+                  type="button"
+                  aria-expanded={moreOpen}
+                  aria-haspopup="true"
+                  onClick={() => setMoreAt(moreOpen ? null : pathname)}
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
+                    moreActive || moreOpen ? "bg-panel text-cream" : "text-cream-dim hover:bg-panel hover:text-cream"
+                  }`}
+                >
+                  More <ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden />
+                </button>
+                {moreOpen ? (
+                  <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-line bg-ink-soft p-1.5 shadow-lg">
+                    {MORE_LINKS.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMoreAt(null)}
+                        aria-current={isCurrent(link.href) ? "page" : undefined}
+                        className={`block rounded-md px-3 py-2 text-sm ${isCurrent(link.href) ? "bg-panel text-cream" : "text-cream-dim hover:bg-panel hover:text-cream"}`}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
             {user ? (
               <form action={signOut} onSubmit={clearOfflineCopies}>
-                <button type="submit" className="rounded-md px-3 py-2 text-sm font-medium text-cream-dim hover:bg-panel hover:text-cream">
+                <button type="submit" className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-cream-dim hover:bg-panel hover:text-cream">
                   Log out
                 </button>
               </form>
@@ -131,7 +189,7 @@ export default function Header({ user }) {
             </button>
           </div>
           <nav id="mobile-nav" aria-label="Mobile" className="flex flex-col px-5 pt-4">
-            {links.map((link) => (
+            {[...links, ...(user ? MORE_LINKS : [])].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

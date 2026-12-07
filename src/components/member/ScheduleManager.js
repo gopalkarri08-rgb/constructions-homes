@@ -94,8 +94,8 @@ export default function ScheduleManager({ stages, initial, today }) {
       <div className="rounded-xl border border-line bg-ink-soft p-4 sm:p-5">
         <p className="font-semibold text-cream">Plan from a start date</p>
         <p className="mt-1 text-sm text-cream-dim">
-          Fills each stage with typical durations ({stages.reduce((n, s) => n + s.weeks, 0)} weeks of construction in
-          total). Replace them with the dates in your builder&apos;s schedule if you have one.
+          Fills each stage with typical durations ({stages.reduce((n, s) => n + s.weeks, 0)} weeks for the stages in your project; renovation stages are often
+          shorter). Replace them with the dates in your builder&apos;s schedule if you have one.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={`${field} w-auto`} aria-label="Construction start date" />

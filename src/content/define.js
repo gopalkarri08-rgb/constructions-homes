@@ -3,7 +3,7 @@
  * extra.when limits the item to some houses (see applies() in lib/build-profile).
  */
 export function item(slug, title, what, best, minimum, howToCheck, redFlags, questions, extra = {}) {
-  return { slug, title, what, best, minimum, howToCheck, redFlags, questions, when: extra.when ?? null };
+  return { slug, title, what, best, minimum, howToCheck, redFlags, questions, when: extra.when ?? null, variants: extra.variants ?? [] };
 }
 
 /**

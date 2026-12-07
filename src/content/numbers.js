@@ -382,7 +382,9 @@ function costRows(slug) {
     n(
       "Share of the build cost",
       (p) =>
-        p?.budgetUsd
+        p?.build === "renovation"
+          ? null
+          : p?.budgetUsd && p?.build === "new"
           ? `About ${cost.share}% of construction cost, roughly ${usd((p.budgetUsd * cost.share) / 100)} of a ${usd(p.budgetUsd)} build budget`
           : `About ${cost.share}% of construction cost`,
       "NAHB Cost of Constructing a Home 2024 (national average). A draw for this stage should not be much larger.",

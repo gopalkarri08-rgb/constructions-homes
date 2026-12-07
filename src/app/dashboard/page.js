@@ -15,10 +15,15 @@ import { pageMeta } from "@/lib/meta";
 import { formatWhen } from "@/lib/plans";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
+import { projectStages, workProfile } from "@/lib/build-profile";
+import StageToggle from "@/components/member/StageToggle";
+import ProjectOverview from "@/components/member/ProjectOverview";
+import { changeOrderTotals, getChangeOrders, getDraws, getInspections, getSchedule, getSelections, selectionTotals } from "@/lib/records";
+import { warrantyDates } from "@/lib/email/warranty";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = pageMeta({
-  title: "My build",
+  title: "My project",
   description: "Your house, your progress through each stage, and what to check next.",
   path: "/dashboard",
 });
@@ -62,7 +67,10 @@ export default async function DashboardPage({ searchParams }) {
   }
   const activePlan = (viewer.memberships ?? []).find((m) => m.status === "active" || m.status === "cancelled");
 
+  const work = workProfile(project);
+  const inProject = Object.fromEntries(projectStages(project).map((entry) => [entry.slug, entry]));
   const stages = publicStages.map((stage) => {
+    const included = project ? inProject[stage.slug].included : true;
     const open = membershipCoversStage(viewer.memberships, stage.slug);
     const tree = stageFor(stage.slug, project);
     const keys = data.checks.get(stage.slug) ?? new Set();
@@ -79,14 +87,114 @@ export default async function DashboardPage({ searchParams }) {
         }
       }
     }
-    return { ...stage, open, progress, nextItem, complete: progress.total > 0 && progress.done === progress.total };
+    return { ...stage, included, open, progress, nextItem, complete: progress.total > 0 && progress.done === progress.total };
   });
 
+  const yours = stages.filter((stage) => stage.included);
+  const left = stages.filter((stage) => !stage.included);
   const current =
-    stages.find((stage) => stage.slug === project?.current_stage_slug && stage.open) ??
-    stages.find((stage) => stage.open && !stage.complete) ??
-    stages.find((stage) => stage.open) ??
+    yours.find((stage) => stage.slug === project?.current_stage_slug && stage.open) ??
+    yours.find((stage) => stage.open && !stage.complete) ??
+    yours.find((stage) => stage.open) ??
+    yours[0] ??
     stages[0];
+  const pageLabel = work.build === "new" ? "My build" : "My project";
+
+  // One view of the whole project: progress, money, what is due and what needs attention.
+  let overview = null;
+  if (paid && project) {
+    const [draws, changeRows, selectionRows, schedule, inspections] = await Promise.all([
+      getDraws(viewer.user.id),
+      getChangeOrders(viewer.user.id),
+      getSelections(viewer.user.id),
+      getSchedule(viewer.user.id),
+      getInspections(viewer.user.id),
+    ]);
+    const today = new Date().toISOString().slice(0, 10);
+    const DAY = 86_400_000;
+    const days = (a, b) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / DAY);
+    const titleOf = Object.fromEntries(publicStages.map((s) => [s.slug, s.title]));
+    const progressOf = Object.fromEntries(stages.map((s) => [s.slug, s.progress]));
+    const attention = [];
+    const upcoming = [];
+    const usdShort = (v) => `$${Math.round(Number(v || 0)).toLocaleString("en-US")}`;
+
+    let paidSum = 0;
+    let toPay = 0;
+    let nextDraw = null;
+    for (const draw of draws) {
+      if (draw.status === "paid") {
+        paidSum += Number(draw.amount_usd || 0);
+        if ((draw.waiver_status ?? "none") === "none") attention.push({ text: `“${draw.label}” was paid with no lien waiver. Ask for one.`, href: "/payments" });
+      } else {
+        toPay += Number(draw.amount_usd || 0);
+        if (!nextDraw) nextDraw = draw;
+      }
+    }
+    if (nextDraw) {
+      const p = nextDraw.stage_slug ? progressOf[nextDraw.stage_slug] : null;
+      const start = nextDraw.stage_slug ? schedule[nextDraw.stage_slug]?.planned_end : null;
+      upcoming.push({ date: start, text: `Payment: ${nextDraw.label} (${usdShort(nextDraw.amount_usd)})`, href: "/payments" });
+      if (p && p.done < p.total && nextDraw.status !== "on_hold") {
+        attention.push({ text: `Before paying “${nextDraw.label}”: ${p.total - p.done} checks in ${titleOf[nextDraw.stage_slug]} are still open.`, href: `/stage/${nextDraw.stage_slug}` });
+      }
+    }
+
+    const changes = changeOrderTotals(changeRows);
+    const proposedCount = changeRows.filter((row) => row.status === "proposed").length;
+    if (proposedCount) attention.push({ text: `${proposedCount} change order${proposedCount > 1 ? "s" : ""} waiting for your answer.`, href: "/changes" });
+    const sel = selectionTotals(selectionRows);
+    for (const row of selectionRows) {
+      if (row.status !== "to_choose") continue;
+      const due = row.due_on || (row.stage_slug ? schedule[row.stage_slug]?.planned_start : null);
+      if (due && due < today) attention.push({ text: `Choose ${row.item.toLowerCase()}: the decide-by date has passed.`, href: "/selections" });
+      else if (due) upcoming.push({ date: due, text: `Decide: ${row.item}`, href: "/selections" });
+    }
+
+    for (const row of inspections) {
+      if (row.result === "failed" || row.result === "partial") attention.push({ text: `${row.name} ${row.result === "failed" ? "failed" : "partly passed"}. Get the list of fixes and a re-inspection date.`, href: "/inspections" });
+      if (row.result === "scheduled" && row.scheduled_on && row.scheduled_on >= today) upcoming.push({ date: row.scheduled_on, text: `Inspection: ${row.name}`, href: "/inspections" });
+    }
+
+    let behindDays = null;
+    for (const stage of yours) {
+      const r = schedule[stage.slug];
+      if (!r?.planned_start) continue;
+      behindDays = Math.max(behindDays ?? 0, 0);
+      if (r.actual_end && r.planned_end) behindDays = Math.max(behindDays, days(r.actual_end, r.planned_end));
+      else if (r.actual_start && r.planned_end && today > r.planned_end) {
+        behindDays = Math.max(behindDays, days(today, r.planned_end));
+        attention.push({ text: `${stage.title} is ${days(today, r.planned_end)} days past its planned finish. Ask the builder for an updated schedule.`, href: "/schedule" });
+      } else if (!r.actual_start && today > r.planned_start) {
+        behindDays = Math.max(behindDays, days(today, r.planned_start));
+      } else if (!r.actual_start && r.planned_start >= today) {
+        upcoming.push({ date: r.planned_start, text: `${stage.title} starts`, href: "/schedule" });
+      }
+    }
+
+    const builderDone = Object.values(project.builder_check || {}).filter((v) => v === true).length;
+    const checksDone = yours.reduce((sum, s) => sum + s.progress.done, 0);
+    const checksTotal = yours.reduce((sum, s) => sum + s.progress.total, 0);
+    if (!checksDone && builderDone < 7 && !work.production) {
+      attention.push({ text: `Builder check: ${builderDone} of 7 done. Finish it before you sign.`, href: "/contract" });
+    }
+    const warranty = warrantyDates(project.move_in_date);
+    if (warranty && warranty.walkthrough >= today) upcoming.push({ date: warranty.walkthrough, text: "11-month warranty walkthrough", href: "/warranty" });
+
+    upcoming.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+    overview = {
+      checksDone,
+      checksTotal,
+      budget: Number(project.budget_usd) || 0,
+      paid: paidSum,
+      toPay,
+      changes,
+      overage: sel.over,
+      attention,
+      upcoming,
+      behindDays,
+    };
+  }
 
   const name = viewer.profile?.name?.split(" ")[0];
 
@@ -94,7 +202,7 @@ export default async function DashboardPage({ searchParams }) {
     <>
       <section className="border-b border-line bg-ink-soft">
         <Container className="py-8 sm:py-10">
-          <Eyebrow>My build</Eyebrow>
+          <Eyebrow>{pageLabel}</Eyebrow>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">
             {name ? `Welcome back, ${name}.` : "Welcome back."}
           </h1>
@@ -120,6 +228,11 @@ export default async function DashboardPage({ searchParams }) {
         </Container>
       </section>
 
+      {overview ? (
+        <Container className="pt-8 lg:pt-10">
+          <ProjectOverview data={overview} />
+        </Container>
+      ) : null}
       <Container className="grid gap-8 py-8 lg:grid-cols-[1fr_20rem] lg:py-10">
         <div className="min-w-0 space-y-8">
           {/* You are here */}
@@ -164,10 +277,15 @@ export default async function DashboardPage({ searchParams }) {
 
           {/* All stages */}
           <section>
-            <h2 className="font-display text-xl font-bold text-cream">All stages</h2>
+            <h2 className="font-display text-xl font-bold text-cream">{left.length ? "Your stages" : "All stages"}</h2>
+            {left.length ? (
+              <p className="mt-1 text-sm text-cream-dim">
+                {yours.length} of 8 stages are in your project. Open a stage and choose &ldquo;Not in my project&rdquo; to hide it, or add one back below.
+              </p>
+            ) : null}
             <ol className={`${card} mt-4 divide-y divide-line`}>
 
-              {stages.map((stage) => (
+              {yours.map((stage) => (
                 <li key={stage.slug}>
                   <Link href={`/stage/${stage.slug}`} className="flex items-center gap-4 p-4 hover:bg-panel/40">
                     <span
@@ -201,6 +319,23 @@ export default async function DashboardPage({ searchParams }) {
                 </li>
               ))}
             </ol>
+            {left.length ? (
+              <details className="mt-4 rounded-xl border border-line bg-ink-soft">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-cream">
+                  Not in your project ({left.length}): {left.map((stage) => stage.title).join(", ")}
+                </summary>
+                <ul className="divide-y divide-line border-t border-line">
+                  {left.map((stage) => (
+                    <li key={stage.slug} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                      <Link href={`/stage/${stage.slug}`} className="text-sm text-cream-dim hover:text-cream">
+                        {stage.id}. {stage.title}
+                      </Link>
+                      <StageToggle slug={stage.slug} included={false} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </section>
         </div>
 
@@ -211,12 +346,61 @@ export default async function DashboardPage({ searchParams }) {
             const size = Number(project.home_size_sqft) || 0;
             const budget = Number(project.budget_usd) || 0;
             const perSqft = size && budget ? Math.round(budget / size) : null;
+            if (work.build === "renovation") {
+              return (
+                <div className={`${card} p-5`}>
+                  <p className="font-display text-lg font-bold text-cream">Budget check</p>
+                  <dl className="mt-3 space-y-2 text-sm">
+                    <div>
+                      <dt className="text-xs text-cream-dim">Your budget</dt>
+                      <dd className="text-cream">{budget ? `$${budget.toLocaleString("en-US")}` : <Link href="/project" className="font-semibold text-gold">Add your budget</Link>}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-cream-dim">Keep a contingency</dt>
+                      <dd className="text-cream">
+                        {budget
+                          ? `Many owners set aside 10 to 20 percent for what is found inside the walls: about $${Math.round(budget * 0.1).toLocaleString("en-US")} to $${Math.round(budget * 0.2).toLocaleString("en-US")}.`
+                          : "Many owners set aside 10 to 20 percent for what is found inside the walls."}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-cream-dim">Fair price</dt>
+                      <dd className="text-cream">Renovation costs depend on the scope too much for a fair average. Compare 2 or 3 bids on the same written scope.</dd>
+                    </div>
+                  </dl>
+                  <Link href="/bids" className="mt-3 inline-block text-sm font-semibold text-gold">Compare bids</Link>
+                </div>
+              );
+            }
+            if (work.production) {
+              return (
+                <div className={`${card} p-5`}>
+                  <p className="font-display text-lg font-bold text-cream">Budget check</p>
+                  <dl className="mt-3 space-y-2 text-sm">
+                    <div>
+                      <dt className="text-xs text-cream-dim">Your price</dt>
+                      <dd className="text-cream">{budget ? `$${budget.toLocaleString("en-US")}` : <Link href="/project" className="font-semibold text-gold">Add your price</Link>}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-cream-dim">Upgrades</dt>
+                      <dd className="text-cream">Design-center upgrades are added to the base price. List each one with its price on the Selections page so the total is never a surprise.</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-cream-dim">Completion date</dt>
+                      <dd className="text-cream">Ask the builder for the estimated completion date in writing, and what happens if it slips.</dd>
+                    </div>
+                  </dl>
+                  <Link href="/selections" className="mt-3 inline-block text-sm font-semibold text-gold">Track upgrades</Link>
+                </div>
+              );
+            }
+            const isAddition = work.build === "addition";
             return (
               <div className={`${card} p-5`}>
                 <p className="font-display text-lg font-bold text-cream">Budget check</p>
                 <dl className="mt-3 space-y-2 text-sm">
                   <div>
-                    <dt className="text-xs text-cream-dim">Custom homes in the {region.division} region</dt>
+                    <dt className="text-xs text-cream-dim">New custom homes in the {region.division} region</dt>
                     <dd className="text-cream">{describeRegionCost(region)} per sq ft, not counting the land</dd>
                   </div>
                   {perSqft ? (
@@ -224,11 +408,15 @@ export default async function DashboardPage({ searchParams }) {
                       <dt className="text-xs text-cream-dim">Your budget</dt>
                       <dd className="text-cream">
                         ${perSqft.toLocaleString("en-US")} per sq ft
-                        {perSqft < region.value * 0.85
-                          ? ". That is well below the regional median: check what the bids leave out."
-                          : perSqft > region.value * 1.5
-                            ? ". Comfortably above the median, if the budget is for the build only."
-                            : ". Close to the regional median."}
+                        {isAddition
+                          ? perSqft < region.value
+                            ? ". That is below what a new house costs per foot here; additions usually cost more, because of the work to join and match the house. Check what the bids leave out."
+                            : ". Additions usually cost more per foot than a new house, because of the work to join and match the existing one, so this is in a normal range."
+                          : perSqft < region.value * 0.85
+                            ? ". That is well below the regional median: check what the bids leave out."
+                            : perSqft > region.value * 1.5
+                              ? ". Comfortably above the median, if the budget is for the build only."
+                              : ". Close to the regional median."}
                       </dd>
                     </div>
                   ) : (
@@ -239,13 +427,20 @@ export default async function DashboardPage({ searchParams }) {
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-xs text-cream-dim">Typical time</dt>
-                    <dd className="text-cream">About {NATIONAL.customMonths} months from permit to move-in for a custom home</dd>
-                  </div>
+                  {isAddition ? (
+                    <div>
+                      <dt className="text-xs text-cream-dim">Keep a contingency</dt>
+                      <dd className="text-cream">Opening the existing house can uncover extra work. Many owners hold back 10 to 20 percent.</dd>
+                    </div>
+                  ) : (
+                    <div>
+                      <dt className="text-xs text-cream-dim">Typical time</dt>
+                      <dd className="text-cream">About {NATIONAL.customMonths} months from permit to move-in for a custom home</dd>
+                    </div>
+                  )}
                 </dl>
                 <p className="mt-3 text-xs leading-5 text-cream-dim">
-                  Medians for contractor-built homes started in 2024 (NAHB analysis of Census data). Half cost more, half less.{" "}
+                  Medians for contractor-built new homes started in 2024 (NAHB analysis of Census data). Half cost more, half less.{" "}
                   <Link href="/payments" className="font-semibold text-gold">See a typical payment schedule</Link>
                 </p>
               </div>
@@ -270,7 +465,7 @@ export default async function DashboardPage({ searchParams }) {
                         <dt className="text-xs text-cream-dim">Radon</dt>
                         <dd className="text-cream">
                           EPA zone {project.radon_zone}:{" "}
-                          {project.radon_zone === 1 ? "highest risk. Ask for a radon pipe under the slab." : project.radon_zone === 2 ? "moderate risk. Test after move-in." : "lower risk. A test after move-in is still cheap."}
+                          {project.radon_zone === 1 ? (work.existing ? "highest risk. Test the house; a radon fan system can be added while walls are open." : project.foundation_type === "crawlspace" ? "highest risk. Ask for a radon pipe under the crawlspace ground cover." : "highest risk. Ask for a radon pipe under the slab.") : project.radon_zone === 2 ? "moderate risk. Test after move-in." : "lower risk. A test after move-in is still cheap."}
                         </dd>
                       </div>
                     ) : null}
@@ -324,7 +519,7 @@ export default async function DashboardPage({ searchParams }) {
                 ) : null}
                 {stateRules.notes ? (
                   <div>
-                    <dt className="text-xs text-cream-dim">Watch for</dt>
+                    <dt className="text-xs text-cream-dim">{work.build === "renovation" ? "Watch for (mostly for new building)" : "Watch for"}</dt>
                     <dd className="text-cream">{stateRules.notes}</dd>
                   </div>
                 ) : null}
