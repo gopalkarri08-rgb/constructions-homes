@@ -208,14 +208,13 @@ export function BudgetPicks({ tree, project }) {
   const seen = new Map();
   for (const step of tree.subStages) {
     for (const entry of step.items) {
-      for (const category of categoriesForItem(entry.slug)) {
+      for (const category of categoriesForItem(entry.slug, tree.profile)) {
         if (!seen.has(category.id)) seen.set(category.id, { category, itemSlug: entry.slug });
       }
     }
   }
   if (!seen.size) return null;
   const tier = project?.budget_preference || "";
-  const wind = tree.profile?.wind;
   return (
     <section className={`${card} p-6`} aria-labelledby="budget-picks">
       <h2 id="budget-picks" className="flex items-center gap-2 font-display text-lg font-bold text-cream">
@@ -240,22 +239,21 @@ export function BudgetPicks({ tree, project }) {
                   <>
                     <span className="font-medium text-cream">{pick.name}</span>
                     <span className="text-cream-dim"> · {pick.grade}</span>
+                    {category.price?.[tier] ? (
+                      <span className="block text-cream-dim">
+                        <span className="font-semibold text-cream">{category.price[tier]}</span> {category.unit}
+                      </span>
+                    ) : null}
                   </>
                 ) : (
                   <span className="text-cream-dim">{category.buy}</span>
                 )}
-                {wind && category.id === "windows" ? (
-                  <p className="mt-1 flex gap-1.5 text-[#b45309]">
+                {category.notes?.map((note) => (
+                  <p key={note} className="mt-1 flex gap-1.5 text-[#b45309]">
                     <HardHat className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
-                    In your wind area, impact rating or approved shutters come before any budget level.
+                    {note}
                   </p>
-                ) : null}
-                {wind && category.id === "roofing" ? (
-                  <p className="mt-1 flex gap-1.5 text-[#b45309]">
-                    <HardHat className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
-                    Pick roofing rated for the design wind speed on your permit, installed with the maker&apos;s high-wind nailing.
-                  </p>
-                ) : null}
+                ))}
               </div>
             </li>
           );

@@ -1,4 +1,6 @@
 import "server-only";
+import { applies } from "@/lib/build-profile";
+import { extras, hazardNotes, moreCategories, moreItemCategories } from "./products-more";
 
 /**
  * US material options for a wood-frame house.
@@ -7,13 +9,13 @@ import "server-only";
  */
 
 const PRODUCT_DISCLAIMER =
-  "These are published options and trade-offs, not a recommendation. Your plans, the energy code for your climate zone, and the warranties in your contract govern the job. US pricing is not shown yet.";
+  "Brands are examples at each level, in no paid order: we take no commissions. Prices are national installed ranges from the cost guides named; local prices vary. Your plans, the energy code for your climate zone, and the warranties in your contract govern the job.";
 
 function brand(tier, name, grade, standard, warranty, features) {
   return { tier, name, grade, standard, warranty, features };
 }
 
-export const categories = [
+const baseCategories = [
   {
     id: "lumber",
     title: "Framing lumber",
@@ -368,7 +370,7 @@ export const categories = [
   },
 ];
 
-const itemCategories = {
+const baseItemCategories = {
   "check-joists": ["lumber"],
   "check-studs": ["lumber"],
   "check-headers": ["lumber"],
@@ -391,15 +393,38 @@ const itemCategories = {
   "pressure-test": ["plumbing"],
 };
 
+export const categories = [...baseCategories, ...moreCategories].map((category) => ({
+  ...category,
+  ...(extras[category.id] ?? {}),
+  hazardNotes: hazardNotes[category.id] ?? [],
+}));
+
+const itemCategories = { ...baseItemCategories };
+for (const [slug, ids] of Object.entries(moreItemCategories)) {
+  itemCategories[slug] = [...new Set([...(itemCategories[slug] ?? []), ...ids])];
+}
+
 const byId = new Map(categories.map((category) => [category.id, category]));
 
-export function categoriesForItem(itemSlug) {
-  return (itemCategories[itemSlug] || []).map((id) => byId.get(id)).filter(Boolean);
+/**
+ * Product categories for a check, with the notes that apply to this house.
+ * profile: from lib/build-profile (or null for no house).
+ */
+export function categoriesForItem(itemSlug, profile = null) {
+  return (itemCategories[itemSlug] || [])
+    .map((id) => byId.get(id))
+    .filter(Boolean)
+    .map((category) => ({
+      ...category,
+      notes: profile ? category.hazardNotes.filter((note) => applies(note.when, profile)).map((note) => note.text) : [],
+    }));
 }
+
+export const PRODUCTS_UPDATED = "December 2026";
 
 export function assertProductMap(itemSlugs) {
   const tiers = new Set(["economy", "standard", "premium"]);
-  if (categories.length < 11) throw new Error("Expected the US material categories");
+  if (categories.length < 18) throw new Error("Expected the US material categories");
   for (const category of categories) {
     if (category.brands.length < 3 || category.brands.length > 5) {
       throw new Error(`${category.id} needs 3 to 5 options`);
