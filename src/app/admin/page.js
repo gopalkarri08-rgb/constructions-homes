@@ -1,6 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import Container from "@/components/Container";
+import Link from "next/link";
 import TestEmailButton from "@/components/member/TestEmailButton";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
+import { closeReport } from "@/lib/admin-actions";
 import { card, Eyebrow } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { planName } from "@/lib/access";
@@ -59,7 +62,7 @@ export default async function AdminPage() {
     admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", since30),
     admin.from("projects").select("construction_type, addition_type, scope, state"),
     admin.from("contract_reviews").select("id", { count: "exact", head: true }),
-    admin.from("content_reports").select("id, stage_slug, item_slug, message, status, created_at").order("created_at", { ascending: false }).limit(50),
+    admin.from("content_reports").select("id, user_id, stage_slug, item_slug, message, status, created_at").eq("status", "new").order("created_at", { ascending: false }).limit(50),
     admin.from("photos").select("id", { count: "exact", head: true }).eq("ai_status", "error").gte("created_at", since30),
     admin.from("bid_comparisons").select("id", { count: "exact", head: true }).eq("status", "error").gte("created_at", since30),
     admin.from("contract_reviews").select("id", { count: "exact", head: true }).eq("status", "error").gte("created_at", since30),
@@ -112,8 +115,12 @@ export default async function AdminPage() {
       <Eyebrow>Admin</Eyebrow>
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Business overview</h1>
       <p className="mt-2 text-sm text-cream-dim">Only visible to emails in ADMIN_EMAILS.</p>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-4">
         <TestEmailButton />
+        <form action="/admin/customers" className="flex gap-2">
+          <input name="q" placeholder="Find a customer by email" className="h-10 w-64 rounded-lg border border-line bg-ink-soft px-3 text-sm text-cream outline-none focus:border-gold" />
+          <button type="submit" className="h-10 rounded-lg border border-line px-3 text-sm font-semibold text-cream">Find</button>
+        </form>
       </div>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -173,6 +180,13 @@ export default async function AdminPage() {
                 {day(report.created_at)} · {report.stage_slug || "—"} / {report.item_slug || "—"}
               </p>
               <p className="mt-1 text-cream">{report.message}</p>
+              <div className="mt-2 flex flex-wrap gap-4">
+                <Link href={`/admin/customers?id=${report.user_id}`} className="text-xs font-semibold text-gold">See the customer</Link>
+                <form action={closeReport}>
+                  <input type="hidden" name="id" value={report.id} />
+                  <ConfirmSubmit className="text-xs font-semibold text-cream-dim hover:text-cream">Mark handled</ConfirmSubmit>
+                </form>
+              </div>
             </li>
           ))}
           {reports.error ? <li className="px-3 py-3 text-cream-dim">The reports table is not set up on this database yet.</li> : !reports.data?.length ? <li className="px-3 py-3 text-cream-dim">No reports yet.</li> : null}
@@ -211,15 +225,17 @@ export default async function AdminPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-bold text-cream">Newest accounts</h2>
+          <h2 className="font-display text-xl font-bold text-cream">Newest accounts <Link href="/admin/customers?q=@" className="ml-2 text-sm font-semibold text-gold">See all</Link></h2>
           <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-ink-soft text-sm">
             {[...userList]
               .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""))
               .slice(0, 15)
               .map((u) => (
-                <li key={u.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <span className="truncate text-cream">{u.email}</span>
-                  <span className="shrink-0 text-xs text-cream-dim">{payingUsers.has(u.id) ? "Paid · " : ""}{day(u.created_at)}</span>
+                <li key={u.id}>
+                  <Link href={`/admin/customers?id=${u.id}`} className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-panel">
+                    <span className="truncate text-cream">{u.email}</span>
+                    <span className="shrink-0 text-xs text-cream-dim">{payingUsers.has(u.id) ? "Paid · " : ""}{day(u.created_at)}</span>
+                  </Link>
                 </li>
               ))}
           </ul>

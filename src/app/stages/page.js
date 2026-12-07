@@ -7,6 +7,8 @@ import { publicStages } from "@/data/stages-public";
 import { membershipCoversStage } from "@/lib/access";
 import { pageMeta } from "@/lib/meta";
 import { getViewer } from "@/lib/session";
+import { getProject } from "@/lib/project";
+import { projectStages } from "@/lib/build-profile";
 
 export const metadata = pageMeta({
   title: "The stages of building a custom home",
@@ -22,6 +24,9 @@ function firstSentence(text) {
 
 export default async function StagesPage() {
   const viewer = await getViewer();
+  const { project } = viewer.user ? await getProject(viewer.user.id) : { project: null };
+  const inProject = Object.fromEntries(projectStages(project).map((entry) => [entry.slug, entry.included]));
+  const scoped = Boolean(project) && Object.values(inProject).some((included) => !included);
 
   return (
     <>
@@ -61,7 +66,8 @@ export default async function StagesPage() {
             )}
           </li>
           {publicStages.map((stage) => {
-            const counts = countStage(stage.slug);
+            const counts = countStage(stage.slug, project);
+            const outside = scoped && !inProject[stage.slug];
             const open = Boolean(viewer.user) && membershipCoversStage(viewer.memberships, stage.slug);
             const happens = firstSentence(getStageContent(stage.slug).brief.happens);
             return (
@@ -69,11 +75,11 @@ export default async function StagesPage() {
                 <span className="z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-soft text-sm font-bold tabular-nums text-cream">
                   {stage.id}
                 </span>
-                <Link href={`/stage/${stage.slug}`} className={`${card} lift flex flex-1 flex-col gap-4 p-5 sm:flex-row sm:items-center`}>
+                <Link href={`/stage/${stage.slug}`} className={`${card} lift flex flex-1 flex-col gap-4 p-5 sm:flex-row sm:items-center ${outside ? "opacity-60" : ""}`}>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-display text-lg font-bold text-cream">{stage.title}</p>
-                      {open ? <Badge tone="free">Open</Badge> : stage.free ? <Badge tone="free">Free with account</Badge> : null}
+                      {outside ? <Badge>Not in your project</Badge> : open ? <Badge tone="free">Open</Badge> : stage.free ? <Badge tone="free">Free with account</Badge> : null}
                     </div>
                     <p className="mt-1 text-sm leading-6 text-cream-dim">{happens}</p>
                     <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-cream-dim">
@@ -81,7 +87,7 @@ export default async function StagesPage() {
                         <HardHat className="h-3.5 w-3.5 text-gold" aria-hidden /> {stage.inspection}
                       </span>
                       <span>{counts.subStages} steps · {counts.items} checks</span>
-                      <span>About {stage.costShare}% of build cost</span>
+                      {project && project.construction_type === "major_renovation" ? null : <span>About {stage.costShare}% of build cost</span>}
                     </p>
                   </div>
                   <ArrowRight className="hidden h-5 w-5 shrink-0 text-gold sm:block" aria-hidden />
