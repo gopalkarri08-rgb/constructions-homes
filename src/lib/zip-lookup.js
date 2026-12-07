@@ -4,7 +4,7 @@ import { countyClimate } from "@/data/county-zones";
 /**
  * ZIP code → place, county, climate zone and radon zone.
  * 1. Zippopotam.us gives the ZIP's place name, state and centre point.
- * 2. The FCC Census Area API turns that point into a county (FIPS code and name).
+ * 2. The Census Bureau geocoder (or the FCC Census Area API) turns that point into a county.
  * 3. The bundled county table gives the 2021 IECC climate zone and EPA radon zone.
  * A ZIP that straddles a county line resolves to the county at its centre point.
  * Returns null when the ZIP is unknown or a service does not answer in time.
@@ -29,16 +29,19 @@ async function getJson(url) {
   }
 }
 
-/** County for a point: the FCC Census Area API, then the Census Bureau geocoder as a fallback. */
+/**
+ * County for a point: the Census Bureau geocoder, then the FCC Census Area API as a fallback.
+ * (The FCC API refuses some cloud hosts, so it is second.)
+ */
 async function countyAt(lat, lon) {
-  const fcc = await getJson(`https://geo.fcc.gov/api/census/area?lat=${lat}&lon=${lon}&format=json`);
-  const hit = fcc?.results?.[0];
-  if (hit?.county_fips) return { fips: hit.county_fips, name: hit.county_name || null };
   const census = await getJson(
     `https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x=${lon}&y=${lat}&benchmark=Public_AR_Current&vintage=Current_Current&layers=Counties&format=json`,
   );
   const county = census?.result?.geographies?.Counties?.[0];
   if (county?.GEOID) return { fips: county.GEOID, name: county.NAME || null };
+  const fcc = await getJson(`https://geo.fcc.gov/api/census/area?lat=${lat}&lon=${lon}&format=json`);
+  const hit = fcc?.results?.[0];
+  if (hit?.county_fips) return { fips: hit.county_fips, name: hit.county_name || null };
   return null;
 }
 
