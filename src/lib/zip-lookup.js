@@ -12,9 +12,34 @@ import { countyClimate } from "@/data/county-zones";
 const TIMEOUT_MS = 5000;
 
 async function getJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } });
-  if (!response.ok) return null;
-  return response.json().catch(() => null);
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { accept: "application/json", "user-agent": "constructions.homes (house setup)" },
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      console.warn("zip lookup: HTTP", response.status, new URL(url).host);
+      return null;
+    }
+    return await response.json();
+  } catch (error) {
+    console.warn("zip lookup: request failed", new URL(url).host, error?.message);
+    return null;
+  }
+}
+
+/** County for a point: the FCC Census Area API, then the Census Bureau geocoder as a fallback. */
+async function countyAt(lat, lon) {
+  const fcc = await getJson(`https://geo.fcc.gov/api/census/area?lat=${lat}&lon=${lon}&format=json`);
+  const hit = fcc?.results?.[0];
+  if (hit?.county_fips) return { fips: hit.county_fips, name: hit.county_name || null };
+  const census = await getJson(
+    `https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x=${lon}&y=${lat}&benchmark=Public_AR_Current&vintage=Current_Current&layers=Counties&format=json`,
+  );
+  const county = census?.result?.geographies?.Counties?.[0];
+  if (county?.GEOID) return { fips: county.GEOID, name: county.NAME || null };
+  return null;
 }
 
 export async function lookupZip(zip) {
@@ -37,12 +62,11 @@ export async function lookupZip(zip) {
       moisture: null,
       radonZone: null,
     };
-    const area = await getJson(`https://geo.fcc.gov/api/census/area?lat=${lat}&lon=${lon}&format=json`);
-    const county = area?.results?.[0];
-    if (county?.county_fips) {
-      result.countyFips = county.county_fips;
-      result.countyName = county.county_name || null;
-      const climate = countyClimate(county.county_fips);
+    const county = await countyAt(lat, lon);
+    if (county) {
+      result.countyFips = county.fips;
+      result.countyName = county.name;
+      const climate = countyClimate(county.fips);
       if (climate) {
         result.climateZone = climate.zone;
         result.moisture = climate.moisture;
