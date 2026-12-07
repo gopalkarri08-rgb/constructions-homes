@@ -132,6 +132,14 @@ export async function saveProject(_prev, formData) {
   }
 
   const supabase = await createClient();
+  // Stages the owner switched on or off belong to the old scope; start fresh when it changes.
+  const { data: before } = await supabase.from("projects").select("construction_type, scope, addition_type").eq("user_id", viewer.user.id).maybeSingle();
+  const sameScope =
+    before &&
+    before.construction_type === parsed.value.construction_type &&
+    (before.addition_type || null) === parsed.value.addition_type &&
+    [...(before.scope || [])].sort().join(",") === [...parsed.value.scope].sort().join(",");
+  if (!sameScope) parsed.value.stage_overrides = {};
   const { error } = await supabase.from("projects").upsert(
     {
       ...parsed.value,
