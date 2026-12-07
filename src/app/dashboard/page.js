@@ -5,6 +5,7 @@ import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
 import { stageFor } from "@/content";
+import { describeRegionCost, NATIONAL, regionCost } from "@/content/costs";
 import { publicStages } from "@/data/stages-public";
 import { hasPaidAccess, membershipCoversStage, planName } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
@@ -205,6 +206,51 @@ export default async function DashboardPage({ searchParams }) {
 
         <aside className="space-y-6">
           <HouseSummary project={project} />
+          {project?.state ? (() => {
+            const region = regionCost(project.state);
+            const size = Number(project.home_size_sqft) || 0;
+            const budget = Number(project.budget_usd) || 0;
+            const perSqft = size && budget ? Math.round(budget / size) : null;
+            return (
+              <div className={`${card} p-5`}>
+                <p className="font-display text-lg font-bold text-cream">Budget check</p>
+                <dl className="mt-3 space-y-2 text-sm">
+                  <div>
+                    <dt className="text-xs text-cream-dim">Custom homes in the {region.division} region</dt>
+                    <dd className="text-cream">{describeRegionCost(region)} per sq ft, not counting the land</dd>
+                  </div>
+                  {perSqft ? (
+                    <div>
+                      <dt className="text-xs text-cream-dim">Your budget</dt>
+                      <dd className="text-cream">
+                        ${perSqft.toLocaleString("en-US")} per sq ft
+                        {perSqft < region.value * 0.85
+                          ? ". That is well below the regional median: check what the bids leave out."
+                          : perSqft > region.value * 1.5
+                            ? ". Comfortably above the median, if the budget is for the build only."
+                            : ". Close to the regional median."}
+                      </dd>
+                    </div>
+                  ) : (
+                    <div>
+                      <dt className="text-xs text-cream-dim">Your budget</dt>
+                      <dd className="text-cream">
+                        <Link href="/project" className="font-semibold text-gold">Add the size and budget</Link> to compare.
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-xs text-cream-dim">Typical time</dt>
+                    <dd className="text-cream">About {NATIONAL.customMonths} months from permit to move-in for a custom home</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 text-xs leading-5 text-cream-dim">
+                  Medians for contractor-built homes started in 2024 (NAHB analysis of Census data). Half cost more, half less.{" "}
+                  <Link href="/payments" className="font-semibold text-gold">See a typical payment schedule</Link>
+                </p>
+              </div>
+            );
+          })() : null}
           {stateRules ? (
             <div className={`${card} p-5`}>
               <p className="font-display text-lg font-bold text-cream">Building in {stateRules.state}</p>

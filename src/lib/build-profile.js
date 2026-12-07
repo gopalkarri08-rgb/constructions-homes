@@ -197,6 +197,8 @@ export function buildProfile(project) {
     tornado: TORNADO_STATES.has(state),
     newHome: !project.construction_type || project.construction_type === "new_custom",
     budget: project.budget_preference || null,
+    budgetUsd: Number(project.budget_usd) || null,
+    sizeSqft: Number(project.home_size_sqft) || null,
   };
 }
 

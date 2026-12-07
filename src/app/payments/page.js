@@ -5,6 +5,9 @@ import { card, Eyebrow } from "@/components/ui";
 import { requireMember, stageProgress } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getDraws } from "@/lib/records";
+import TypicalSchedule from "@/components/member/TypicalSchedule";
+import { COST_SOURCES, STAGE_COST } from "@/content/costs";
+import { getProject } from "@/lib/project";
 
 export const metadata = pageMeta({
   title: "Payments",
@@ -30,6 +33,16 @@ export default async function PaymentsPage() {
     { paid: 0, left: 0 },
   );
   const stageList = stages.map(({ slug, id, title }) => ({ slug, id, title }));
+  const { project } = await getProject(viewer.user.id);
+  const typicalRows = stageList.map((stage) => ({ slug: stage.slug, title: stage.title, share: STAGE_COST[stage.slug]?.share ?? 0 }));
+  const schedule = (
+    <TypicalSchedule
+      rows={typicalRows}
+      initialTotal={project?.budget_usd || null}
+      canAdd={draws.length === 0}
+      sources={COST_SOURCES.slice(0, 1)}
+    />
+  );
 
   return (
     <Container className="py-10 sm:py-12">
@@ -54,6 +67,21 @@ export default async function PaymentsPage() {
                 <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-cream">{usd(totals.left)}</p>
               </div>
             </div>
+            {draws.length === 0 ? (
+              <div className={`${card} mb-6 p-5`}>
+                <p className="font-display text-lg font-bold text-cream">Not sure what a payment schedule looks like?</p>
+                <p className="mt-1 text-sm text-cream-dim">
+                  Builders are usually paid in stages (draws). Here is how a typical new home&apos;s cost splits across the
+                  stages. Compare it with your contract, or add it and edit the amounts.
+                </p>
+                <div className="mt-4">{schedule}</div>
+              </div>
+            ) : (
+              <details className={`${card} mb-6 p-5`}>
+                <summary className="cursor-pointer text-sm font-semibold text-gold">Compare with a typical payment schedule</summary>
+                <div className="mt-4">{schedule}</div>
+              </details>
+            )}
             <DrawsManager draws={draws} stages={stageList} progress={progress} />
           </>
         )}

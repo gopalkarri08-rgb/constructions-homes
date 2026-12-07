@@ -1,5 +1,6 @@
 import "server-only";
 import { IECC_2021_INSULATION } from "@/lib/build-profile";
+import { STAGE_COST } from "./costs";
 
 /**
  * The actual numbers for each check, so an owner can measure instead of "checking the plans".
@@ -371,6 +372,28 @@ export const stageNumbers = {
     n("Held back for the punch list", "5–10%", "Common contract practice"),
   ],
 };
+
+/** Cost share and time rows, added to every stage's key numbers. */
+function costRows(slug) {
+  const cost = STAGE_COST[slug];
+  if (!cost) return [];
+  const usd = (value) => `$${Math.round(value / 1000).toLocaleString("en-US")}k`;
+  return [
+    n(
+      "Share of the build cost",
+      (p) =>
+        p?.budgetUsd
+          ? `About ${cost.share}% of construction cost, roughly ${usd((p.budgetUsd * cost.share) / 100)} of a ${usd(p.budgetUsd)} build budget`
+          : `About ${cost.share}% of construction cost`,
+      "NAHB Cost of Constructing a Home 2024 (national average). A draw for this stage should not be much larger.",
+    ),
+    n("Typical time on site", `${cost.weeks} weeks`, "NAHB builder survey, 2026; custom homes often run longer"),
+  ];
+}
+
+for (const slug of Object.keys(STAGE_COST)) {
+  stageNumbers[slug] = [...(stageNumbers[slug] ?? []), ...costRows(slug)];
+}
 
 /** Resolve function values for this house and drop rows that do not apply. */
 export function resolveNumbers(rows, profile) {

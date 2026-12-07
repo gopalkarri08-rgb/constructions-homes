@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isStageSlug } from "@/data/stages-public";
+import { isStageSlug, publicStages } from "@/data/stages-public";
+import { STAGE_COST } from "@/content/costs";
 import { hasPaidAccess } from "@/lib/access";
 import { getViewer } from "@/lib/session";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -32,6 +33,21 @@ export async function POST(request) {
   const body = await request.json().catch(() => ({}));
   const supabase = await createClient();
   const userId = viewer.user.id;
+
+  if (body.kind === "draw_template") {
+    const total = money(body.total);
+    if (!total || total < 10000) return NextResponse.json({ error: "Enter the contract price first." }, { status: 400 });
+    const rows = publicStages.map((stage) => ({
+      user_id: userId,
+      label: `${stage.title} draw`,
+      stage_slug: stage.slug,
+      amount_usd: Math.round((total * STAGE_COST[stage.slug].share) / 100),
+      status: "planned",
+      note: `Typical share: ${STAGE_COST[stage.slug].share}% (NAHB 2024). Change it to match your contract.`,
+    }));
+    const { error } = await supabase.from("draws").insert(rows);
+    return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
+  }
 
   if (body.kind === "draw") {
     if (body.action === "delete") {
