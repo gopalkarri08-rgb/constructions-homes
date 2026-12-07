@@ -10,6 +10,13 @@ const STATUS = [
   { id: "paid", label: "Paid" },
 ];
 
+const WAIVERS = [
+  { id: "none", label: "No waiver yet" },
+  { id: "conditional", label: "Conditional waiver received" },
+  { id: "unconditional", label: "Unconditional waiver received" },
+  { id: "not_needed", label: "Not needed (deposit, no work yet)" },
+];
+
 const field = "h-10 w-full rounded-lg border border-line bg-ink-soft px-3 text-sm text-cream outline-none focus:border-gold";
 
 function usd(value) {
@@ -83,6 +90,37 @@ function DrawRow({ draw, stages, progress }) {
           <input type="date" value={state.paid_on ?? ""} onChange={(e) => commit({ ...state, paid_on: e.target.value || null })} className={`${field} mt-1`} />
         </label>
       </div>
+      <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+        <label className="text-xs text-cream-dim">
+          Lien waiver
+          <select value={state.waiver_status ?? "none"} onChange={(e) => commit({ ...state, waiver_status: e.target.value })} className={`${field} mt-1`}>
+            {WAIVERS.map((option) => (
+              <option key={option.id} value={option.id}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-cream-dim">
+          Waivers from (builder, subs, suppliers)
+          <input
+            defaultValue={state.waiver_note ?? ""}
+            onBlur={(e) => e.target.value !== (state.waiver_note ?? "") && commit({ ...state, waiver_note: e.target.value })}
+            placeholder="e.g. builder, framer, lumber yard"
+            maxLength={300}
+            className={`${field} mt-1`}
+          />
+        </label>
+      </div>
+      {state.status === "paid" && (state.waiver_status ?? "none") === "none" ? (
+        <p className="flex items-start gap-2 rounded-md bg-[#b91c1c]/10 px-3 py-2 text-sm text-cream">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b91c1c]" aria-hidden />
+          Paid with no lien waiver. If the builder does not pay a sub or supplier, they can file a lien on your house. Ask
+          for an unconditional waiver for this payment from the builder and every major sub and supplier.
+        </p>
+      ) : state.status !== "paid" && (state.waiver_status ?? "none") === "none" && Number(state.amount_usd) > 0 ? (
+        <p className="text-xs text-cream-dim">
+          Before paying, get a conditional lien waiver for this amount; after the payment clears, get the unconditional one.
+        </p>
+      ) : null}
       {warn ? (
         <p className="flex items-start gap-2 rounded-md bg-[#b45309]/10 px-3 py-2 text-sm text-cream">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309]" aria-hidden />
@@ -91,7 +129,7 @@ function DrawRow({ draw, stages, progress }) {
         </p>
       ) : state.status === "paid" ? (
         <p className="flex items-center gap-2 text-xs text-[#15803d]">
-          <CheckCircle2 className="h-4 w-4" aria-hidden /> Paid. Ask for lien waivers from the builder and major subs.
+          <CheckCircle2 className="h-4 w-4" aria-hidden /> Paid.
         </p>
       ) : null}
       {error ? <p className="text-sm text-[#b91c1c]">{error}</p> : null}

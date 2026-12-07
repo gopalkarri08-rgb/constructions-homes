@@ -13,7 +13,7 @@ export async function getPhotos(userId, { stageSlug } = {}) {
   const supabase = await createClient();
   let query = supabase
     .from("photos")
-    .select("id, stage_slug, sub_stage_slug, item_slug, storage_path, caption, ai_status, ai_comment, ai_second_opinion, created_at")
+    .select("id, stage_slug, sub_stage_slug, item_slug, storage_path, caption, room, wall, ai_status, ai_comment, ai_second_opinion, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(500);
@@ -32,7 +32,7 @@ export async function getDraws(userId) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("draws")
-    .select("id, label, stage_slug, amount_usd, status, paid_on, note, created_at")
+    .select("id, label, stage_slug, amount_usd, status, paid_on, note, waiver_status, waiver_note, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
   return data ?? [];
@@ -79,4 +79,41 @@ export function changeOrderTotals(rows) {
     },
     { approved: 0, proposed: 0 },
   );
+}
+
+export async function getSelections(userId) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("selections")
+    .select("id, category, item, stage_slug, allowance_usd, actual_usd, due_on, status, note, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  return data ?? [];
+}
+
+/** Allowance vs actual: overage counts only rows with both numbers. */
+export function selectionTotals(rows) {
+  return rows.reduce(
+    (sum, row) => {
+      const allowance = Number(row.allowance_usd || 0);
+      const actual = row.actual_usd === null || row.actual_usd === undefined ? null : Number(row.actual_usd);
+      sum.allowance += allowance;
+      if (actual !== null) {
+        sum.actual += actual;
+        sum.over += actual - allowance;
+      }
+      if (row.status === "to_choose") sum.open += 1;
+      return sum;
+    },
+    { allowance: 0, actual: 0, over: 0, open: 0 },
+  );
+}
+
+export async function getSchedule(userId) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("stage_schedule")
+    .select("stage_slug, planned_start, planned_end, actual_start, actual_end")
+    .eq("user_id", userId);
+  return Object.fromEntries((data ?? []).map((row) => [row.stage_slug, row]));
 }

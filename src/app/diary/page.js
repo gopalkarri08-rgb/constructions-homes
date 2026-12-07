@@ -17,7 +17,11 @@ export const metadata = pageMeta({
   path: "/diary",
 });
 
-export default async function DiaryPage() {
+const WALL_ORDER = ["north", "east", "south", "west", "ceiling", "floor", "exterior"];
+const WALL_LABEL = { north: "North wall", east: "East wall", south: "South wall", west: "West wall", ceiling: "Ceiling", floor: "Floor", exterior: "Exterior" };
+
+export default async function DiaryPage({ searchParams }) {
+  const view = (await searchParams)?.view === "room" ? "room" : "stage";
   const { viewer, paid } = await requireMember("/diary");
   const photos = paid ? await getPhotos(viewer.user.id) : [];
   const byStage = publicStages
@@ -31,6 +35,31 @@ export default async function DiaryPage() {
         })),
     }))
     .filter((group) => group.photos.length);
+
+  const stageOf = Object.fromEntries(publicStages.map((stage) => [stage.slug, stage]));
+  const roomNames = [...new Set(photos.map((photo) => photo.room?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const byRoom = [...roomNames, null]
+    .map((room) => ({
+      room,
+      walls: [...WALL_ORDER, null]
+        .map((wall) => ({
+          wall,
+          photos: photos
+            .filter((photo) => (photo.room?.trim() || null) === room && (photo.wall || null) === wall)
+            .sort((a, b) => a.created_at.localeCompare(b.created_at)),
+        }))
+        .filter((group) => group.photos.length),
+    }))
+    .filter((group) => group.walls.length);
+  const tab = (id, label) => (
+    <Link
+      href={id === "room" ? "/diary?view=room" : "/diary"}
+      aria-current={view === id ? "page" : undefined}
+      className={`rounded-md px-3 py-1.5 text-sm font-semibold ${view === id ? "bg-panel text-cream" : "text-cream-dim hover:text-cream"}`}
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <Container className="py-10 sm:py-12">
@@ -56,8 +85,35 @@ export default async function DiaryPage() {
             <p className="mt-1 text-sm text-cream-dim">Open a stage, expand a check and tap “Add photo for review”.</p>
             <Link href="/dashboard" className={`${btnSecondary} mt-5`}>Go to my build</Link>
           </div>
+        ) : view === "room" ? (
+          <div className="space-y-10">
+            <div className="no-print flex gap-1">{tab("stage", "By stage")}{tab("room", "By room and wall")}</div>
+            <p className="text-sm text-cream-dim">
+              Oldest first, so you can see what is behind each wall before it was closed. Tag the room and wall when you
+              add a photo.
+            </p>
+            {byRoom.map(({ room, walls }) => (
+              <section key={room || "none"} className="break-inside-avoid">
+                <h2 className="font-display text-xl font-bold text-cream">{room || "No room tagged"}</h2>
+                {walls.map(({ wall, photos: list }) => (
+                  <div key={wall || "none"} className="mt-4">
+                    <p className="text-sm font-semibold text-gold">{wall ? WALL_LABEL[wall] : "No wall tagged"}</p>
+                    <div className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {list.map((photo) => (
+                        <div key={photo.id} className="break-inside-avoid">
+                          <p className="mb-1.5 text-xs font-semibold text-cream">Stage {stageOf[photo.stage_slug]?.id}: {stageOf[photo.stage_slug]?.title}</p>
+                          <PhotoCard photo={photo} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
         ) : (
           <div className="space-y-10">
+            <div className="no-print flex gap-1">{tab("stage", "By stage")}{tab("room", "By room and wall")}</div>
             {byStage.map(({ stage, photos: list }) => (
               <section key={stage.slug} className="break-inside-avoid">
                 <h2 className="flex items-baseline gap-3 font-display text-xl font-bold text-cream">

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { emailConfigured } from "@/lib/email/send";
 import { sendWeeklyEmail } from "@/lib/email/weekly";
+import { REMIND_AFTER_DAYS, sendWarrantyReminder, STOP_AFTER_DAYS } from "@/lib/email/warranty";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
@@ -38,5 +39,27 @@ export async function GET(request) {
       failures.push(String(error?.message || error).slice(0, 120));
     }
   }
-  return NextResponse.json({ sent, failed: failures.length, failures: failures.slice(0, 5) });
+  // 11-month warranty walkthrough reminders, sent once per move-in date.
+  const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const { data: due } = await admin
+    .from("projects")
+    .select("user_id, name, move_in_date")
+    .is("warranty_reminder_sent_at", null)
+    .lte("move_in_date", day(REMIND_AFTER_DAYS))
+    .gte("move_in_date", day(STOP_AFTER_DAYS))
+    .limit(BATCH);
+  let warranty = 0;
+  for (const project of due ?? []) {
+    try {
+      const result = await sendWarrantyReminder(admin, project);
+      if (result.sent) {
+        await admin.from("projects").update({ warranty_reminder_sent_at: new Date().toISOString() }).eq("user_id", project.user_id);
+        warranty += 1;
+      }
+    } catch (error) {
+      failures.push(String(error?.message || error).slice(0, 120));
+    }
+  }
+
+  return NextResponse.json({ sent, warranty, failed: failures.length, failures: failures.slice(0, 5) });
 }

@@ -60,6 +60,18 @@ function SecondOpinion({ photoId }) {
   );
 }
 
+export const WALLS = [
+  ["north", "North wall"],
+  ["east", "East wall"],
+  ["south", "South wall"],
+  ["west", "West wall"],
+  ["ceiling", "Ceiling"],
+  ["floor", "Floor"],
+  ["exterior", "Exterior"],
+];
+const WALL_LABEL = Object.fromEntries(WALLS);
+const ROOMS = ["Kitchen", "Living room", "Dining room", "Primary bedroom", "Primary bath", "Bedroom 2", "Bedroom 3", "Hall bath", "Laundry", "Garage", "Basement", "Attic", "Mechanical room", "Stairs", "Hallway", "Office"];
+
 export function PhotoCard({ photo, onDelete, deleting }) {
   return (
     <figure className="overflow-hidden rounded-lg border border-line bg-ink-soft">
@@ -73,6 +85,7 @@ export function PhotoCard({ photo, onDelete, deleting }) {
         <div className="flex items-start justify-between gap-3">
           <p className="text-xs text-cream-dim">
             {when(photo.created_at)}
+            {photo.room || photo.wall ? ` · ${[photo.room, WALL_LABEL[photo.wall]].filter(Boolean).join(", ")}` : ""}
             {photo.caption ? ` · ${photo.caption}` : ""}
           </p>
           {onDelete ? (
@@ -121,6 +134,8 @@ export default function ItemPhotos({ stageSlug, subStageSlug = null, itemSlug = 
   const router = useRouter();
   const inputRef = useRef(null);
   const [caption, setCaption] = useState("");
+  const [room, setRoom] = useState("");
+  const [wall, setWall] = useState("");
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -139,6 +154,8 @@ export default function ItemPhotos({ stageSlug, subStageSlug = null, itemSlug = 
       if (subStageSlug) form.set("subStageSlug", subStageSlug);
       if (itemSlug) form.set("itemSlug", itemSlug);
       if (caption.trim()) form.set("caption", caption.trim());
+      if (room.trim()) form.set("room", room.trim());
+      if (wall) form.set("wall", wall);
       const response = await fetch("/api/photos", { method: "POST", body: form });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -169,19 +186,44 @@ export default function ItemPhotos({ stageSlug, subStageSlug = null, itemSlug = 
         {photos.length ? <span className="font-normal text-cream-dim">({photos.length})</span> : null}
       </p>
       {allowed ? (
-        <div className="no-print mt-2 flex flex-col gap-2 sm:flex-row">
+        <div className="no-print mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_9rem_1.4fr_auto]">
+          <input
+            value={room}
+            onChange={(event) => setRoom(event.target.value)}
+            placeholder="Room"
+            list="photo-rooms"
+            maxLength={60}
+            aria-label="Room"
+            className="h-10 min-w-0 rounded-lg border border-line bg-ink-soft px-3 text-sm text-cream outline-none focus:border-gold"
+          />
+          <datalist id="photo-rooms">
+            {ROOMS.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          <select
+            value={wall}
+            onChange={(event) => setWall(event.target.value)}
+            aria-label="Wall"
+            className="h-10 min-w-0 rounded-lg border border-line bg-ink-soft px-2 text-sm text-cream outline-none focus:border-gold"
+          >
+            <option value="">Wall…</option>
+            {WALLS.map(([id, label]) => (
+              <option key={id} value={id}>{label}</option>
+            ))}
+          </select>
           <input
             value={caption}
             onChange={(event) => setCaption(event.target.value)}
-            placeholder="Optional note, e.g. north wall, near the garage"
+            placeholder="Optional note, e.g. behind the tub"
             maxLength={300}
-            className="h-10 flex-1 rounded-lg border border-line bg-ink-soft px-3 text-sm text-cream outline-none focus:border-gold"
+            className="col-span-2 h-10 min-w-0 rounded-lg sm:col-span-1 border border-line bg-ink-soft px-3 text-sm text-cream outline-none focus:border-gold"
           />
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-white hover:bg-gold-bright disabled:opacity-60"
+            className="col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 sm:col-span-1 text-sm font-semibold text-white hover:bg-gold-bright disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
             {busy ? "Uploading and reviewing…" : "Add photo for review"}

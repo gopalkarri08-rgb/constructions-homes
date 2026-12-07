@@ -28,11 +28,14 @@ async function gate(stageSlug) {
   return { viewer };
 }
 
-function reviewPrompt(item, caption) {
+const WALLS = new Set(["north", "east", "south", "west", "ceiling", "floor", "exterior"]);
+
+function reviewPrompt(item, caption, room, wall) {
   const target = item ? `the check "${item.title}"` : "this stage";
   return [
     `Review this site photo for ${target}.`,
     caption ? `The homeowner's note: "${caption}".` : "",
+    room || wall ? `Location: ${[room, wall ? (["north", "east", "south", "west"].includes(wall) ? `${wall} wall` : wall) : ""].filter(Boolean).join(", ")}.` : "",
     "Reply in four short parts with these headings:",
     "What I can see: (plain description of the visible work)",
     "Looks right / worth checking: (compare with the guidance; never say it passes code)",
@@ -51,6 +54,8 @@ export async function POST(request) {
   const subStageSlug = String(form.get("subStageSlug") || "") || null;
   const itemSlug = String(form.get("itemSlug") || "") || null;
   const caption = String(form.get("caption") || "").trim().slice(0, 300) || null;
+  const room = String(form.get("room") || "").trim().slice(0, 60) || null;
+  const wall = WALLS.has(String(form.get("wall") || "")) ? String(form.get("wall")) : null;
   const file = form.get("file");
 
   const access = await gate(stageSlug);
@@ -91,6 +96,8 @@ export async function POST(request) {
       item_slug: itemSlug,
       storage_path: path,
       caption,
+      room,
+      wall,
       ai_status: configured ? "pending" : "off",
     })
     .select("id")
@@ -103,7 +110,7 @@ export async function POST(request) {
   if (configured) {
     const result = await assist({
       context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
-      message: reviewPrompt(item, caption),
+      message: reviewPrompt(item, caption, room, wall),
       image: { base64: bytes.toString("base64"), mediaType: file.type, size: bytes.length },
       kind: "photo",
     });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Camera, CheckCircle2, ClipboardCheck, FileText, Home, Lock, Receipt, Scale, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, CheckCircle2, ClipboardCheck, ScrollText, FileText, Home, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
@@ -342,11 +342,15 @@ export default async function DashboardPage({ searchParams }) {
             <ul className="mt-3 divide-y divide-line">
               {[
                 { href: "/bids", icon: Scale, label: "Compare bids", text: "Upload 2–3 quotes, see the differences" },
+                { href: "/contract", icon: ScrollText, label: "Contract and builder check", text: "License, insurance, and an AI read of the contract" },
+                { href: "/schedule", icon: CalendarDays, label: "Schedule", text: "Planned vs actual dates, late flags" },
+                { href: "/selections", icon: Palette, label: "Selections", text: "Finishes to choose, allowance vs actual" },
                 { href: "/changes", icon: Receipt, label: "Change orders", text: "Running total against your budget" },
                 { href: "/diary", icon: Camera, label: "Photo diary", text: "Site photos with AI review" },
                 { href: "/payments", icon: Wallet, label: "Payments", text: "Draws tied to each stage" },
                 { href: "/inspections", icon: ClipboardCheck, label: "Inspections", text: "Dates and results" },
                 { href: "/report", icon: FileText, label: "Handover report", text: "One PDF, or a link to share" },
+                { href: "/warranty", icon: ShieldCheck, label: "Warranty walkthrough", text: "11-month checklist and reminder", free: true },
               ].map((entry) => {
                 const Icon = entry.icon;
                 return (
@@ -357,7 +361,7 @@ export default async function DashboardPage({ searchParams }) {
                         <span className="block text-sm font-semibold text-cream">{entry.label}</span>
                         <span className="block text-xs text-cream-dim">{entry.text}</span>
                       </span>
-                      {paid ? null : <Lock className="h-3.5 w-3.5 text-cream-dim" aria-hidden />}
+                      {paid || entry.free ? null : <Lock className="h-3.5 w-3.5 text-cream-dim" aria-hidden />}
                     </Link>
                   </li>
                 );

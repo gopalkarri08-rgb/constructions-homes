@@ -7,6 +7,7 @@ export const AI_LIMITS = {
   photo: { day: 30, month: 300, label: "photo reviews" },
   second_opinion: { day: 5, month: 10, label: "detailed second opinions" },
   bid_compare: { day: 3, month: 10, label: "bid comparisons" },
+  contract_review: { day: 3, month: 10, label: "contract reviews" },
 };
 
 const DAY = 24 * 60 * 60 * 1000;
