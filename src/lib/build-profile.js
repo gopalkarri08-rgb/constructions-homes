@@ -241,7 +241,10 @@ export function projectStages(project) {
 
 /** The first stage of this project: where "Before work starts" goes. */
 export function firstStage(project) {
-  return projectStages(project).find((stage) => stage.included)?.slug ?? ALL_STAGES[0];
+  // Anchor to the project's own first stage, so adding an earlier stage back does not move
+  // the "Before work starts" checks (and their ticks) to another stage.
+  const stages = projectStages(project);
+  return stages.find((stage) => stage.included && stage.auto)?.slug ?? stages.find((stage) => stage.included)?.slug ?? ALL_STAGES[0];
 }
 
 export function buildProfile(project) {

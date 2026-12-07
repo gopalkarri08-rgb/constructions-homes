@@ -25,7 +25,7 @@ import { hasPaidAccess } from "@/lib/access";
 import { checkKey } from "@/lib/check-key";
 import { progressFor } from "@/lib/checks";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
-import { projectLine } from "@/lib/project-options";
+import { projectLine, scopeLabels } from "@/lib/project-options";
 import { projectStages, workProfile } from "@/lib/build-profile";
 import StageToggle from "@/components/member/StageToggle";
 import ReportProblem from "@/components/member/ReportProblem";
@@ -78,7 +78,7 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
         initial={checked}
         label={`Mark "${item.title}" as checked`}
       />
-      <details className="group min-w-0 flex-1 rounded-lg open:bg-ink open:ring-1 open:ring-line">
+      <details className="group min-w-0 flex-1 rounded-lg sm:open:bg-ink sm:open:ring-1 sm:open:ring-line">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-panel/60">
           <span className={`text-[0.95rem] font-medium ${checked ? "text-cream-dim line-through decoration-cream/30" : "text-cream"}`}>
             {item.title}
@@ -219,8 +219,13 @@ export default async function StageWorkspace({ guide }) {
             ) : (
               <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-panel px-4 py-3 text-sm text-cream">
                 <span className="min-w-0 flex-1">
-                  This stage is not in your project, so it is hidden from your list and your progress. Add it if the work
-                  turns out to need it.
+                  {entry.changed
+                    ? "You took this stage out of your project, so it is hidden from your list and your progress."
+                    : workProfile(project).build === "renovation"
+                      ? `Your renovation covers ${scopeLabels(project.scope).join(", ").toLowerCase() || "other work"}, which does not usually need this stage, so it is hidden from your list and progress.`
+                      : "This kind of addition does not usually need this stage, so it is hidden from your list and progress."}{" "}
+                  Add it if your work turns out to need it.{" "}
+                  <Link href="/project" className="font-semibold text-gold">Change what your project covers</Link>
                 </span>
                 <StageToggle slug={stage.slug} included={false} />
               </div>
