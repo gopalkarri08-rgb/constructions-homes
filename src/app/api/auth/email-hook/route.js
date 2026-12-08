@@ -10,18 +10,21 @@ export const dynamic = "force-dynamic";
  * secret in SEND_EMAIL_HOOK_SECRET ("v1,whsec_..."); we send the email through Resend.
  */
 function verify(headers, body) {
-  const raw = (process.env.SEND_EMAIL_HOOK_SECRET || "").trim();
+  // One secret per Supabase project; while moving between projects both can be listed, separated by a space.
+  const secrets = (process.env.SEND_EMAIL_HOOK_SECRET || "").split(/\s+/).filter(Boolean);
   const id = headers.get("webhook-id");
   const timestamp = headers.get("webhook-timestamp");
   const signatures = headers.get("webhook-signature") || "";
-  if (!raw || !id || !timestamp) return false;
+  if (!secrets.length || !id || !timestamp) return false;
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const key = Buffer.from(raw.replace(/^v1,/, "").replace(/^whsec_/, ""), "base64");
-  const expected = Buffer.from(crypto.createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest("base64"));
-  return signatures.split(" ").some((part) => {
-    const [version, signature] = part.split(",");
-    const given = Buffer.from(signature || "");
-    return version === "v1" && given.length === expected.length && crypto.timingSafeEqual(given, expected);
+  return secrets.some((raw) => {
+    const key = Buffer.from(raw.replace(/^v1,/, "").replace(/^whsec_/, ""), "base64");
+    const expected = Buffer.from(crypto.createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest("base64"));
+    return signatures.split(" ").some((part) => {
+      const [version, signature] = part.split(",");
+      const given = Buffer.from(signature || "");
+      return version === "v1" && given.length === expected.length && crypto.timingSafeEqual(given, expected);
+    });
   });
 }
 
