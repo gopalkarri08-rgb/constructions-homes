@@ -44,6 +44,7 @@ export default async function CheckoutPage({ searchParams }) {
   const priced = plan && !needsStage ? quote(planId, viewer.memberships, new Date(), stage?.slug) : null;
   const invalid = !plan;
   const choices = publicStages.filter((s) => !isFreeStage(s.slug));
+  const owned = new Set((viewer.memberships ?? []).filter((m) => m.plan === "stage" && m.status === "active" && (!m.expires_at || new Date(m.expires_at) > new Date())).map((m) => m.stage_slug));
 
   return (
     <Container className="py-14 sm:py-20">
@@ -70,6 +71,7 @@ export default async function CheckoutPage({ searchParams }) {
                 <label key={s.slug} className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-ink-soft px-4 py-3 text-cream has-[:checked]:border-gold">
                   <input type="radio" name="stage" value={s.slug} defaultChecked={i === 0} className="accent-gold" />
                   {s.title}
+                  {owned.has(s.slug) ? <span className="ml-auto text-xs text-cream-dim">You have this · adds 3 months</span> : null}
                 </label>
               ))}
             </div>

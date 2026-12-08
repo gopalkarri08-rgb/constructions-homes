@@ -22,7 +22,8 @@ function day(value) {
 async function allUsers(admin) {
   const users = [];
   for (let page = 1; page <= 10; page += 1) {
-    const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(`Could not list accounts: ${error.message}`);
     const batch = data?.users ?? [];
     users.push(...batch);
     if (batch.length < 1000) break;

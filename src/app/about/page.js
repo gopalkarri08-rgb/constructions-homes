@@ -66,7 +66,7 @@ export default function AboutPage() {
         href="/signup"
         className="mt-10 inline-flex h-12 items-center justify-center rounded-lg bg-cream px-6 text-sm font-medium text-ink hover:bg-gold-bright"
       >
-        Get Started
+        Start free
       </Link>
     </Container>
   );

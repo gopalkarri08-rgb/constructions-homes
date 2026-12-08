@@ -9,7 +9,7 @@ export default function NotFound() {
         This page is not part of the guide.
       </h1>
       <p className="mt-5 max-w-md text-base leading-7 text-cream-dim">
-        The construction stages are numbered 1 to 8.
+        The link may be old, or the page may have moved. Start from the stages or your project.
       </p>
       <Link
         href="/"

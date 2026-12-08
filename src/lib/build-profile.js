@@ -313,6 +313,8 @@ export function applies(when, profile) {
   if (when.asbestos && !profile?.asbestos) return false;
   if (when.occupied && !profile?.occupied) return false;
   if (when.production && !profile?.production) return false;
+  if (when.notProduction && profile?.production) return false;
+  if (when.notAdditionType && profile?.additionType && when.notAdditionType.includes(profile.additionType)) return false;
   if (when.additionType && !when.additionType.includes(profile?.additionType)) return false;
   if (when.scopeAny && profile?.build === "renovation" && profile.scope.length && !profile.scope.includes("whole") && !when.scopeAny.some((id) => profile.scope.includes(id))) return false;
   // minZone: the house is surely at least this cold (its zone, or the warmest zone in its state).

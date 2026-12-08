@@ -557,13 +557,15 @@ export default async function DashboardPage({ searchParams }) {
             <p className="font-display text-lg font-bold text-cream">Your records</p>
             <ul className="mt-3 divide-y divide-line">
               {[
-                { href: "/bids", icon: Scale, label: "Compare bids", text: "Upload 2–3 quotes, see the differences" },
-                { href: "/contract", icon: ScrollText, label: "Contract and builder check", text: "License, insurance, and an AI read of the contract" },
+                ...(work.production ? [] : [{ href: "/bids", icon: Scale, label: "Compare bids", text: "Upload 2–3 quotes, see the differences" }]),
+                work.production
+                  ? { href: "/contract", icon: ScrollText, label: "Purchase agreement and builder check", text: "License, warranty, and an AI read of the agreement" }
+                  : { href: "/contract", icon: ScrollText, label: "Contract and builder check", text: "License, insurance, and an AI read of the contract" },
                 { href: "/schedule", icon: CalendarDays, label: "Schedule", text: "Planned vs actual dates, late flags" },
                 { href: "/selections", icon: Palette, label: "Selections", text: "Finishes to choose, allowance vs actual" },
-                { href: "/changes", icon: Receipt, label: "Change orders", text: "Running total against your budget" },
+                { href: "/changes", icon: Receipt, label: work.production ? "Upgrades and changes" : "Change orders", text: "Running total against your budget" },
                 { href: "/diary", icon: Camera, label: "Photo diary", text: "Site photos with AI review" },
-                { href: "/payments", icon: Wallet, label: "Payments", text: "Draws tied to each stage" },
+                { href: "/payments", icon: Wallet, label: "Payments", text: work.production ? "Deposits, upgrade payments and closing" : "Draws tied to each stage" },
                 { href: "/inspections", icon: ClipboardCheck, label: "Inspections", text: "Dates and results" },
                 { href: "/report", icon: FileText, label: "Handover report", text: "One PDF, or a link to share" },
                 { href: "/warranty", icon: ShieldCheck, label: "Warranty walkthrough", text: "11-month checklist and reminder", free: true },
@@ -622,7 +624,7 @@ export default async function DashboardPage({ searchParams }) {
             <ol className="mt-3 space-y-2 text-sm leading-6 text-cream-dim">
               <li>1. Open the stage your builder is working on.</li>
               <li>2. Walk the site, tick each check and add a photo for review.</li>
-              <li>3. Before paying a draw, check Payments for open items.</li>
+              <li>{work.production ? "3. Before the pre-drywall and final walkthroughs, list the open items and bring your inspector." : "3. Before paying a draw, check Payments for open items."}</li>
               <li className="pt-1 text-xs">Tip: add this site to your phone&apos;s home screen (Share → Add to Home Screen on iPhone, menu → Install app on Android). Stages you have opened still load with weak signal.</li>
             </ol>
           </div>

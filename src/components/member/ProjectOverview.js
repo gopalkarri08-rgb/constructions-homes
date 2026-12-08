@@ -40,7 +40,7 @@ export default function ProjectOverview({ data }) {
         <Tile
           label="Checks done"
           value={`${checksDone}/${checksTotal}`}
-          hint={behindDays > 0 ? `Schedule: ${behindDays} days behind` : behindDays === 0 ? "Schedule: on time" : "Add dates on the Schedule page"}
+          hint={behindDays > 0 ? `Schedule: ${behindDays} days behind` : behindDays === 0 ? "Schedule: on time" : `${checksTotal ? Math.round((checksDone / checksTotal) * 100) : 0}% of your checks`}
           href="/schedule"
           tone={behindDays > 0 ? "warn" : null}
         />

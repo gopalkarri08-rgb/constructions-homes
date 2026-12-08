@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TickTitle from "@/components/guide/TickTitle";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -80,9 +81,9 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
       />
       <details className="group min-w-0 flex-1 rounded-lg sm:open:bg-ink sm:open:ring-1 sm:open:ring-line">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-panel/60">
-          <span className={`text-[0.95rem] font-medium ${checked ? "text-cream-dim line-through decoration-cream/30" : "text-cream"}`}>
+          <TickTitle stageSlug={stageSlug} subStageSlug={step.slug} itemSlug={item.slug} initial={checked}>
             {item.title}
-          </span>
+          </TickTitle>
           {photos.length ? (
             <span className="inline-flex shrink-0 items-center gap-1 text-xs text-cream-dim">
               <Camera className="h-3.5 w-3.5" aria-hidden /> {photos.length}

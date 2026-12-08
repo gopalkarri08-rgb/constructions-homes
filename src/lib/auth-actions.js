@@ -1,13 +1,13 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
+import { SITE_URL } from "@/lib/email/send";
 
+// Links in sign-up and reset emails always point at the real site, never at a header a request sent.
 async function origin() {
-  const headerStore = await headers();
-  return headerStore.get("origin") || "http://localhost:3000";
+  return SITE_URL;
 }
 
 function authError(error) {

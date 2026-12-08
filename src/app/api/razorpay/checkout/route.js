@@ -25,6 +25,10 @@ export async function POST(request) {
 
   const payments = paymentsAvailability();
   const razorpay = getRazorpay();
+  // Only one checkout is live at a time. With Dodo switched on, Razorpay takes no new orders.
+  if (payments.provider !== "razorpay") {
+    return NextResponse.json({ error: "This checkout is closed. Use the Pay button on the checkout page." }, { status: 410 });
+  }
   if (!razorpay || !payments.orders) {
     return NextResponse.json({ error: "Payments coming soon." }, { status: 503 });
   }

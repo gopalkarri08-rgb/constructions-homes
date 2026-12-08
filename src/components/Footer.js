@@ -45,7 +45,7 @@ export default function Footer({ user }) {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-6 text-cream-dim">
-              An independent guide for US homeowners building a custom home. We don&apos;t
+              An independent guide for US homeowners building, renovating, adding on or buying new. We don&apos;t
               build houses or sell materials.
             </p>
             {contact ? (

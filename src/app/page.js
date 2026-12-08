@@ -22,9 +22,9 @@ import { paymentsAvailability } from "@/lib/payments-config";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
-  title: "Constructions.homes: check your custom home is built right, stage by stage",
+  title: "Constructions.homes: check your home is built right, stage by stage",
   description:
-    "Stage-by-stage checklists, red flags and questions for US homeowners building a custom home. Know what to look at before it is covered up, and when to hold a payment.",
+    "Stage-by-stage checklists, red flags and questions for US homeowners building, renovating, adding on or buying new. Know what to look at before it is covered up, and when to hold a payment.",
   path: "/",
   absolute: true,
 });
@@ -135,7 +135,7 @@ export default async function Home() {
       <section className="border-b border-line bg-ink-soft">
         <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-24">
           <div>
-            <Badge tone="accent">For US custom homes and major renovations</Badge>
+            <Badge tone="accent">For US new builds, renovations and additions</Badge>
             <h1 className="mt-5 text-balance font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-cream sm:text-6xl">
               Check your house is built right, before the walls close.
             </h1>

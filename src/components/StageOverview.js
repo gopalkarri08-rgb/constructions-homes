@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarClock, ClipboardCheck, HardHat, Lock, PiggyBank } from "lucide-react";
-import { getStageContent } from "@/content";
+import { stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
 import { formatMoney, SELLING } from "@/lib/plans";
@@ -13,7 +13,7 @@ import { Badge, btnPrimary, btnSecondary, card, Eyebrow } from "./ui";
  * inspection and the list of steps. Checklist details stay for entitled users.
  */
 export default function StageOverview({ stage, signedIn, ordersReady, monthlyReady }) {
-  const tree = getStageContent(stage.slug);
+  const tree = stageFor(stage.slug, null);
   const brief = tree.brief;
   const itemCount = tree.subStages.reduce((sum, step) => sum + step.items.length, 0);
   const index = publicStages.findIndex((entry) => entry.slug === stage.slug);

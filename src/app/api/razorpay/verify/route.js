@@ -19,6 +19,9 @@ export async function POST(request) {
   if (!viewer.user) {
     return NextResponse.json({ error: "Log in before confirming a payment." }, { status: 401 });
   }
+  if (paymentsAvailability().provider !== "razorpay") {
+    return NextResponse.json({ error: "This checkout is closed." }, { status: 410 });
+  }
   if (!paymentsAvailability().orders || !getRazorpay()) {
     return NextResponse.json({ error: "Payments coming soon." }, { status: 503 });
   }

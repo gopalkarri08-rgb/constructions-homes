@@ -57,6 +57,37 @@ for (const tree of trees) {
     }
   }
 }
+// Checks that do not fit some owners: buyers from a production builder do not run the lot or
+// hire an owner's rep for the footings; a garage conversion keeps the garage's roof.
+const situational = {
+  "protect-trees": { notProduction: true },
+  "control-erosion": { notProduction: true },
+  "book-the-walk": { notProduction: true },
+  "check-trusses": { notAdditionType: ["garage"] },
+  "check-bracing": { notAdditionType: ["garage"] },
+  "install-underlayment": { notAdditionType: ["garage"] },
+  "install-shingles": { notAdditionType: ["garage"] },
+};
+// Buyers pay at closing, not in draws, so the rough-in check is about seeing the inspection results.
+const buyerVariants = {
+  "hold-the-draw": {
+    title: "See the rough-in inspection results before drywall",
+    what: "You do not pay draws to a production builder, so your leverage is the pre-drywall walkthrough and the inspection record. Rough-ins that failed and were patched are worth knowing about now.",
+    best: "Before your pre-drywall walkthrough, the builder shows you the passed plumbing, electrical and mechanical rough-in inspections, and your own inspector walks the open walls.",
+    minimum: "You see that each required rough inspection passed before insulation goes in.",
+    howToCheck: ["Ask the site manager for the inspection cards or the city's online permit record.", "Bring your inspector to the pre-drywall walkthrough."],
+    redFlags: ["Insulation or drywall is going in before you were offered the pre-drywall walkthrough.", "Nobody can show you whether the rough inspections passed."],
+    questions: ["Can I see the passed rough-in inspections before my pre-drywall walkthrough?"],
+  },
+};
+for (const tree of trees) {
+  for (const step of tree.subStages) {
+    for (const entry of step.items) {
+      if (situational[entry.slug]) entry.when = both(entry.when, situational[entry.slug]);
+      if (buyerVariants[entry.slug]) entry.variants = [...(entry.variants ?? []), { when: { production: true }, set: buyerVariants[entry.slug] }];
+    }
+  }
+}
 const allItemSlugs = new Set();
 
 const briefLists = ["why", "checklist", "redFlags", "questions", "materials", "assistantQuestions"];

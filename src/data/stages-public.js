@@ -73,7 +73,7 @@ export const publicStages = [
   {
     id: 6,
     slug: "drywall",
-    inspection: "Usually no city inspection. Your walkthrough matters",
+    inspection: "Usually no city inspection, so your walkthrough matters",
     costShare: 3.3,
     costUsd: 13962,
     free: false,
@@ -85,7 +85,7 @@ export const publicStages = [
   {
     id: 7,
     slug: "interior-finishes",
-    inspection: "No city inspection. Quality is on you",
+    inspection: "No city inspection, so quality is up to you",
     costShare: 19.3,
     costUsd: 82437,
     free: false,
