@@ -12,6 +12,7 @@ const PUBLIC_LINKS = [
   { href: "/stages", label: "Stages" },
   { href: "/before-you-sign", label: "Free checklist" },
   { href: "/guides", label: "Guides" },
+  { href: "/blog", label: "Blog" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
 ];
@@ -33,6 +34,7 @@ const MORE_LINKS = [
   { href: "/inspections", label: "Inspections" },
   { href: "/report", label: "Handover report" },
   { href: "/warranty", label: "Warranty walkthrough" },
+  { href: "/blog", label: "Blog" },
   { href: "/account", label: "Account" },
 ];
 

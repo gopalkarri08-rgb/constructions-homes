@@ -1,11 +1,12 @@
 import { guides } from "@/content/guides";
+import { posts } from "@/content/blog";
 import { publicStages } from "@/data/stages-public";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://constructions.homes").replace(/\/$/, "");
 
 export default function sitemap() {
   const now = new Date();
-  const pages = ["", "/stages", "/before-you-sign", "/pricing", "/guides", "/about", "/terms", "/privacy", "/refunds"].map((path) => ({
+  const pages = ["", "/stages", "/before-you-sign", "/pricing", "/guides", "/blog", "/about", "/terms", "/privacy", "/refunds"].map((path) => ({
     url: `${SITE}${path}`,
     lastModified: now,
     changeFrequency: "weekly",
@@ -23,5 +24,11 @@ export default function sitemap() {
     changeFrequency: "monthly",
     priority: 0.7,
   }));
-  return [...pages, ...stages, ...articles];
+  const blog = posts.map((post) => ({
+    url: `${SITE}/blog/${post.slug}`,
+    lastModified: new Date(post.updated || post.date),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+  return [...pages, ...stages, ...articles, ...blog];
 }

@@ -11,6 +11,7 @@ const columns = [
       { href: "/stage/framing", label: "Framing (free)" },
       { href: "/before-you-sign", label: "Before you sign (free)" },
       { href: "/guides", label: "Guides" },
+      { href: "/blog", label: "Blog" },
     ],
   },
   {
