@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   requestPasswordReset,
   signIn,
@@ -27,11 +27,21 @@ function Notice({ state }) {
 
 function GoogleButton({ nextPath }) {
   const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+
+  // Coming back with the browser's Back button restores the page from cache; clear the spinner then.
+  useEffect(() => {
+    const reset = (event) => event.persisted && setPending(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
 
   async function onClick() {
     setMessage("");
+    setPending(true);
     const supabase = createBrowserSupabase();
     if (!supabase) {
+      setPending(false);
       setMessage("Accounts are not configured yet.");
       return;
     }
@@ -43,7 +53,8 @@ function GoogleButton({ nextPath }) {
       },
     });
 
-    if (!error) return;
+    if (!error) return; // The browser is now going to Google; keep the spinner until it leaves.
+    setPending(false);
     if (/provider|not enabled|unsupported/i.test(error.message || "")) {
       setMessage("Google sign-in is not turned on yet. Use email and password for now.");
       return;
@@ -56,9 +67,18 @@ function GoogleButton({ nextPath }) {
       <button
         type="button"
         onClick={onClick}
-        className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-line text-sm text-cream hover:border-gold/40"
+        disabled={pending}
+        aria-busy={pending}
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-line text-sm text-cream hover:border-gold/40 disabled:opacity-70"
       >
-        Continue with Google
+        {pending ? (
+          <>
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-cream/30 border-t-gold" aria-hidden />
+            Opening Google…
+          </>
+        ) : (
+          "Continue with Google"
+        )}
       </button>
       {message ? (
         <p role="alert" className="mt-3 text-sm leading-relaxed text-[#991b1b]">
