@@ -2,6 +2,10 @@ import { customHomePost } from "./build-a-custom-home";
 import { kitchenRemodelPost } from "./kitchen-remodel";
 import { homeAdditionPost } from "./home-addition";
 import { builderBuyerPost } from "./buying-from-a-builder";
+import { bathroomRemodelPost } from "./bathroom-remodel";
+import { basementPost } from "./basement-finish";
+import { builderDisappearsPost } from "./builder-disappears";
+import { contractTypesPost } from "./fixed-price-vs-cost-plus";
 
 /**
  * Long-form blog posts. Each post is data: blocks render in components/blog/BlogBody.
@@ -14,9 +18,19 @@ export const BLOG_CATEGORIES = [
   { id: "buyer", label: "Buying from a builder" },
   { id: "renovation", label: "Renovating" },
   { id: "addition", label: "Adding on" },
+  { id: "money", label: "Contracts and money" },
 ];
 
-export const posts = [customHomePost, builderBuyerPost, kitchenRemodelPost, homeAdditionPost]
+export const posts = [
+  customHomePost,
+  builderBuyerPost,
+  kitchenRemodelPost,
+  homeAdditionPost,
+  bathroomRemodelPost,
+  basementPost,
+  builderDisappearsPost,
+  contractTypesPost,
+]
   .map((post) => ({ ...post, readMinutes: readMinutes(post) }))
   .sort((a, b) => b.date.localeCompare(a.date));
 
