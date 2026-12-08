@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /** Starts a Dodo hosted checkout and sends the browser there. */
-export default function DodoPayButton({ plan, label }) {
+export default function DodoPayButton({ plan, stageSlug, label }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -13,7 +13,7 @@ export default function DodoPayButton({ plan, label }) {
     const response = await fetch("/api/dodo/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan }),
+      body: JSON.stringify({ plan, stageSlug }),
     }).catch(() => null);
     const data = response ? await response.json().catch(() => ({})) : {};
     if (!response?.ok || !data.url) {

@@ -3,34 +3,27 @@ import PlanCards from "@/components/PlanCards";
 import { SectionTitle } from "@/components/ui";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { passForProject } from "@/lib/plans";
-import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
   title: "Pricing",
-  description: "One payment for your project: $79 buying from a builder, $99 renovation, $149 addition, $299 new custom home. 7-day money-back guarantee.",
+  description: "One stage for $39 or all stages for $199. One-time payments, 7-day money-back guarantee.",
   path: "/pricing",
 });
 
 export default async function PricingPage() {
   const viewer = await getViewer();
   const payments = paymentsAvailability();
-  const { project } = viewer.user ? await getProject(viewer.user.id) : { project: null };
   return (
     <Container className="py-14 sm:py-20">
       <SectionTitle
         eyebrow="Pricing"
-        title="One payment for your project. Less than one inspection visit."
-        lede="Pick the pass for what you are doing. Start free if you want to look around first."
+        title="Pay for one stage, or open them all."
+        lede="Start with the stage you are in now and add the next when you get there, or open every stage at once. Framing is free to try."
         center
       />
       <div className="mt-12">
-        <PlanCards
-          signedIn={Boolean(viewer.user)}
-          ordersReady={payments.orders}
-          recommended={project?.construction_type ? passForProject(project.construction_type) : null}
-        />
+        <PlanCards signedIn={Boolean(viewer.user)} ordersReady={payments.orders} />
       </div>
     </Container>
   );

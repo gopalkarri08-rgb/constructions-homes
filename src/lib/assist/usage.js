@@ -19,6 +19,8 @@ export const PASS_ALLOWANCE = {
   renovation: { chat: 500, photo: 200, second_opinion: 10, bid_compare: 3, contract_review: 3 },
   addition: { chat: 800, photo: 300, second_opinion: 15, bid_compare: 5, contract_review: 5 },
   full_pass: { chat: 1500, photo: 500, second_opinion: 25, bid_compare: 5, contract_review: 5 },
+  // Per live single stage; several stages add up.
+  stage: { chat: 150, photo: 60, second_opinion: 3, bid_compare: 1, contract_review: 1 },
 };
 const RANK = { buyer: 1, renovation: 2, addition: 3, full_pass: 4, monthly: 4 };
 
@@ -31,6 +33,11 @@ async function currentPass(supabase, userId) {
   );
   const pass = live.filter((m) => RANK[m.plan]).sort((a, b) => RANK[b.plan] - RANK[a.plan])[0];
   if (pass) return { plan: pass.plan === "monthly" ? "full_pass" : pass.plan, since: Date.parse(pass.starts_at) || now - 365 * DAY_MS };
+  const stages = live.filter((m) => m.plan === "stage");
+  if (stages.length) {
+    const since = Math.min(...stages.map((m) => Date.parse(m.starts_at) || now - 90 * DAY_MS));
+    return { plan: "stage", since, times: stages.length };
+  }
   if (live.length) return { plan: "full_pass", since: now - 30 * DAY_MS };
   return null;
 }
@@ -54,7 +61,7 @@ export async function checkAiLimit(userId, kind) {
   if (!limit || !isSupabaseConfigured()) return { ok: true };
   const supabase = await createClient();
   const pass = await currentPass(supabase, userId);
-  const allowance = pass ? PASS_ALLOWANCE[pass.plan]?.[kind] : null;
+  const allowance = pass ? (PASS_ALLOWANCE[pass.plan]?.[kind] ?? 0) * (pass.times || 1) || null : null;
   const [day, total] = await Promise.all([
     countSince(supabase, userId, kind, DAY),
     allowance ? countSince(supabase, userId, kind, Date.now() - pass.since) : Promise.resolve(0),
@@ -65,7 +72,7 @@ export async function checkAiLimit(userId, kind) {
   if (allowance && total >= allowance) {
     return {
       ok: false,
-      message: `You have used the ${allowance} ${limit.label} included in your pass. Reply to your welcome email or use the contact page if you need more.`,
+      message: `You have used the ${allowance} ${limit.label} included in your plan. Reply to your welcome email or use the contact page if you need more.`,
     };
   }
   return { ok: true };
@@ -82,7 +89,8 @@ export async function aiUsageSummary(userId) {
   if (!userId || !isSupabaseConfigured()) return null;
   const supabase = await createClient();
   const pass = await currentPass(supabase, userId);
-  const allowance = PASS_ALLOWANCE[pass?.plan] ?? PASS_ALLOWANCE.full_pass;
+  const base = PASS_ALLOWANCE[pass?.plan] ?? PASS_ALLOWANCE.full_pass;
+  const allowance = Object.fromEntries(Object.entries(base).map(([k, v]) => [k, v * (pass?.times || 1)]));
   const since = pass ? Date.now() - pass.since : 30 * DAY;
   const kinds = Object.keys(AI_LIMITS);
   const counts = await Promise.all(kinds.map((kind) => countSince(supabase, userId, kind, since)));

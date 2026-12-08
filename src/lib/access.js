@@ -36,19 +36,19 @@ function isLive(membership, now) {
 }
 
 function coversPlan(membership, slug) {
-  // Every pass (and the legacy monthly plan) opens every stage; the legacy stage plan opens one.
+  // One stage opens its own stage; every other plan opens all stages.
   if (membership.plan === "stage") return membership.stage_slug === slug;
   return true;
 }
 
 const PLAN_NAMES = {
-  full_pass: "New custom home pass",
-  addition: "Addition pass",
-  renovation: "Renovation pass",
-  buyer: "Buying-from-a-builder pass",
+  full_pass: "All stages",
+  addition: "Addition pass (older plan)",
+  renovation: "Renovation pass (older plan)",
+  buyer: "Buying-from-a-builder pass (older plan)",
   extension: "Extra month",
-  monthly: "Monthly",
-  stage: "Stage-wise",
+  monthly: "Monthly (older plan)",
+  stage: "One stage",
 };
 
 export function planName(plan) {

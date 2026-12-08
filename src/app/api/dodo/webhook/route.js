@@ -33,6 +33,7 @@ export async function POST(request) {
       await grantFixedTerm({
         userId: checkout.user_id,
         plan: checkout.plan,
+        stageSlug: checkout.stage_slug || null,
         paymentId: data.payment_id,
         orderId: checkout.id,
         amount: Number(data.total_amount),

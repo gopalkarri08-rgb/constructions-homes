@@ -8,11 +8,9 @@ import crypto from "crypto";
  * price the server sets to the difference between passes.
  */
 const PRODUCT_ENV = {
-  buyer: "DODO_PRODUCT_BUYER",
-  renovation: "DODO_PRODUCT_RENOVATION",
-  addition: "DODO_PRODUCT_ADDITION",
-  full_pass: "DODO_PRODUCT_NEW_HOME",
-  extension: "DODO_PRODUCT_EXTENSION",
+  stage: "DODO_PRODUCT_ONE_STAGE",
+  full_pass: "DODO_PRODUCT_ALL_STAGES",
+  extension: "DODO_PRODUCT_EXTRA_MONTH",
   upgrade: "DODO_PRODUCT_UPGRADE",
 };
 

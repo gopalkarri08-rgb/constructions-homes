@@ -58,7 +58,7 @@ export default async function CustomersPage({ searchParams }) {
       admin.from("draws").select("amount_usd, status").eq("user_id", chosen.id),
     ]);
     // Refund check for the newest pass or extension: days since it started, AI reviews since then, stages with ticks.
-    const latest = (memberships.data ?? []).find((m) => (isPassId(m.plan) || m.plan === "extension") && m.status !== "expired");
+    const latest = (memberships.data ?? []).find((m) => (isPassId(m.plan) || m.plan === "extension" || m.plan === "stage") && m.status !== "expired");
     let refund = null;
     if (latest) {
       const since = latest.starts_at || latest.created_at;
@@ -73,7 +73,7 @@ export default async function CustomersPage({ searchParams }) {
       const checks = [
         { label: `Asked within ${REFUND.days} days`, value: `${days} day${days === 1 ? "" : "s"} since paying`, ok: days <= REFUND.days },
         { label: `No more than ${maxAi} AI reviews`, value: `${ai} used`, ok: ai <= maxAi },
-        ...(latest.plan === "extension" ? [] : [{ label: `Checks in no more than ${REFUND.maxStages} stages`, value: `${stages} stage${stages === 1 ? "" : "s"}`, ok: stages <= REFUND.maxStages }]),
+        ...(latest.plan === "extension" || latest.plan === "stage" ? [] : [{ label: `Checks in no more than ${REFUND.maxStages} stages`, value: `${stages} stage${stages === 1 ? "" : "s"}`, ok: stages <= REFUND.maxStages }]),
       ];
       refund = { plan: latest.plan, checks, eligible: checks.every((c) => c.ok) };
     }
@@ -190,7 +190,7 @@ export default async function CustomersPage({ searchParams }) {
                   ))}
                 </ul>
                 <p className={`mt-3 text-sm font-semibold ${detail.refund.eligible ? "text-[#15803d]" : "text-[#b91c1c]"}`}>
-                  {detail.refund.eligible ? "Qualifies for a full refund. Refund it in Dodo; the pass ends automatically." : "Does not qualify under the guarantee."}
+                  {detail.refund.eligible ? "Qualifies for a full refund. Refund it in Dodo; access ends automatically." : "Does not qualify under the guarantee."}
                 </p>
               </section>
             ) : null}
@@ -214,7 +214,7 @@ export default async function CustomersPage({ searchParams }) {
                   </select>
                 </label>
                 <ConfirmSubmit
-                  message={`Give ${chosen.email} all-stage access (new custom home pass), or extend their pass?`}
+                  message={`Give ${chosen.email} All stages access, or extend it?`}
                   className="h-10 rounded-lg bg-gold px-4 text-sm font-semibold text-white"
                 >
                   Give or extend access

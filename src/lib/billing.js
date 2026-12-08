@@ -139,8 +139,8 @@ export async function grantFixedTerm({
     if (error) throw error;
   }
   if (isPassId(plan)) {
-    // An upgrade replaces the smaller pass, so the old one ends now.
-    const smaller = live.filter((row) => isPassId(row.plan) && row.plan !== plan).map((row) => row.id);
+    // All stages replaces single stages and older passes, so those end now.
+    const smaller = live.filter((row) => (isPassId(row.plan) && row.plan !== plan) || row.plan === "stage").map((row) => row.id);
     if (smaller.length) await admin.from("memberships").update({ status: "expired", expires_at: now.toISOString() }).in("id", smaller);
   }
 

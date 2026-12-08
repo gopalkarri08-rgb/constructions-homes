@@ -110,7 +110,7 @@ const faqs = [
   },
   {
     q: "How much does it cost, and can I get my money back?",
-    a: "One payment for your project: $79 if you are buying from a builder, $99 for a renovation, $149 for an addition, $299 for a new custom home. Nothing renews. Every pass has a 7-day money-back guarantee, as long as you have used no more than 2 AI reviews and ticked off checks in no more than 2 stages.",
+    a: "One stage is $39 for 3 months: buy the stage you are in now, and the next when you get there. All stages is $199 for 18 months, and any stages you already bought come off that price. Both are one-time payments; nothing renews. There is a 7-day money-back guarantee, as long as you have used no more than 2 AI reviews (and, for All stages, ticked off checks in no more than 2 stages).",
   },
 ];
 
@@ -370,7 +370,7 @@ export default async function Home() {
             center
           />
           <div className="mt-12">
-            <PlanCards signedIn={signedIn} ordersReady={payments.orders} monthlyReady={payments.monthly} />
+            <PlanCards signedIn={signedIn} ordersReady={payments.orders} />
           </div>
         </Container>
       </section>

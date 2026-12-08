@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, CalendarClock, ClipboardCheck, HardHat, Lock, Pi
 import { getStageContent } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
+import { formatMoney, SELLING } from "@/lib/plans";
 import Container from "./Container";
 import PlanCards from "./PlanCards";
 import { Badge, btnPrimary, btnSecondary, card, Eyebrow } from "./ui";
@@ -124,8 +125,14 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
                 <p className="mt-2 text-sm leading-6 text-cream-dim">
                   Best practice, the minimum to accept, how to check each item, red flags and questions for your builder.
                 </p>
-                <a href="#plans" className={`${btnPrimary} mt-5 w-full`}>
-                  See plans
+                <Link
+                  href={signedIn ? `/checkout?plan=stage&stage=${stage.slug}` : `/signup?next=${encodeURIComponent(`/checkout?plan=stage&stage=${stage.slug}`)}`}
+                  className={`${btnPrimary} mt-5 w-full`}
+                >
+                  Get this stage · {formatMoney(SELLING.stage.price)}
+                </Link>
+                <a href="#plans" className="mt-3 block text-center text-sm font-semibold text-gold">
+                  Or open all stages for {formatMoney(SELLING.full_pass.price)}
                 </a>
                 {signedIn ? null : (
                   <Link href="/stage/framing" className={`${btnSecondary} mt-3 w-full`}>
@@ -155,7 +162,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
           <Container className="py-14">
             <h2 className="font-display text-3xl font-bold text-cream">Plans</h2>
             <div className="mt-8">
-              <PlanCards signedIn={signedIn} ordersReady={ordersReady} monthlyReady={monthlyReady} showFree={false} />
+              <PlanCards signedIn={signedIn} ordersReady={ordersReady} showFree={false} stage={{ slug: stage.slug, title: stage.title }} />
             </div>
           </Container>
         </section>

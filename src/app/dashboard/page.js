@@ -12,7 +12,7 @@ import { checkKey } from "@/lib/check-key";
 import { aiUsageSummary } from "@/lib/assist/usage";
 import { getAllProgressData, progressFor } from "@/lib/checks";
 import { pageMeta } from "@/lib/meta";
-import { formatMoney, formatWhen, passForProject, PLANS, quote, REFUND_SHORT } from "@/lib/plans";
+import { formatMoney, formatWhen, PLANS, quote, REFUND_SHORT } from "@/lib/plans";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
 import { projectStages, workProfile } from "@/lib/build-profile";
@@ -99,9 +99,10 @@ export default async function DashboardPage({ searchParams }) {
     yours[0] ??
     stages[0];
   const pageLabel = work.build === "new" ? "My build" : "My project";
-  // The pass that fits this project, and what it costs this member now (full price or upgrade).
-  const fitPass = project ? passForProject(project.construction_type) : "full_pass";
+  // What All stages costs this member now (less any single stages they have open).
+  const fitPass = "full_pass";
   const fitQuote = quote(fitPass, viewer.memberships);
+  const openStages = (viewer.memberships ?? []).filter((m) => m.plan === "stage" && membershipCoversStage([m], m.stage_slug)).length;
 
   // One view of the whole project: progress, money, what is due and what needs attention.
   let overview = null;
@@ -219,27 +220,30 @@ export default async function DashboardPage({ searchParams }) {
               <>
                 <Badge>Free account</Badge>
                 <span>Framing is open.</span>
+                <Link href="/checkout?plan=stage" className="font-semibold text-gold">
+                  One stage {formatMoney(PLANS.stage.price)}
+                </Link>
                 <Link href={`/checkout?plan=${fitPass}`} className="font-semibold text-gold">
-                  Get the {PLANS[fitPass].name} pass for {formatMoney(PLANS[fitPass].price)}
+                  All stages {formatMoney(PLANS[fitPass].price)}
                 </Link>
               </>
             )}
           </div>
-          {paid && fitQuote.ok && fitQuote.credit ? (
+          {paid && openStages && fitQuote.ok ? (
             <p className="mt-4 rounded-lg border border-gold/40 bg-panel px-4 py-3 text-sm text-cream">
-              Your project is now {{ full_pass: "a new custom home", addition: "an addition", renovation: "a renovation", buyer: "a home bought from a builder" }[fitPass]}, which is a bigger
-              job than your {PLANS[fitQuote.from].name} pass is sized for. Everything stays open;{" "}
+              You have {openStages === 1 ? "one stage" : `${openStages} stages`} open. When you reach the next one,{" "}
+              <Link href="/checkout?plan=stage" className="font-semibold text-gold">buy it for {formatMoney(PLANS.stage.price)}</Link>, or{" "}
               <Link href={`/checkout?plan=${fitPass}`} className="font-semibold text-gold">
-                upgrade for {formatMoney(fitQuote.amount)}
+                open every stage for {formatMoney(fitQuote.amount)}
               </Link>{" "}
-              to get the longer access and larger AI allowance.
+              (the stages you have come off the price).
             </p>
           ) : null}
           {params.paid ? (
             <p className="mt-4 rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 px-4 py-3 text-sm text-cream">
               {paid
-                ? "Payment confirmed. Your pass is on and every stage is open."
-                : "Payment received. Your pass turns on within a minute; refresh this page if it has not."}
+                ? "Payment confirmed. Your access is on."
+                : "Payment received. Access turns on within a minute; refresh this page if it has not."}
             </p>
           ) : null}
         </Container>
@@ -582,18 +586,21 @@ export default async function DashboardPage({ searchParams }) {
           </div>
           {!paid ? (
             <div className={`${card} p-5`}>
-              <p className="font-display text-lg font-bold text-cream">{PLANS[fitPass].name} pass</p>
-              <p className="mt-1 font-display text-3xl font-extrabold text-cream">{formatMoney(PLANS[fitPass].price)}</p>
-              <p className="mt-2 text-sm leading-6 text-cream-dim">
-                One payment, {PLANS[fitPass].cadence} of access. {PLANS[fitPass].summary} {REFUND_SHORT} (conditions apply).
+              <p className="font-display text-lg font-bold text-cream">Open the full checklists</p>
+              <p className="mt-2 text-sm leading-6 text-cream">
+                <span className="font-semibold">One stage, {formatMoney(PLANS.stage.price)}</span> for {PLANS.stage.cadence}: the stage you are in now.
               </p>
-              <Link href={`/checkout?plan=${fitPass}`} className={`${btnPrimary} mt-4 w-full`}>Get this pass</Link>
-              <Link href="/pricing" className="mt-2 block text-center text-sm text-gold">Compare passes</Link>
+              <p className="mt-1 text-sm leading-6 text-cream">
+                <span className="font-semibold">All stages, {formatMoney(PLANS[fitPass].price)}</span> for {PLANS[fitPass].cadence}: everything, start to handover.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-cream-dim">One-time payments. {REFUND_SHORT} (conditions apply).</p>
+              <Link href={`/checkout?plan=${fitPass}`} className={`${btnPrimary} mt-4 w-full`}>Get All stages</Link>
+              <Link href="/checkout?plan=stage" className="mt-2 block text-center text-sm font-semibold text-gold">Or buy one stage</Link>
             </div>
           ) : null}
           {usage ? (
             <div className={`${card} p-5`}>
-              <p className="font-display text-lg font-bold text-cream">AI included in your pass</p>
+              <p className="font-display text-lg font-bold text-cream">AI included in your plan</p>
               <ul className="mt-3 space-y-3">
                 {usage.map((row) => (
                   <li key={row.kind}>
@@ -605,7 +612,7 @@ export default async function DashboardPage({ searchParams }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs leading-5 text-cream-dim">Counted from the day your pass started. Daily caps: 30 photo reviews, 60 questions, 5 second opinions, 3 bid comparisons, 3 contract reviews.</p>
+              <p className="mt-3 text-xs leading-5 text-cream-dim">Counted from the day your plan started. Daily caps: 30 photo reviews, 60 questions, 5 second opinions, 3 bid comparisons, 3 contract reviews.</p>
             </div>
           ) : null}
           <div className={`${card} p-5`}>
