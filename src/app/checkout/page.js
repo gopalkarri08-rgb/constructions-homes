@@ -6,7 +6,7 @@ import DodoPayButton from "@/components/DodoPayButton";
 import { getPublicStage } from "@/data/stages-public";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
-import { formatMoney, isPlanId, PLANS, quote } from "@/lib/plans";
+import { formatMoney, isPlanId, PLANS, quote, REFUND_CONDITIONS, REFUND_SHORT } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
@@ -93,8 +93,9 @@ export default async function CheckoutPage({ searchParams }) {
               )}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-cream-dim">
-              A secure payment window opens next. Your pass turns on as soon as the payment is confirmed. 14-day
-              money-back guarantee.
+              A secure payment window opens next. Your pass turns on as soon as the payment is confirmed. {REFUND_SHORT}:{" "}
+              {REFUND_CONDITIONS}{" "}
+              <Link href="/refunds" className="font-semibold text-gold">Refund policy</Link>
             </p>
           </>
         )}

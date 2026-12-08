@@ -6,6 +6,7 @@ import { card, Eyebrow } from "@/components/ui";
 import { isAdmin } from "@/lib/admin";
 import { endAccess, grantAccess } from "@/lib/admin-actions";
 import { planName } from "@/lib/access";
+import { isPassId, REFUND } from "@/lib/plans";
 import { projectStages } from "@/lib/build-profile";
 import { buildTypeLabel, projectLine } from "@/lib/project-options";
 import { getViewer } from "@/lib/session";
@@ -56,6 +57,26 @@ export default async function CustomersPage({ searchParams }) {
       admin.from("content_reports").select("stage_slug, item_slug, message, created_at").eq("user_id", chosen.id).order("created_at", { ascending: false }).limit(10),
       admin.from("draws").select("amount_usd, status").eq("user_id", chosen.id),
     ]);
+    // Refund check for the newest pass or extension: days since it started, AI reviews since then, stages with ticks.
+    const latest = (memberships.data ?? []).find((m) => (isPassId(m.plan) || m.plan === "extension") && m.status !== "expired");
+    let refund = null;
+    if (latest) {
+      const since = latest.starts_at || latest.created_at;
+      const [aiSince, tickedStages] = await Promise.all([
+        admin.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", chosen.id).gte("created_at", since),
+        admin.from("user_item_checks").select("stage_slug").eq("user_id", chosen.id).eq("checked", true),
+      ]);
+      const days = Math.floor((Date.now() - new Date(latest.created_at).getTime()) / 86_400_000);
+      const ai = aiSince.count ?? 0;
+      const stages = new Set((tickedStages.data ?? []).map((row) => row.stage_slug)).size;
+      const maxAi = latest.plan === "extension" ? 0 : REFUND.maxAiReviews;
+      const checks = [
+        { label: `Asked within ${REFUND.days} days`, value: `${days} day${days === 1 ? "" : "s"} since paying`, ok: days <= REFUND.days },
+        { label: `No more than ${maxAi} AI reviews`, value: `${ai} used`, ok: ai <= maxAi },
+        ...(latest.plan === "extension" ? [] : [{ label: `Checks in no more than ${REFUND.maxStages} stages`, value: `${stages} stage${stages === 1 ? "" : "s"}`, ok: stages <= REFUND.maxStages }]),
+      ];
+      refund = { plan: latest.plan, checks, eligible: checks.every((c) => c.ok) };
+    }
     const usageByKind = (usage.data ?? []).reduce((acc, row) => ({ ...acc, [row.kind]: (acc[row.kind] || 0) + 1 }), {});
     const paid = (draws.data ?? []).filter((d) => d.status === "paid").reduce((sum, d) => sum + Number(d.amount_usd || 0), 0);
     detail = {
@@ -68,6 +89,7 @@ export default async function CustomersPage({ searchParams }) {
       reports: reports.data ?? [],
       paid,
       draws: draws.data?.length ?? 0,
+      refund,
     };
   }
 
@@ -156,6 +178,22 @@ export default async function CustomersPage({ searchParams }) {
             ) : null}
           </div>
           <aside className="space-y-6">
+            {detail.refund ? (
+              <section className={`${card} p-5`}>
+                <p className="font-semibold text-cream">Refund check · {planName(detail.refund.plan)}</p>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {detail.refund.checks.map((c) => (
+                    <li key={c.label} className="flex justify-between gap-3">
+                      <span className="text-cream-dim">{c.ok ? "✓" : "✗"} {c.label}</span>
+                      <span className={c.ok ? "text-[#15803d]" : "text-[#b91c1c]"}>{c.value}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className={`mt-3 text-sm font-semibold ${detail.refund.eligible ? "text-[#15803d]" : "text-[#b91c1c]"}`}>
+                  {detail.refund.eligible ? "Qualifies for a full refund. Refund it in Dodo; the pass ends automatically." : "Does not qualify under the guarantee."}
+                </p>
+              </section>
+            ) : null}
             <section className={`${card} p-5`}>
               <p className="font-semibold text-cream">Plans</p>
               <ul className="mt-2 space-y-2 text-sm">

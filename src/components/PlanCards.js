@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
-import { EXTENSION, formatMoney, PASSES } from "@/lib/plans";
+import { EXTENSION, formatMoney, PASSES, REFUND_CONDITIONS, REFUND_SHORT } from "@/lib/plans";
 
 const EVERY_PASS = [
   "Every stage and check, shaped to your project",
@@ -116,7 +116,10 @@ export default function PlanCards({ signedIn = false, ordersReady = false, recom
 
       <p className="mx-auto flex max-w-2xl items-start justify-center gap-2 text-center text-sm leading-6 text-cream-dim">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" aria-hidden />
-        14-day money-back guarantee on every pass. One-time payments, no subscription, nothing renews.
+        <span>
+          {REFUND_SHORT} on every pass. {REFUND_CONDITIONS}{" "}
+          <Link href="/refunds" className="font-semibold text-gold">Refund policy</Link>. One-time payments, nothing renews.
+        </span>
       </p>
     </div>
   );

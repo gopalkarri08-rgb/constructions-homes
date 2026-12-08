@@ -34,7 +34,7 @@ export default function TermsPage() {
         {
           heading: "Plans and payment",
           paragraphs: [
-            "Paid plans give access for the period described at purchase. Monthly plans renew until cancelled. Prices are in US dollars. AI features have fair-use daily and monthly limits shown in your account. Refunds follow our Refund Policy.",
+            "Paid plans give access for the period described at purchase. Monthly plans renew until cancelled. Prices are in US dollars. AI features have fair-use daily and monthly limits shown in your account. Every pass has a 7-day money-back guarantee with conditions (no more than 2 AI reviews used and checks ticked in no more than 2 stages); see the Refund Policy for the full terms.",
           ],
         },
         {

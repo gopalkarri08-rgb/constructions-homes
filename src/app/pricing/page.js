@@ -9,7 +9,7 @@ import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
   title: "Pricing",
-  description: "One payment for your project: $79 buying from a builder, $99 renovation, $149 addition, $299 new custom home. 14-day money-back guarantee.",
+  description: "One payment for your project: $79 buying from a builder, $99 renovation, $149 addition, $299 new custom home. 7-day money-back guarantee.",
   path: "/pricing",
 });
 

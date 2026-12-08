@@ -110,7 +110,7 @@ const faqs = [
   },
   {
     q: "How much does it cost, and can I get my money back?",
-    a: "One payment for your project: $79 if you are buying from a builder, $99 for a renovation, $149 for an addition, $299 for a new custom home. Nothing renews. Every pass has a 14-day money-back guarantee.",
+    a: "One payment for your project: $79 if you are buying from a builder, $99 for a renovation, $149 for an addition, $299 for a new custom home. Nothing renews. Every pass has a 7-day money-back guarantee, as long as you have used no more than 2 AI reviews and ticked off checks in no more than 2 stages.",
   },
 ];
 

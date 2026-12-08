@@ -1,7 +1,7 @@
 import LegalPage from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 import { pageMeta } from "@/lib/meta";
-import { PLANS } from "@/lib/plans";
+import { PLANS, REFUND } from "@/lib/plans";
 
 export const metadata = pageMeta({ title: "Refund Policy", description: "Refunds and cancellations for Constructions.homes plans.", path: "/refunds" });
 
@@ -12,10 +12,14 @@ export default function RefundsPage() {
       intro={`We want ${LEGAL.operator} to be worth what you paid. If it is not, this is how refunds work.`}
       sections={[
         {
-          heading: "14-day money-back guarantee on every pass",
+          heading: `${REFUND.days}-day money-back guarantee on every pass`,
           paragraphs: [
-            `Every pass (${["buyer", "renovation", "addition", "full_pass"].map((id) => `${PLANS[id].name} $${PLANS[id].price}`).join(", ")}) is a one-time payment. If it is not useful, ask within 14 days of purchase and we refund it in full, no questions asked. After 14 days passes are not refundable, but your access continues for the full period you bought.`,
-            `An upgrade is refundable within 14 days of the upgrade, for the amount you paid for it. An extra month (${"$"}${PLANS.extension.price}) is refundable within 14 days if you have not used any AI reviews since buying it.`,
+            `Every pass (${["buyer", "renovation", "addition", "full_pass"].map((id) => `${PLANS[id].name} $${PLANS[id].price}`).join(", ")}) is a one-time payment. If it is not right for you, we refund it in full when all of these are true:`,
+            `1. You ask within ${REFUND.days} days of paying.`,
+            `2. You have used no more than ${REFUND.maxAiReviews} AI reviews (contract, bid, document or photo reviews) on that pass.`,
+            `3. You have ticked off checks in no more than ${REFUND.maxStages} stages of your project.`,
+            `These conditions are there because the guide and the AI reviews are delivered the moment you pay. They let you try it properly while stopping anyone from using the whole guide and then asking for their money back. After ${REFUND.days} days, or once any condition is no longer met, the pass is not refundable, but your access continues for the full period you bought.`,
+            `An upgrade is refundable within ${REFUND.days} days of the upgrade, for the amount you paid for it, on the same conditions counted from the upgrade. An extra month (${"$"}${PLANS.extension.price}) is refundable within ${REFUND.days} days if you have not used any AI reviews since buying it.`,
           ],
         },
         {
@@ -27,7 +31,7 @@ export default function RefundsPage() {
         {
           heading: "How to ask",
           paragraphs: [
-            "Email us from the address on your account with the plan and date of purchase. Refunds go back to the original payment method, usually within 5–10 business days depending on your bank.",
+            "Email us from the address on your account with the plan and date of purchase. We check the conditions above from your account and reply within two business days. Refunds go back to the original payment method, usually within 5–10 business days depending on your bank.",
           ],
         },
         {

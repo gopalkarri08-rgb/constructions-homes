@@ -137,3 +137,8 @@ export function addMonths(date, months) {
   next.setMonth(next.getMonth() + months);
   return next;
 }
+
+/** Money-back guarantee: one place for the terms shown on every page and checked in admin. */
+export const REFUND = { days: 7, maxAiReviews: 2, maxStages: 2 };
+export const REFUND_SHORT = `${REFUND.days}-day money-back guarantee`;
+export const REFUND_CONDITIONS = `Ask within ${REFUND.days} days of paying, before you have used more than ${REFUND.maxAiReviews} AI reviews or ticked off checks in more than ${REFUND.maxStages} stages.`;

@@ -12,7 +12,7 @@ import { checkKey } from "@/lib/check-key";
 import { aiUsageSummary } from "@/lib/assist/usage";
 import { getAllProgressData, progressFor } from "@/lib/checks";
 import { pageMeta } from "@/lib/meta";
-import { formatMoney, formatWhen, passForProject, PLANS, quote } from "@/lib/plans";
+import { formatMoney, formatWhen, passForProject, PLANS, quote, REFUND_SHORT } from "@/lib/plans";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
 import { projectStages, workProfile } from "@/lib/build-profile";
@@ -585,7 +585,7 @@ export default async function DashboardPage({ searchParams }) {
               <p className="font-display text-lg font-bold text-cream">{PLANS[fitPass].name} pass</p>
               <p className="mt-1 font-display text-3xl font-extrabold text-cream">{formatMoney(PLANS[fitPass].price)}</p>
               <p className="mt-2 text-sm leading-6 text-cream-dim">
-                One payment, {PLANS[fitPass].cadence} of access. {PLANS[fitPass].summary} 14-day money-back guarantee.
+                One payment, {PLANS[fitPass].cadence} of access. {PLANS[fitPass].summary} {REFUND_SHORT} (conditions apply).
               </p>
               <Link href={`/checkout?plan=${fitPass}`} className={`${btnPrimary} mt-4 w-full`}>Get this pass</Link>
               <Link href="/pricing" className="mt-2 block text-center text-sm text-gold">Compare passes</Link>
