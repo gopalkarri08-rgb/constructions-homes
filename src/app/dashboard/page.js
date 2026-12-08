@@ -237,7 +237,9 @@ export default async function DashboardPage({ searchParams }) {
           ) : null}
           {params.paid ? (
             <p className="mt-4 rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 px-4 py-3 text-sm text-cream">
-              Payment confirmed. Your stages are open.
+              {paid
+                ? "Payment confirmed. Your pass is on and every stage is open."
+                : "Payment received. Your pass turns on within a minute; refresh this page if it has not."}
             </p>
           ) : null}
         </Container>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Container from "@/components/Container";
 import PayButton from "@/components/PayButton";
+import DodoPayButton from "@/components/DodoPayButton";
 import { getPublicStage } from "@/data/stages-public";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
@@ -10,7 +11,7 @@ import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
   title: "Checkout",
-  description: "Pay for a Constructions.homes membership with Razorpay.",
+  description: "Pay for a Constructions.homes pass.",
   path: "/checkout",
 });
 
@@ -76,11 +77,15 @@ export default async function CheckoutPage({ searchParams }) {
             ) : null}
             <div className="mt-8">
               {priced && !priced.ok ? null : ready ? (
-                <PayButton
+                payments.provider === "dodo" ? (
+                  <DodoPayButton plan={plan.id} label={`Pay ${formatMoney(priced?.ok ? priced.amount : plan.price)}`} />
+                ) : (
+                  <PayButton
                   plan={plan.id}
                   stageSlug={stage?.slug}
                   label={`Pay ${formatMoney(priced?.ok ? priced.amount : plan.price)}`}
                 />
+                )
               ) : (
                 <p className="inline-flex h-12 items-center rounded-lg border border-line px-5 text-sm text-cream-dim">
                   Payments coming soon
