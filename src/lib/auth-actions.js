@@ -58,10 +58,26 @@ export async function signUp(_prev, formData) {
 
   if (error) return { error: authError(error) };
   if (data.session) redirect(next);
-  return {
-    message:
-      "Check your email to confirm the account. The link brings you back to the guide.",
-  };
+  redirect(`/signup/check-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`);
+}
+
+/** Sends the sign-up confirmation email again. Supabase limits how often this can be sent. */
+export async function resendConfirmation(_prev, formData) {
+  if (!isSupabaseConfigured()) return { error: "Accounts are not configured yet." };
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  const next = safeNext(formData.get("next"));
+  if (!email.includes("@")) return { error: "Enter the email you signed up with." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error) {
+    if (/security purposes|rate|too many/i.test(error.message || "")) return { error: "Please wait a minute before asking for another email." };
+    return { error: "Could not send the email. Try again in a minute." };
+  }
+  return { message: `Sent again to ${email}. Check your spam folder too.` };
 }
 
 export async function signIn(_prev, formData) {

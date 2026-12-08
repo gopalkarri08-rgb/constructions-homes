@@ -33,6 +33,11 @@ export default async function LoginPage({ searchParams }) {
             and Google sign-in will work.
           </p>
         )}
+        {params.confirmed ? (
+          <p role="status" className="mt-6 rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 px-4 py-3 text-sm leading-relaxed text-cream">
+            Your email is confirmed. Log in to continue.
+          </p>
+        ) : null}
         {params.error === "auth" ? (
           <p role="alert" className="mt-6 text-sm leading-relaxed text-[#991b1b]">
             That link has expired. Log in, or request a new reset email.

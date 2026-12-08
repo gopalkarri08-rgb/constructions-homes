@@ -5,20 +5,23 @@ import { safeNext } from "@/lib/safe-next";
 export async function GET(request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
+  const tokenHash = url.searchParams.get("token_hash");
+  const type = url.searchParams.get("type");
   const next = safeNext(url.searchParams.get("next"), "/dashboard");
+  const toLogin = (reason) => NextResponse.redirect(new URL(`/login?${reason}&next=${encodeURIComponent(next)}`, url.origin));
 
-  if (!code) {
-    return NextResponse.redirect(new URL("/login?error=auth", url.origin));
-  }
+  if (!code && !tokenHash) return toLogin("error=auth");
 
   const supabase = await createClient();
-  if (!supabase) {
-    return NextResponse.redirect(new URL("/login?error=config", url.origin));
-  }
+  if (!supabase) return toLogin("error=config");
 
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { error } = tokenHash
+    ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type || "email" })
+    : await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(new URL("/login?error=auth", url.origin));
+    // A sign-up link opened in a different browser or app than the one that signed up: the
+    // email is confirmed already, but this browser cannot be signed in from the link.
+    return toLogin(code ? "confirmed=1" : "error=auth");
   }
 
   return NextResponse.redirect(new URL(next, url.origin));
