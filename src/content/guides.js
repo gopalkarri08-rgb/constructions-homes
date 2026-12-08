@@ -3,6 +3,7 @@
  * plain answers, and a link into the matching part of the product.
  */
 
+import { ownerGuides, TOPICS } from "./guides-owners";
 import { moreGuides } from "./guides-more";
 
 const baseGuides = [
@@ -198,7 +199,14 @@ const baseGuides = [
   },
 ];
 
-export const guides = [...baseGuides, ...moreGuides];
+const MONEY = new Set(["how-to-compare-builder-bids", "construction-draw-schedule", "how-to-handle-change-orders", "cost-to-build-a-house-per-square-foot"]);
+
+/** Every guide, newest topics first, each tagged with a topic for the guides page. */
+export const guides = [...baseGuides, ...moreGuides]
+  .map((guide) => ({ topic: MONEY.has(guide.slug) ? "money" : "new", ...guide }))
+  .concat(ownerGuides);
+
+export { TOPICS };
 
 export function getGuide(slug) {
   return guides.find((guide) => guide.slug === slug) ?? null;

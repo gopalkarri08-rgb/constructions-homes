@@ -22,7 +22,10 @@ export default async function GuidePage({ params }) {
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) notFound();
-  const others = guides.filter((entry) => entry.slug !== guide.slug).slice(0, 3);
+  const others = [
+    ...guides.filter((entry) => entry.slug !== guide.slug && entry.topic === guide.topic),
+    ...guides.filter((entry) => entry.slug !== guide.slug && entry.topic !== guide.topic),
+  ].slice(0, 3);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
