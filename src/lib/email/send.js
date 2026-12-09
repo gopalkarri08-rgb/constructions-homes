@@ -7,8 +7,14 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+/** Reserved test domains never receive mail; sending to them only adds bounces to our sender record. */
+const UNDELIVERABLE = /\.(test|example|invalid|localhost)$/i;
+
 /** Send one email through Resend's REST API. */
 export async function sendEmail({ to, subject, html, text, headers, replyTo }) {
+  const recipients = (Array.isArray(to) ? to : [to]).filter((address) => !UNDELIVERABLE.test(String(address).trim()));
+  if (recipients.length === 0) return;
+  to = Array.isArray(to) ? recipients : recipients[0];
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
