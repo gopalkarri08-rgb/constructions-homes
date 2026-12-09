@@ -29,3 +29,54 @@ export const SELECTION_TEMPLATE = [
   { category: "Exterior", item: "Driveway and walkways", stage_slug: "exterior-handover" },
   { category: "Exterior", item: "Landscaping and irrigation", stage_slug: "exterior-handover" },
 ];
+
+/** Which renovation scopes each selection belongs to. Items not listed fit any scope that touches finishes. */
+const SCOPE_TAGS = {
+  "Windows and exterior doors": ["windows", "exterior", "whole"],
+  "Roofing material and color": ["roof", "whole"],
+  "Garage door": ["exterior", "whole"],
+  "Siding, brick or stone, and colors": ["exterior", "whole"],
+  "Tubs and shower bases": ["bath", "plumbing", "basement", "whole"],
+  "Shower valves and faucet styles": ["bath", "plumbing", "basement", "whole"],
+  "Water heater type": ["plumbing", "whole"],
+  "Lighting plan, outlets and switches": ["kitchen", "bath", "walls", "basement", "electrical", "whole"],
+  "Low-voltage: network, TV, security": ["electrical", "basement", "whole"],
+  "Heating and cooling system, thermostat": ["hvac", "basement", "whole"],
+  "Appliances (sizes and fuel)": ["kitchen", "whole"],
+  "Cabinets: kitchen and baths": ["kitchen", "bath", "whole"],
+  Fireplace: ["whole"],
+  Flooring: ["kitchen", "bath", "walls", "basement", "whole"],
+  "Tile: showers, floors, backsplash": ["kitchen", "bath", "basement", "whole"],
+  "Interior doors and trim": ["walls", "basement", "whole"],
+  "Paint colors": ["kitchen", "bath", "walls", "basement", "whole"],
+  Countertops: ["kitchen", "bath", "whole"],
+  "Light fixtures and fans": ["kitchen", "bath", "walls", "basement", "electrical", "whole"],
+  "Sinks, toilets and faucet trims": ["kitchen", "bath", "plumbing", "basement", "whole"],
+  "Cabinet and door hardware": ["kitchen", "bath", "whole"],
+  "Mirrors, shower glass, bath accessories": ["bath", "basement", "whole"],
+  "Driveway and walkways": ["exterior", "whole"],
+  "Landscaping and irrigation": ["exterior", "whole"],
+};
+
+/** Items an addition of this type normally does not need. */
+const ADDITION_SKIP = {
+  garage: ["Garage door", "Roofing material and color", "Fireplace", "Driveway and walkways", "Landscaping and irrigation"],
+  second_story: ["Garage door", "Driveway and walkways", "Landscaping and irrigation", "Fireplace"],
+  room: ["Garage door", "Driveway and walkways"],
+  detached: ["Garage door"],
+};
+
+/** The starter list for this project: new homes get everything; renovations and additions get what fits. */
+export function selectionTemplateFor(project) {
+  const type = project?.construction_type;
+  if (type === "major_renovation") {
+    const scope = Array.isArray(project.scope) ? project.scope : [];
+    if (!scope.length) return SELECTION_TEMPLATE;
+    return SELECTION_TEMPLATE.filter((row) => (SCOPE_TAGS[row.item] ?? []).some((tag) => scope.includes(tag)));
+  }
+  if (type === "addition") {
+    const skip = new Set(ADDITION_SKIP[project.addition_type] ?? []);
+    return SELECTION_TEMPLATE.filter((row) => !skip.has(row.item));
+  }
+  return SELECTION_TEMPLATE;
+}

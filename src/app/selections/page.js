@@ -2,7 +2,7 @@ import Container from "@/components/Container";
 import SelectionsManager from "@/components/member/SelectionsManager";
 import Upsell from "@/components/member/Upsell";
 import { Eyebrow } from "@/components/ui";
-import { SELECTION_TEMPLATE } from "@/content/selections";
+import { selectionTemplateFor } from "@/content/selections";
 import { publicStages } from "@/data/stages-public";
 import { requireMember } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
@@ -79,7 +79,7 @@ export default async function SelectionsPage() {
             <SelectionsManager
               rows={rows}
               groups={groups}
-              template={SELECTION_TEMPLATE.filter((row) => included.has(row.stage_slug)).map(({ category, item, stage_slug }) => ({ category, item, stage_slug }))}
+              template={selectionTemplateFor(project).filter((row) => included.has(row.stage_slug)).map(({ category, item, stage_slug }) => ({ category, item, stage_slug }))}
               stages={publicStages.map(({ slug, title }) => ({ slug, title }))}
               today={today}
             />

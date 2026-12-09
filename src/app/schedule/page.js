@@ -27,6 +27,7 @@ export default async function SchedulePage() {
   const initial = paid ? await getSchedule(viewer.user.id) : {};
   const { project } = await getProject(viewer.user.id);
   const included = new Set(projectStages(project).filter((entry) => entry.included).map((entry) => entry.slug));
+  const wholeHouse = !project || project.construction_type === "new_custom" || project.construction_type === "production";
   const stages = publicStages.filter((stage) => included.has(stage.slug)).map(({ id, slug, title }) => ({
     id,
     slug,
@@ -34,7 +35,7 @@ export default async function SchedulePage() {
     weeks: weeksOf(STAGE_COST[slug]?.weeks),
     label: (() => {
       const text = String(STAGE_COST[slug]?.weeks || "about 2");
-      return `${text} ${/(^|\D)1$/.test(text.trim()) ? "week" : "weeks"}`;
+      return `${wholeHouse ? ":" : " for a whole new house:"} ${text} ${/(^|\D)1$/.test(text.trim()) ? "week" : "weeks"}`;
     })(),
   }));
 
@@ -51,7 +52,7 @@ export default async function SchedulePage() {
           <Upsell title="See delays while you can still act" text="Plan each stage from a start date and get flags when the build slips. Included in every paid plan." />
         ) : (
           <>
-            <ScheduleManager stages={stages} initial={initial} today={new Date().toISOString().slice(0, 10)} />
+            <ScheduleManager wholeHouse={wholeHouse} stages={stages} initial={initial} today={new Date().toISOString().slice(0, 10)} />
             <p className="mt-6 text-xs text-cream-dim">
               Typical durations are for the construction phase only; permits, design and weather add time. Source:{" "}
               <a href={COST_SOURCES[1].url} target="_blank" rel="noreferrer" className="underline">{COST_SOURCES[1].label}</a>.

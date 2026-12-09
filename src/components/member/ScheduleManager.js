@@ -44,7 +44,7 @@ export function stageStatus(row, today) {
   return null;
 }
 
-export default function ScheduleManager({ stages, initial, today }) {
+export default function ScheduleManager({ stages, initial, today, wholeHouse = true }) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [start, setStart] = useState(initial[stages[0]?.slug]?.planned_start || "");
@@ -95,8 +95,9 @@ export default function ScheduleManager({ stages, initial, today }) {
       <div className="rounded-xl border border-line bg-ink-soft p-4 sm:p-5">
         <p className="font-semibold text-cream">Plan from a start date</p>
         <p className="mt-1 text-sm text-cream-dim">
-          Fills each stage with typical durations ({stages.reduce((n, s) => n + s.weeks, 0)} weeks for the stages in your project; renovation stages are often
-          shorter). Replace them with the dates in your builder&apos;s schedule if you have one.
+          {wholeHouse
+            ? `Fills each stage with typical durations (${stages.reduce((n, s) => n + s.weeks, 0)} weeks for the stages in your project). Replace them with the dates in your builder's schedule if you have one.`
+            : `Fills each stage with whole-new-house durations (${stages.reduce((n, s) => n + s.weeks, 0)} weeks in all). A remodel or addition is usually much shorter, so use your builder's schedule if you have one, or adjust the dates after filling.`}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={`${field} w-auto`} aria-label="Construction start date" />
@@ -129,7 +130,7 @@ export default function ScheduleManager({ stages, initial, today }) {
             <li key={stage.slug} className="space-y-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-semibold text-cream">{stage.id}. {stage.title}</p>
-                <p className="text-xs text-cream-dim">Typical: {stage.label}</p>
+                <p className="text-xs text-cream-dim">Typical{stage.label}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
