@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
@@ -41,7 +42,7 @@ function Row({ row, today, decideBy }) {
     if (!message) router.refresh();
   }
   async function remove() {
-    if (!window.confirm(`Delete "${state.item}"?`)) return;
+    if (!(await askConfirm(`Delete "${state.item}"?`))) return;
     await save({ action: "delete", id: state.id });
     router.refresh();
   }
@@ -158,10 +159,10 @@ export default function SelectionsManager({ rows, groups, template, stages, toda
       <form onSubmit={add} className="rounded-xl border border-line bg-ink-soft p-4 sm:p-5">
         <p className="font-semibold text-cream">Add a selection</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-4">
-          <input value={draft.item} onChange={(e) => setDraft({ ...draft, item: e.target.value })} placeholder="What, e.g. Primary bath vanity" className={`${field} sm:col-span-2`} required />
-          <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder="Category" className={field} />
-          <input value={draft.allowance_usd} onChange={(e) => setDraft({ ...draft, allowance_usd: e.target.value })} inputMode="decimal" placeholder="Allowance $" className={field} />
-          <select value={draft.stage_slug} onChange={(e) => setDraft({ ...draft, stage_slug: e.target.value })} className={`${field} sm:col-span-3`}>
+          <input value={draft.item} onChange={(e) => setDraft({ ...draft, item: e.target.value })} aria-label="What to choose" placeholder="What, e.g. Primary bath vanity" className={`${field} sm:col-span-2`} required />
+          <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} aria-label="Category" placeholder="Category" className={field} />
+          <input value={draft.allowance_usd} onChange={(e) => setDraft({ ...draft, allowance_usd: e.target.value })} inputMode="decimal" pattern="^[0-9,]+(\.[0-9]{1,2})?$" title="A number, like 3,500" aria-label="Allowance in dollars" placeholder="Allowance $" className={field} />
+          <select value={draft.stage_slug} onChange={(e) => setDraft({ ...draft, stage_slug: e.target.value })} aria-label="Stage" className={`${field} sm:col-span-3`}>
             <option value="">Decide before which stage?</option>
             {stages.map((stage) => (
               <option key={stage.slug} value={stage.slug}>{stage.title}</option>

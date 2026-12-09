@@ -4,6 +4,7 @@ import { SignupForm } from "@/components/AuthForms";
 import { pageMeta } from "@/lib/meta";
 import { safeNext } from "@/lib/safe-next";
 import { getViewer } from "@/lib/session";
+import { googleSignInEnabled } from "@/lib/auth-providers";
 
 export const metadata = pageMeta({
   title: "Sign up",
@@ -36,7 +37,7 @@ export default async function SignupPage({ searchParams }) {
           </p>
         )}
         <div className="mt-8">
-          <SignupForm nextPath={next} />
+          <SignupForm nextPath={next} google={await googleSignInEnabled()} />
         </div>
       </div>
     </Container>

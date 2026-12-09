@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Container from "@/components/Container";
@@ -32,6 +33,7 @@ export default async function GuidePage({ params }) {
     headline: guide.title,
     description: guide.description,
     dateModified: guide.updated,
+    author: AUTHOR.name ? { "@type": "Person", name: AUTHOR.name, ...(AUTHOR.background ? { description: AUTHOR.background } : {}) } : { "@type": "Organization", name: "Constructions.homes" },
     publisher: { "@type": "Organization", name: "Constructions.homes" },
   };
 
@@ -43,6 +45,13 @@ export default async function GuidePage({ params }) {
       </Link>
       <article className="mx-auto mt-6 max-w-3xl">
         <Eyebrow>Guide · {guide.readMinutes} min read</Eyebrow>
+        {AUTHOR.name ? (
+          <p className="mt-2 text-sm text-cream-dim">
+            By <span className="font-semibold text-cream">{AUTHOR.name}</span>
+            {AUTHOR.role ? `, ${AUTHOR.role}` : ""}
+            {AUTHOR.reviewer ? ` · ${AUTHOR.reviewer}` : ""}
+          </p>
+        ) : null}
         <h1 className="mt-3 text-balance font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">{guide.title}</h1>
         <p className="mt-4 text-lg leading-8 text-cream-dim">{guide.description}</p>
         <p className="mt-2 text-xs text-cream-dim">

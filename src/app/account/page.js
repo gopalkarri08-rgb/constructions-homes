@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import CancelMembership from "@/components/CancelMembership";
 import Container from "@/components/Container";
 import EmailPreference from "@/components/member/EmailPreference";
+import AccountSettings from "@/components/member/AccountSettings";
 import HouseSummary from "@/components/HouseSummary";
 import { signOut } from "@/lib/auth-actions";
 import { planName } from "@/lib/access";
@@ -19,7 +20,8 @@ export const metadata = pageMeta({
   path: "/account",
 });
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }) {
+  const params = await searchParams;
   const viewer = await getViewer();
   if (!viewer.configured) {
     return (
@@ -94,6 +96,14 @@ export default async function AccountPage() {
           )}
         </div>
       ) : null}
+
+      <h2 className="mt-12 font-display text-3xl font-semibold text-cream">Settings</h2>
+      {params?.email === "changed" ? (
+        <p className="mt-3 max-w-2xl rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 px-4 py-3 text-sm text-cream">Your email is updated.</p>
+      ) : null}
+      <div className="mt-5 max-w-2xl">
+        <AccountSettings email={viewer.user.email} hasPassword={(viewer.user.identities || []).some((identity) => identity.provider === "email")} />
+      </div>
 
       <form action={signOut} className="mt-10">
         <button

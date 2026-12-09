@@ -31,7 +31,7 @@ export default function RefundsPage() {
         {
           heading: "How to ask",
           paragraphs: [
-            "Email us from the address on your account with the plan and date of purchase. We check the conditions above from your account and reply within two business days. Refunds go back to the original payment method, usually within 5–10 business days depending on your bank.",
+            "Send us a message from constructions.homes/contact (choose \"Billing or refund\") using the email on your account, with the plan and date of purchase. We check the conditions above from your account and reply within two business days. Refunds go back to the original payment method, usually within 5–10 business days depending on your bank.",
           ],
         },
         {

@@ -94,7 +94,7 @@ export const builderDisappearsPost = {
   },
   sources: [
     { label: "Maryland Home Improvement Commission: Guaranty Fund FAQs", url: "https://labor.maryland.gov/license/mhic/mhicfaqgf.shtml" },
-    { label: "Connecticut Department of Consumer Protection: Home Improvement Guaranty Fund", url: "https://portal.ct.gov/DCP/Common-Elements/Consumer-Facts-and-Contacts/Home-Improvement-Guaranty-Fund" },
+    { label: "Connecticut Department of Consumer Protection: Home Improvement Guaranty Fund", url: "https://portal.ct.gov/dcp/knowledge-base/articles/consumer-topics/home-improvement/home-improvement-guaranty-fund" },
     { label: "Massachusetts: Home Improvement Contractor Guaranty Fund", url: "https://www.mass.gov/info-details/file-a-guaranty-fund-claim-for-an-unpaid-hic-judgment" },
     { label: "Washington L&I: Homeowner Recovery Fund", url: "https://lni.wa.gov/licensing-permits/contractors/problems-with-a-contractor/homeowner-recovery-fund" },
     { label: "Minnesota DLI: Contractor Recovery Fund", url: "https://dli.mn.gov/workers/homeowners/contractor-recovery-fund" },

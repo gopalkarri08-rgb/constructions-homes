@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         {
           heading: "Your rights",
           paragraphs: [
-            "You can see, correct, download or delete your data, and opt out of non-essential email. Residents of some states, such as California, have additional rights under state law; contact us to use them. The service is for adults and not directed at children under 13.",
+            "You can see, correct, download or delete your data, and opt out of non-essential email. Residents of some states, such as California, have additional rights under state law; contact us to use them. The service is for adults aged 18 or older and is not directed at children.",
           ],
         },
       ]}

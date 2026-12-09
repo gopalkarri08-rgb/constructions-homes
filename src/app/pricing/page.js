@@ -18,6 +18,7 @@ export default async function PricingPage() {
     <Container className="py-14 sm:py-20">
       <SectionTitle
         eyebrow="Pricing"
+        as="h1"
         title="Pay for one stage, or open them all."
         lede="Start with the stage you are in now and add the next when you get there, or open every stage at once. Framing is free to try."
         center

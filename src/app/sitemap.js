@@ -6,7 +6,7 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://constructions.homes")
 
 export default function sitemap() {
   const now = new Date();
-  const pages = ["", "/stages", "/before-you-sign", "/pricing", "/guides", "/blog", "/about", "/terms", "/privacy", "/refunds"].map((path) => ({
+  const pages = ["", "/stages", "/before-you-sign", "/pricing", "/guides", "/blog", "/about", "/contact", "/terms", "/privacy", "/refunds"].map((path) => ({
     url: `${SITE}${path}`,
     lastModified: now,
     changeFrequency: "weekly",

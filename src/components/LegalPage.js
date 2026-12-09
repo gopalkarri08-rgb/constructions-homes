@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Container from "@/components/Container";
 import { Eyebrow } from "@/components/ui";
 import { contactEmail, LEGAL } from "@/lib/legal";
@@ -36,13 +37,14 @@ export default function LegalPage({ title, intro, sections }) {
           <h2 className="font-display text-xl font-bold text-cream">Contact</h2>
           <p className="mt-3 text-[0.95rem] leading-7 text-cream">
             {LEGAL.entity ? `${LEGAL.operator} is operated by ${LEGAL.entity}. ` : ""}
+            Questions:{" "}
+            <Link href="/contact" className="font-semibold text-gold">send us a message</Link>
             {email ? (
               <>
-                Questions: <a href={`mailto:${email}`} className="font-semibold text-gold">{email}</a>.
+                {" "}or email <a href={`mailto:${email}`} className="font-semibold text-gold">{email}</a>
               </>
-            ) : (
-              "Questions: use the contact link in the footer."
-            )}
+            ) : null}
+            . We reply by email, usually within one business day.
           </p>
         </section>
       </article>

@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CalendarDays, CheckCircle2 } from "lucide-react";
@@ -52,7 +53,7 @@ export default function ScheduleManager({ stages, initial, today }) {
 
   async function fill() {
     if (!start) return setError("Pick the start date first.");
-    if (Object.values(rows).some((r) => r.planned_start) && !window.confirm("Replace the planned dates for every stage?")) return;
+    if (Object.values(rows).some((r) => r.planned_start) && !(await askConfirm("Replace the planned dates for every stage?", { confirmLabel: "Replace dates", danger: false }))) return;
     let cursor = start;
     const next = {};
     for (const stage of stages) {

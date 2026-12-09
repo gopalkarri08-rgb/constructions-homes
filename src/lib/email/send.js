@@ -8,11 +8,11 @@ export function emailConfigured() {
 }
 
 /** Send one email through Resend's REST API. */
-export async function sendEmail({ to, subject, html, text, headers }) {
+export async function sendEmail({ to, subject, html, text, headers, replyTo }) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, html, text, headers }),
+    body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, html, text, headers, ...(replyTo ? { reply_to: replyTo } : {}) }),
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) {

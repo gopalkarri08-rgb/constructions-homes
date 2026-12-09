@@ -1,12 +1,13 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 
 export default function DeleteButton({ url, confirmText, label = "Delete" }) {
   const router = useRouter();
   async function run() {
-    if (!window.confirm(confirmText)) return;
+    if (!(await askConfirm(confirmText))) return;
     await fetch(url, { method: "DELETE" }).catch(() => null);
     router.refresh();
   }

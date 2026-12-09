@@ -11,6 +11,20 @@ import AssistantPanel from "@/components/guide/AssistantPanel";
  */
 export default function AssistantWidget({ stageSlug, stageTitle, paid }) {
   const [open, setOpen] = useState(false);
+  // On phones the label shrinks to an icon while scrolling down, so it does not cover the checklist.
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    function onScroll() {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setCompact(y > last && y > 120);
+      last = y;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -23,15 +37,22 @@ export default function AssistantWidget({ stageSlug, stageTitle, paid }) {
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="no-print fixed bottom-5 right-5 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-gold pl-4 pr-5 text-sm font-semibold text-white shadow-lg ring-1 ring-black/5 hover:bg-gold-bright"
-        aria-expanded="false"
-      >
-        <Sparkles className="h-5 w-5" aria-hidden />
-        Ask about this stage
-      </button>
+      <>
+        {/* Room at the end of the page so the last checks are never under the button. */}
+        <div aria-hidden className="h-20 sm:h-0" />
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Ask about this stage"
+          className={`no-print fixed bottom-5 right-5 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-gold text-sm font-semibold text-white shadow-lg ring-1 ring-black/5 transition-all hover:bg-gold-bright ${
+            compact ? "w-12 justify-center px-0 sm:w-auto sm:pl-4 sm:pr-5" : "pl-4 pr-5"
+          }`}
+          aria-expanded="false"
+        >
+          <Sparkles className="h-5 w-5 shrink-0" aria-hidden />
+          <span className={compact ? "hidden sm:inline" : ""}>Ask about this stage</span>
+        </button>
+      </>
     );
   }
 

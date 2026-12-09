@@ -4,6 +4,7 @@ import { LoginForm } from "@/components/AuthForms";
 import { pageMeta } from "@/lib/meta";
 import { safeNext } from "@/lib/safe-next";
 import { getViewer } from "@/lib/session";
+import { googleSignInEnabled } from "@/lib/auth-providers";
 
 export const metadata = pageMeta({
   title: "Log in",
@@ -25,7 +26,7 @@ export default async function LoginPage({ searchParams }) {
           Log in
         </h1>
         <p className="mt-4 text-base leading-7 text-cream-dim">
-          The stage standards are waiting on the account that paid for them.
+          Log in to pick up where you left off.
         </p>
         {viewer.configured ? null : (
           <p className="mt-6 rounded-lg border border-gold/30 bg-ink-soft px-4 py-3 text-sm leading-relaxed text-cream-dim">
@@ -44,7 +45,7 @@ export default async function LoginPage({ searchParams }) {
           </p>
         ) : null}
         <div className="mt-8">
-          <LoginForm nextPath={next} />
+          <LoginForm nextPath={next} google={await googleSignInEnabled()} />
         </div>
       </div>
     </Container>

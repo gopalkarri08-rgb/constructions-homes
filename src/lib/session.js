@@ -32,7 +32,7 @@ export const getViewer = cache(async () => {
 
   return {
     configured: true,
-    user: { id: user.id, email: user.email ?? "" },
+    user: { id: user.id, email: user.email ?? "", identities: (user.identities || []).map((identity) => ({ provider: identity.provider })) },
     profile: profileResult.error ? null : profileResult.data,
     memberships: membershipResult.error ? [] : (membershipResult.data ?? []),
   };

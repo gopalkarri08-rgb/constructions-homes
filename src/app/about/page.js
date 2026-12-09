@@ -2,11 +2,12 @@ import Link from "next/link";
 import Container from "@/components/Container";
 import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
 import { pageMeta } from "@/lib/meta";
+import { AUTHOR, LEGAL } from "@/lib/legal";
 
 export const metadata = pageMeta({
   title: "About",
   description:
-    "Constructions.homes is an independent guide for US custom-home owners, major renovations, and owner-builders. We don't build your house. We help you understand how it should be built.",
+    "Constructions.homes is an independent guide for US homeowners building, renovating, adding on or buying new. We don't build your house. We help you understand how it should be built.",
   path: "/about",
 });
 
@@ -61,6 +62,31 @@ export default function AboutPage() {
           </li>
         ))}
       </ol>
+
+      <h2 className="mt-14 font-display text-3xl font-semibold tracking-[-0.02em] text-cream">Who is behind it</h2>
+      <div className="mt-6 max-w-2xl space-y-4 text-base leading-7 text-cream-dim sm:text-[1.05rem]">
+        {AUTHOR.name ? (
+          <p>
+            The guide is written by <span className="font-semibold text-cream">{AUTHOR.name}</span>
+            {AUTHOR.role ? `, ${AUTHOR.role}` : ""}.{AUTHOR.background ? ` ${AUTHOR.background}.` : ""}
+            {AUTHOR.reviewer ? ` ${AUTHOR.reviewer}.` : ""}
+          </p>
+        ) : (
+          <p>
+            Constructions.homes is an independent, owner-funded project. It takes no money from builders, suppliers or
+            brands, and the product examples in the guide carry no commissions.
+          </p>
+        )}
+        {LEGAL.entity ? <p>{LEGAL.operator} is operated by {LEGAL.entity}.</p> : null}
+        <p>
+          Every number in the guide names its source: the 2021 IRC and IECC most states build to, a trade standard, or a
+          published cost survey. If something looks wrong for where you build, tell us and we will check it.
+        </p>
+        <p>
+          <Link href="/contact" className="font-semibold text-gold">Contact us</Link> with questions, corrections or
+          anything about your account.
+        </p>
+      </div>
 
       <Link
         href="/signup"

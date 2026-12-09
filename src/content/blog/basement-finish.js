@@ -89,7 +89,8 @@ export const basementPost = {
   },
   sources: [
     { label: "HomeAdvisor: How much does it cost to finish a basement? (2026)", url: "https://www.homeadvisor.com/cost/basements/" },
-    { label: "Block Renovation: Basement remodel cost per square foot (2026)", url: "https://www.blockrenovation.com/guides/basement-remodel-cost-per-square-foot-2026" },
-    { label: "US EPA: Radon publications and the 4 pCi/L action level", url: "https://www.epa.gov/radon/radon-publications" },
+    { label: "Block Renovation: Basement remodel cost per square foot (2026)", url: "https://www.blockrenovation.com/guides/basement-remodel-cost-per-square-foot-2026?hsLang=en" },
+    { label: "HomeAdvisor: How much does it cost to finish a basement? (2026)", url: "https://www.homeadvisor.com/cost/basements/" },
+    { label: "US EPA: Radon publications and the 4 pCi/L action level", url: "https://www.epa.gov/radon/radon-publications-webinars-and-videos" },
   ],
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
@@ -53,7 +54,7 @@ function DrawRow({ draw, stages, progress }) {
   }
 
   async function remove() {
-    if (!window.confirm(`Delete "${state.label}"?`)) return;
+    if (!(await askConfirm(`Delete "${state.label}"?`))) return;
     await save({ kind: "draw", action: "delete", id: state.id });
     router.refresh();
   }
@@ -165,8 +166,8 @@ export default function DrawsManager({ draws, stages, progress }) {
       <form onSubmit={add} className="rounded-xl border border-line bg-ink-soft p-4 sm:p-5">
         <p className="font-semibold text-cream">Add a payment from your contract</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-[2fr_1fr_1.5fr_auto]">
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Framing draw" required maxLength={120} className={field} />
-          <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount $" inputMode="decimal" className={field} />
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Framing draw" required maxLength={120} aria-label="Payment name" className={field} />
+          <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount $" inputMode="decimal" pattern="^[0-9,]+(\.[0-9]{1,2})?$" title="A number, like 42,000 or 42000.50" aria-label="Amount in dollars" className={field} />
           <select value={stage} onChange={(e) => setStage(e.target.value)} className={field} aria-label="Stage">
             <option value="">Link to a stage</option>
             {stages.map((entry) => (

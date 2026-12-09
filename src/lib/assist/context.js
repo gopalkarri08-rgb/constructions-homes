@@ -1,3 +1,4 @@
+import { FROST_REFERENCE } from "@/data/frost";
 import "server-only";
 import { stageFor } from "@/content";
 import { buildProfile, IECC_2021_INSULATION } from "@/lib/build-profile";
@@ -18,6 +19,7 @@ export function buildContext(stageSlug, subStageSlug, itemSlug, project = null) 
   lines.push(`Red flags: ${brief.redFlags.join(" | ")}`);
   const numbers = (rows) => rows.map((row) => `${row.label}: ${row.value} (${row.note})`).join("; ");
   if (stage.keyNumbers?.length) lines.push(`Key numbers for this house: ${numbers(stage.keyNumbers)}`);
+  if (stageSlug === "site-preparation-foundation") lines.push(FROST_REFERENCE);
   lines.push("When the homeowner asks how much, how deep, how far apart or how thick, give the number and its source from this reference, then one short note that plans or local code can require more.");
   if (!subStageSlug) {
     lines.push("Checks that apply to this house in this stage:");

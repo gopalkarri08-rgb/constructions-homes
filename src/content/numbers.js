@@ -1,6 +1,7 @@
 import "server-only";
 import { IECC_2021_INSULATION } from "@/lib/build-profile";
 import { STAGE_COST } from "./costs";
+import { frostDepthFor } from "@/data/frost";
 
 /**
  * The actual numbers for each check, so an owner can measure instead of "checking the plans".
@@ -13,21 +14,7 @@ import { STAGE_COST } from "./costs";
 const n = (label, value, note) => ({ label, value, note });
 
 function frostDepth(p) {
-  if (p?.state === "Minnesota") return "42 in in southern Minnesota, 60 in in the north";
-  const z = p?.zone;
-  const byZone = {
-    1: "12 in (frost is rare; 12 in is the code minimum)",
-    2: "12 in (frost is rare; 12 in is the code minimum)",
-    3: "12–18 in, typical",
-    4: "18–30 in, typical",
-    5: "30–42 in, typical",
-    6: "42–60 in, typical",
-    7: "48–72 in, typical",
-    8: "60 in or more, typical",
-  };
-  if (z) return byZone[z];
-  if (p?.zones?.length) return `${byZone[Math.min(...p.zones)].split(",")[0]} to ${byZone[Math.max(...p.zones)].split(",")[0]} across ${p.state}`;
-  return "At least 12 in everywhere; 36–60 in in cold states";
+  return frostDepthFor({ state: p?.state, zone: p?.zone, zones: p?.zones });
 }
 
 function footingWidth(p) {
@@ -77,7 +64,7 @@ export const itemNumbers = {
     n("Steel cover", "About 3 in of concrete between rebar and the soil", "ACI 318 for concrete cast against earth"),
   ],
   "place-footing-concrete": [
-    n("Concrete strength", "2,500 psi minimum; 3,000 psi where exposed to freezing weather", IRC("R402.2, Table R402.2")),
+    n("Concrete strength", "Footings: 2,500 psi minimum. Exposed foundation walls, porches and steps: 3,000–3,500 psi where weathering is moderate or severe", IRC("R402.2, Table R402.2")),
     n("Water added at the truck", "None beyond what the ticket allows", "Extra water weakens the mix"),
   ],
   "read-soils-report": [
@@ -330,7 +317,7 @@ export const stageNumbers = {
     n("Footing depth", "At least 12 in below undisturbed soil, and below the frost line", IRC("R403.1.4")),
     n("Frost depth here", frostDepth, "Typical; the building department has the exact number"),
     n("Footing size", footingWidth, IRC("Table R403.1(1)")),
-    n("Concrete", "2,500 psi minimum (3,000 psi exposed to freezing)", IRC("Table R402.2")),
+    n("Concrete", "Footings: 2,500 psi minimum. Exposed foundation walls, porches and steps: 3,000–3,500 psi where weathering is moderate or severe", IRC("Table R402.2")),
     n("Anchor bolts", "1/2 in, 7 in deep, no more than 6 ft apart", IRC("R403.1.6")),
   ],
   framing: [

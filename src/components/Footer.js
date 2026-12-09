@@ -18,6 +18,7 @@ const columns = [
     title: "Company",
     links: [
       { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#faq", label: "FAQ" },
       { href: "/terms", label: "Terms" },
@@ -66,10 +67,10 @@ export default function Footer({ user }) {
             .map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="text-sm font-semibold text-cream">{column.title}</p>
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 space-y-0 sm:space-y-3">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-sm text-cream-dim hover:text-cream">
+                    <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-cream-dim hover:text-cream sm:min-h-0">
                       {link.label}
                     </Link>
                   </li>

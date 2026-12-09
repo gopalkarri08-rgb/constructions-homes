@@ -117,7 +117,9 @@ export default function ProjectForm({
         <legend className="text-sm text-cream">What are you doing?</legend>
         <span className="mt-1 block text-sm leading-6 text-cream-dim">This decides which stages and checks you see.</span>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {buildTypes.map((type) => (
+          {buildTypes.map((type) => {
+            const text = { new_custom: "Building a custom house", production: "Buying a new home from a builder", addition: "Adding on to my house", major_renovation: "Renovating my house" }[type.id] || type.label;
+            return (
             <label key={type.id} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-3 py-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold">
               <input
                 className="sr-only"
@@ -126,11 +128,13 @@ export default function ProjectForm({
                 value={type.id}
                 checked={kind === type.id}
                 onChange={() => setKind(type.id)}
+                aria-label={text}
                 required
               />
-              {{ new_custom: "Building a custom house", production: "Buying a new home from a builder", addition: "Adding on to my house", major_renovation: "Renovating my house" }[type.id] || type.label}
+              <span aria-hidden="true">{text}</span>
             </label>
-          ))}
+            );
+          })}
         </div>
       </fieldset>
       {kind === "major_renovation" ? (
@@ -142,7 +146,7 @@ export default function ProjectForm({
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {scopes.map((scope) => (
               <label key={scope.id} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-line bg-ink px-3 py-2 text-center text-sm text-cream has-[:checked]:border-gold has-[:checked]:bg-panel has-[:checked]:text-gold">
-                <input className="sr-only" type="checkbox" name="scope" value={scope.id} defaultChecked={scopeSet.has(scope.id)} />
+                <input className="sr-only" type="checkbox" name="scope" value={scope.id} defaultChecked={scopeSet.has(scope.id)} aria-label={scope.label} />
                 {scope.label}
               </label>
             ))}
@@ -430,7 +434,14 @@ export default function ProjectForm({
         >
           {pending ? "Saving…" : "Save the house"}
         </button>
-        <Link href="/dashboard?later=1" className="text-sm text-cream-dim hover:text-cream">
+        <Link
+          href="/dashboard?later=1"
+          onClick={() => {
+            // Remember the choice so the dashboard stays reachable on later visits.
+            document.cookie = "skip_house=1; path=/; max-age=31536000; samesite=lax";
+          }}
+          className="text-sm text-cream-dim hover:text-cream"
+        >
           I will add this later
         </Link>
       </div>

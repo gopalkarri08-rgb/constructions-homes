@@ -39,7 +39,9 @@ export default async function CheckoutPage({ searchParams }) {
   const payments = paymentsAvailability();
   const plan = isPlanId(planId) ? PLANS[planId] : null;
   const stage = planId === "stage" ? getPublicStage(stageSlug) : null;
-  const needsStage = planId === "stage" && (!stage || isFreeStage(stage.slug));
+  // Someone who already has every stage open is told so, instead of being offered a stage to buy.
+  const allOpen = planId === "stage" && !quote("stage", viewer.memberships).ok;
+  const needsStage = planId === "stage" && !allOpen && (!stage || isFreeStage(stage.slug));
   const ready = payments.orders;
   const priced = plan && !needsStage ? quote(planId, viewer.memberships, new Date(), stage?.slug) : null;
   const invalid = !plan;
@@ -78,7 +80,7 @@ export default async function CheckoutPage({ searchParams }) {
             <button type="submit" className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-lg bg-gold px-6 text-sm font-semibold text-white hover:bg-gold-bright">
               Continue
             </button>
-            <p className="mt-3 text-sm text-cream-dim">Framing is free with an account. Need most stages? <Link href="/checkout?plan=full_pass" className="font-semibold text-gold">All stages</Link> is better value.</p>
+            <p className="mt-3 text-sm text-cream-dim">Framing is free with an account. Need six or more? <Link href="/checkout?plan=full_pass" className="font-semibold text-gold">All stages</Link> costs less than buying them one by one.</p>
           </form>
         ) : (
           <>

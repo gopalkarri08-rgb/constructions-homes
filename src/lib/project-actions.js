@@ -25,7 +25,7 @@ function text(formData, key, max) {
 }
 
 function optionalInt(raw, min, max) {
-  const value = String(raw || "").trim().replace(/,/g, "");
+  const value = String(raw || "").trim().replace(/[$,\s]/g, "");
   if (!value) return { value: null };
   if (!/^\d+$/.test(value)) return { error: "Use a whole number, or leave it blank." };
   const amount = Number(value);

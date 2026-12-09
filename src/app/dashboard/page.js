@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarDays, Camera, CheckCircle2, ClipboardCheck, ScrollText, FileText, Home, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
 import Container from "@/components/Container";
@@ -51,7 +52,8 @@ export default async function DashboardPage({ searchParams }) {
 
   const params = await searchParams;
   const [{ ready, project }, data] = await Promise.all([getProject(viewer.user.id), getAllProgressData(viewer.user.id)]);
-  if (ready && !project && params.later !== "1") redirect("/project");
+  const skippedHouse = params.later === "1" || (await cookies()).get("skip_house")?.value === "1";
+  if (ready && !project && !skippedHouse) redirect("/project");
 
   const paid = hasPaidAccess(viewer.memberships);
   const usage = paid ? await aiUsageSummary(viewer.user.id) : null;
@@ -237,6 +239,12 @@ export default async function DashboardPage({ searchParams }) {
                 open every stage for {formatMoney(fitQuote.amount)}
               </Link>{" "}
               (the stages you have come off the price).
+            </p>
+          ) : null}
+          {!project ? (
+            <p className="mt-4 rounded-lg border border-gold/40 bg-panel px-4 py-3 text-sm text-cream">
+              Add your house when you are ready and the stages, checks and budget tips follow your project.{" "}
+              <Link href="/project" className="font-semibold text-gold">Add your house</Link>
             </p>
           ) : null}
           {params.paid ? (

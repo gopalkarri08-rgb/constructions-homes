@@ -28,13 +28,13 @@ export default function TermsPage() {
           list: [
             "You must be at least 18 and give accurate details.",
             "Keep your login private. You are responsible for activity on your account.",
-            "You may delete your account and data at any time by contacting us.",
+            "You may delete your account and data at any time from your Account page, or by sending us a message from the Contact page.",
           ],
         },
         {
           heading: "Plans and payment",
           paragraphs: [
-            "Paid plans give access for the period described at purchase. Monthly plans renew until cancelled. Prices are in US dollars. AI features have fair-use daily and monthly limits shown in your account. Plans have a 7-day money-back guarantee with conditions (no more than 2 AI reviews used and, for All stages, checks ticked in no more than 2 stages); see the Refund Policy for the full terms.",
+            "Paid plans give access for the period described at purchase. Current plans are one-time payments and do not renew. Monthly plans bought before December 2026 renew until cancelled. Prices are in US dollars. AI features have fair-use daily and monthly limits shown in your account. Plans have a 7-day money-back guarantee with conditions (no more than 2 AI reviews used and, for All stages, checks ticked in no more than 2 stages); see the Refund Policy for the full terms.",
           ],
         },
         {

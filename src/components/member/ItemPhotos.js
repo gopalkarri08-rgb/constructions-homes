@@ -1,5 +1,6 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm-dialog";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Loader2, ScanSearch, Sparkles, Trash2 } from "lucide-react";
@@ -172,7 +173,7 @@ export default function ItemPhotos({ stageSlug, subStageSlug = null, itemSlug = 
   }
 
   async function onDelete(id) {
-    if (!window.confirm("Delete this photo and its review?")) return;
+    if (!(await askConfirm("Delete this photo and its review?"))) return;
     setDeleting(true);
     await fetch(`/api/photos?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => null);
     setDeleting(false);

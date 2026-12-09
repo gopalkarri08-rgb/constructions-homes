@@ -17,13 +17,13 @@ export function Eyebrow({ children, className = "" }) {
   );
 }
 
-export function SectionTitle({ eyebrow, title, lede, id, center = false }) {
+export function SectionTitle({ eyebrow, title, lede, id, center = false, as: Heading = "h2" }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <h2 id={id} className="mt-3 text-balance font-display text-3xl font-bold tracking-[-0.025em] text-cream sm:text-4xl">
+      <Heading id={id} className="mt-3 text-balance font-display text-3xl font-bold tracking-[-0.025em] text-cream sm:text-4xl">
         {title}
-      </h2>
+      </Heading>
       {lede ? <p className="mt-4 text-lg leading-8 text-cream-dim">{lede}</p> : null}
     </div>
   );

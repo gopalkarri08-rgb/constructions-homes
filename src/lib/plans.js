@@ -27,7 +27,7 @@ export const SELLING = {
     months: 18,
     rank: 2,
     cadence: "18 months",
-    summary: "Every stage from start to handover, contract and bid reviews, and every tracker. The best value if you need more than four stages.",
+    summary: "Every stage from start to handover, with bid and contract reviews and every tracker. Cheaper than single stages once you need six or more.",
     recommended: true,
   },
 };

@@ -32,7 +32,10 @@ export default async function SchedulePage() {
     slug,
     title,
     weeks: weeksOf(STAGE_COST[slug]?.weeks),
-    label: `${STAGE_COST[slug]?.weeks || "about 2"} weeks`,
+    label: (() => {
+      const text = String(STAGE_COST[slug]?.weeks || "about 2");
+      return `${text} ${/(^|\D)1$/.test(text.trim()) ? "week" : "weeks"}`;
+    })(),
   }));
 
   return (

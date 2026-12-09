@@ -133,7 +133,7 @@ export const stage = {
           "place-footing-concrete",
           "Place the concrete the plans specify",
           "The plans name a concrete strength. Extra water makes the mix easier to place and weaker for the life of the house.",
-          "Concrete of at least 2,500 psi (3,000 psi where it freezes), with the delivery ticket kept, and no water added at the truck beyond what the ticket allows.",
+          "Footing concrete of at least 2,500 psi (3,000–3,500 psi for exposed walls, porches and steps where weathering is moderate or severe), with the delivery ticket kept, and no water added at the truck beyond what the ticket allows.",
           "A delivery ticket that names a strength of 2,500 psi or more is the minimum record. A verbal \"it's the usual mix\" is not.",
           ["Ask to see the delivery ticket.", "Watch whether water is added after the ticket is printed."],
           ["The driver is told to add water so it flows.", "There is no ticket and the pour is already underway."],

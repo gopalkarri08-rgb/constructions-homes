@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Container from "@/components/Container";
@@ -45,7 +46,7 @@ export default async function BlogPostPage({ params }) {
       datePublished: post.date,
       dateModified: post.updated || post.date,
       mainEntityOfPage: `${SITE}/blog/${post.slug}`,
-      author: { "@type": "Organization", name: "Constructions.homes" },
+      author: AUTHOR.name ? { "@type": "Person", name: AUTHOR.name, ...(AUTHOR.background ? { description: AUTHOR.background } : {}) } : { "@type": "Organization", name: "Constructions.homes" },
       publisher: { "@type": "Organization", name: "Constructions.homes" },
     },
     post.faq?.length
@@ -74,6 +75,13 @@ export default async function BlogPostPage({ params }) {
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_16rem]">
         <article className="min-w-0 max-w-3xl">
           <Eyebrow>{BLOG_CATEGORIES.find((c) => c.id === post.category)?.label} · {post.readMinutes} min read</Eyebrow>
+          {AUTHOR.name ? (
+          <p className="mt-2 text-sm text-cream-dim">
+            By <span className="font-semibold text-cream">{AUTHOR.name}</span>
+            {AUTHOR.role ? `, ${AUTHOR.role}` : ""}
+            {AUTHOR.reviewer ? ` · ${AUTHOR.reviewer}` : ""}
+          </p>
+        ) : null}
           <h1 className="mt-3 text-balance font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">{post.title}</h1>
           <p className="mt-4 text-lg leading-8 text-cream-dim">{post.description}</p>
           <p className="mt-3 text-xs text-cream-dim">

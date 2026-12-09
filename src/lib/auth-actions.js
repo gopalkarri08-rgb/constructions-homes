@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 import { SITE_URL } from "@/lib/email/send";
+import { createAdminClient, createPlainClient, listAllFiles } from "@/lib/supabase/admin";
 
 // Links in sign-up and reset emails always point at the real site, never at a header a request sent.
 async function origin() {
@@ -35,8 +36,8 @@ export async function signUp(_prev, formData) {
   const password = String(formData.get("password") || "");
   const next = safeNext(formData.get("next"));
 
-  if (!name || !location) {
-    return { error: "Add your name and the place where the house will stand." };
+  if (!name) {
+    return { error: "Add your name." };
   }
   if (!email.includes("@")) {
     return { error: "Enter the email you want on this account." };
@@ -141,4 +142,62 @@ export async function signOut() {
   const supabase = await createClient();
   if (supabase) await supabase.auth.signOut();
   redirect("/");
+}
+
+/** Change password from the Account page. Email accounts confirm the current password first. */
+export async function changePassword(_prev, formData) {
+  const supabase = await createClient();
+  const { data } = (await supabase?.auth.getUser()) ?? {};
+  const user = data?.user;
+  if (!user) return { error: "Log in again to change your password." };
+  const current = String(formData.get("current") || "");
+  const password = String(formData.get("password") || "");
+  const confirm = String(formData.get("confirm") || "");
+  if (password.length < 8) return { error: "Use a new password of at least 8 characters." };
+  if (password !== confirm) return { error: "The two new passwords do not match." };
+  const hasPassword = (user.identities || []).some((identity) => identity.provider === "email");
+  if (hasPassword) {
+    if (!current) return { error: "Enter your current password." };
+    const check = createPlainClient();
+    const { error } = await check.auth.signInWithPassword({ email: user.email, password: current });
+    if (error) return { error: "Your current password is not right." };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: /different from the old/i.test(error.message || "") ? "Choose a password you have not used here before." : "Could not change the password. Try again." };
+  return { message: "Password changed." };
+}
+
+/** Change email: Supabase sends a confirmation link; the change applies once it is clicked. */
+export async function changeEmail(_prev, formData) {
+  const supabase = await createClient();
+  const { data } = (await supabase?.auth.getUser()) ?? {};
+  if (!data?.user) return { error: "Log in again to change your email." };
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (email === data.user.email) return { error: "That is already your email." };
+  const { error } = await supabase.auth.updateUser(
+    { email },
+    { emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent("/account?email=changed")}` },
+  );
+  if (error) return { error: /already/i.test(error.message || "") ? "That email is used by another account." : "Could not start the change. Try again in a minute." };
+  return { message: `Check ${email} for a confirmation link. Your email changes once you click it.` };
+}
+
+/** Deletes the account, its uploads and every record. Needs the word DELETE typed in. */
+export async function deleteAccount(_prev, formData) {
+  if (String(formData.get("confirm") || "").trim() !== "DELETE") return { error: "Type DELETE in capitals to confirm." };
+  const supabase = await createClient();
+  const { data } = (await supabase?.auth.getUser()) ?? {};
+  const user = data?.user;
+  if (!user) return { error: "Log in again to delete your account." };
+  const admin = createAdminClient();
+  if (!admin) return { error: "Deletion is not available right now. Contact us and we will do it." };
+  for (const bucket of ["site-photos", "bids"]) {
+    const paths = await listAllFiles(admin, bucket, user.id);
+    for (let i = 0; i < paths.length; i += 100) await admin.storage.from(bucket).remove(paths.slice(i, i + 100));
+  }
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) return { error: "Could not delete the account. Contact us and we will do it." };
+  await supabase.auth.signOut().catch(() => {});
+  redirect("/?account=deleted");
 }

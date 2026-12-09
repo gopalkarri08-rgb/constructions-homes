@@ -41,7 +41,7 @@ const freeThings = [
     text: "Compare builder bids and check the contract: allowances, payment schedule, lien waivers, change orders.",
     href: "/before-you-sign",
     cta: "Open the checklist",
-    badge: "Free, no account",
+    badge: "Free online · email for the PDF",
     icon: FileSignature,
   },
   {
@@ -118,7 +118,8 @@ function money(value) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }) {
+  const params = await searchParams;
   const viewer = await getViewer();
   // Logged-in members start on their build, not the marketing page.
   if (viewer.user) redirect("/dashboard");
@@ -131,6 +132,11 @@ export default async function Home() {
 
   return (
     <>
+      {params?.account === "deleted" ? (
+        <p role="status" className="border-b border-line bg-[#15803d]/5 px-5 py-3 text-center text-sm text-cream">
+          Your account and its data have been deleted.
+        </p>
+      ) : null}
       {/* Hero */}
       <section className="border-b border-line bg-ink-soft">
         <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-24">
@@ -233,7 +239,7 @@ export default async function Home() {
           <SectionTitle
             id="money-title"
             eyebrow="Where the money goes"
-            title={`About ${hiddenShare}% of your build gets covered up before you move in.`}
+            title={`About ${hiddenShare}% of your build (foundation, framing, rough-ins and insulation) gets covered up before you move in.`}
             lede="Foundation, framing, the plumbing, electrical and HVAC rough-ins, and insulation all disappear behind drywall and siding. Once covered, a mistake costs far more to find and fix."
           />
           <div>

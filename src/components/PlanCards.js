@@ -44,7 +44,7 @@ function PlanCard({ plan, items, href, cta, featured, ordersReady, note }) {
       }`}
     >
       {featured ? (
-        <span className="absolute -top-3 left-6 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white">Best value</span>
+        <span className="absolute -top-3 left-6 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white">Most complete</span>
       ) : null}
       <h3 className="font-display text-lg font-bold text-cream">{plan.name}</h3>
       <p className="mt-4 flex items-baseline gap-2">

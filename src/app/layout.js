@@ -29,6 +29,7 @@ export const metadata = {
   description:
     "An independent stage-by-stage guide for US homeowners building a custom home, renovating, adding on or buying new from a builder. We don't build houses. We help you check the work.",
   applicationName: "Constructions.homes",
+  twitter: { card: "summary_large_image" },
   openGraph: {
     type: "website",
     locale: "en_US",

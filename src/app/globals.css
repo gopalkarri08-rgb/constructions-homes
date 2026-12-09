@@ -168,3 +168,8 @@ a[class*="rounded-lg"]:active {
     border-color: #ccc !important;
   }
 }
+
+/* Anchor jumps (#item-..., #step) land below the sticky header and the stage step bar. */
+:target {
+  scroll-margin-top: 8rem;
+}

@@ -27,7 +27,8 @@ export const moreGuides = [
           "Mild climates (zone 3): about 12–18 inches.",
           "Zone 4: about 18–30 inches.",
           "Zone 5: about 30–42 inches.",
-          "Zones 6–7: about 42–72 inches. Minnesota's code uses 42 inches in the south and 60 inches in the north.",
+          "Zone 6: about 42–60 inches. Zone 7: about 48–72 inches. Zone 8: 60 inches or more.",
+          "Minnesota's code sets the depth itself: 42 inches in the south and 60 inches in the north.",
         ],
       },
       {
@@ -36,7 +37,7 @@ export const moreGuides = [
           "At least 12 inches wide and 6 inches thick for a typical one-story house (R403.1.1).",
           "Two stories on soft (1,500 psf) soil: about 15 inches wide. Three stories: up to about 23 inches.",
           "The footing sticks out at least 2 inches past the wall on each side.",
-          "Concrete of at least 2,500 psi, or 3,000 psi where it is exposed to freezing (Table R402.2).",
+          "Footing concrete of at least 2,500 psi (Table R402.2). Exposed foundation walls, porches and steps need 3,000–3,500 psi where weathering is moderate or severe.",
         ],
       },
       {

@@ -71,7 +71,7 @@ function Numbers({ rows, title = "The numbers", footnote = null }) {
 
 function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
   return (
-    <li id={`item-${item.slug}`} className="scroll-mt-24 flex gap-2 py-1">
+    <li id={`item-${item.slug}`} className="scroll-mt-32 flex gap-2 py-1">
       <ItemTick
         stageSlug={stageSlug}
         subStageSlug={step.slug}
@@ -79,7 +79,7 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
         initial={checked}
         label={`Mark "${item.title}" as checked`}
       />
-      <details className="group min-w-0 flex-1 rounded-lg sm:open:bg-ink sm:open:ring-1 sm:open:ring-line">
+      <details className="group/item min-w-0 flex-1 rounded-lg sm:open:bg-ink sm:open:ring-1 sm:open:ring-line">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-panel/60">
           <TickTitle stageSlug={stageSlug} subStageSlug={step.slug} itemSlug={item.slug} initial={checked}>
             {item.title}
@@ -89,7 +89,7 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
               <Camera className="h-3.5 w-3.5" aria-hidden /> {photos.length}
             </span>
           ) : null}
-          <ChevronRight className="h-4 w-4 shrink-0 text-cream-dim transition-transform group-open:rotate-90" aria-hidden />
+          <ChevronRight className="h-4 w-4 shrink-0 text-cream-dim transition-transform group-open/item:rotate-90" aria-hidden />
         </summary>
         <div className="-ml-[3.25rem] space-y-5 pb-5 pl-1 pr-1 pt-1 sm:ml-0 sm:px-3">
           <p className="text-[0.95rem] leading-7 text-cream">{item.what}</p>
@@ -283,7 +283,7 @@ export default async function StageWorkspace({ guide }) {
 
         <div className="min-w-0 space-y-6">
           {/* Overview */}
-          <section id="overview" className={`${card} scroll-mt-24 p-6`}>
+          <section id="overview" className={`${card} scroll-mt-32 p-6`}>
             <h2 className="font-display text-xl font-bold text-cream">What this stage is for</h2>
             <p className="mt-2 text-[0.95rem] leading-7 text-cream">{brief.happens}</p>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
@@ -334,7 +334,7 @@ export default async function StageWorkspace({ guide }) {
                 key={step.slug}
                 id={step.slug}
                 open={!complete && !sp.skipped}
-                className={`group/step ${card} scroll-mt-24 ${sp.skipped ? "opacity-70" : ""}`}
+                className={`group/step ${card} scroll-mt-32 ${sp.skipped ? "opacity-70" : ""}`}
               >
                 <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:p-6">
                   <span

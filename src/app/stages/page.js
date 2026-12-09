@@ -61,7 +61,7 @@ export default async function StagesPage() {
                   <p className="font-display text-lg font-bold text-cream">Before you sign</p>
                   <p className="mt-1 text-sm leading-6 text-cream-dim">Compare builder bids and check the contract before any work starts.</p>
                 </div>
-                <Badge tone="free">Free, no account</Badge>
+                <Badge tone="free">Free online · email for the PDF</Badge>
               </Link>
             )}
           </li>

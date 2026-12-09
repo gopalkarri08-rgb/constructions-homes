@@ -14,5 +14,6 @@ export function pageMeta({ title, description, path, absolute = false }) {
       description,
       url: path,
     },
+    twitter: { card: "summary_large_image", title: fullTitle, description },
   };
 }

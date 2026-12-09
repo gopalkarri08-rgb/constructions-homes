@@ -19,11 +19,21 @@ function text(value, max) {
 function date(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "")) ? value : null;
 }
-function money(value) {
-  if (value === "" || value === null || value === undefined) return null;
-  const n = Number(String(value).replace(/[$,\s]/g, ""));
-  return Number.isFinite(n) && n >= 0 && n < 1e10 ? Math.round(n * 100) / 100 : null;
+/** Parses a dollar amount. Blank is allowed (null); anything else must be a real number. */
+function parseMoney(value, { negative = false } = {}) {
+  if (value === "" || value === null || value === undefined) return { ok: true, value: null };
+  const cleaned = String(value).replace(/[$,\s]/g, "");
+  if (!/^-?\d+(\.\d{1,2})?$/.test(cleaned)) return { ok: false };
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || Math.abs(n) >= 1e10 || (n < 0 && !negative)) return { ok: false };
+  return { ok: true, value: Math.round(n * 100) / 100 };
 }
+function money(value) {
+  const parsed = parseMoney(value);
+  return parsed.ok ? parsed.value : null;
+}
+const badAmount = (label) =>
+  NextResponse.json({ error: `${label} must be a number, like 4,200 or 4200.50.` }, { status: 400 });
 
 /** Create, update and delete payment draws and inspections for the signed-in member. */
 export async function POST(request) {
@@ -77,12 +87,16 @@ export async function POST(request) {
       const { error } = await supabase.from("selections").insert(rows);
       return error ? NextResponse.json({ error: "Could not save." }, { status: 503 }) : NextResponse.json({ ok: true });
     }
+    const allowance = parseMoney(body.allowance_usd);
+    const actual = parseMoney(body.actual_usd);
+    if (!allowance.ok) return badAmount("Allowance");
+    if (!actual.ok) return badAmount("Actual cost");
     const row = {
       category: text(body.category, 60) || "Other",
       item: text(body.item, 120),
       stage_slug: isStageSlug(body.stage_slug) ? body.stage_slug : null,
-      allowance_usd: money(body.allowance_usd),
-      actual_usd: money(body.actual_usd),
+      allowance_usd: allowance.value,
+      actual_usd: actual.value,
       due_on: date(body.due_on),
       status: SEL_STATUS.has(body.status) ? body.status : "to_choose",
       note: text(body.note, 500),
@@ -124,7 +138,9 @@ export async function POST(request) {
   }
 
   if (body.kind === "draw_template") {
-    const total = money(body.total);
+    const totalParsed = parseMoney(body.total);
+    if (!totalParsed.ok) return badAmount("Contract price");
+    const total = totalParsed.value;
     if (!total || total < 10000) return NextResponse.json({ error: "Enter the contract price first." }, { status: 400 });
     const row = (label, slug, share, note) => ({
       user_id: userId,
@@ -149,10 +165,12 @@ export async function POST(request) {
       const { error } = await supabase.from("draws").delete().eq("id", body.id).eq("user_id", userId);
       return error ? NextResponse.json({ error: "Could not delete." }, { status: 503 }) : NextResponse.json({ ok: true });
     }
+    const amount = parseMoney(body.amount_usd);
+    if (!amount.ok) return badAmount("Amount");
     const row = {
       label: text(body.label, 120),
       stage_slug: isStageSlug(body.stage_slug) ? body.stage_slug : null,
-      amount_usd: money(body.amount_usd),
+      amount_usd: amount.value,
       status: DRAW_STATUS.has(body.status) ? body.status : "planned",
       paid_on: date(body.paid_on),
       note: text(body.note, 500),
@@ -188,10 +206,14 @@ export async function POST(request) {
       const { error } = await supabase.from("change_orders").delete().eq("id", body.id).eq("user_id", userId);
       return error ? NextResponse.json({ error: "Could not delete." }, { status: 503 }) : NextResponse.json({ ok: true });
     }
+    // Change orders can be credits, so negatives are allowed. A blank or invalid amount is never saved as $0.
+    const amount = parseMoney(body.amount_usd, { negative: true });
+    if (!amount.ok) return badAmount("Amount");
+    if (amount.value === null) return NextResponse.json({ error: "Enter the amount of the change (use a minus sign for a credit)." }, { status: 400 });
     const row = {
       title: text(body.title, 160),
       stage_slug: isStageSlug(body.stage_slug) ? body.stage_slug : null,
-      amount_usd: money(body.amount_usd) ?? 0,
+      amount_usd: amount.value,
       status: CO_STATUS.has(body.status) ? body.status : "proposed",
       requested_on: date(body.requested_on),
       note: text(body.note, 500),

@@ -29,7 +29,17 @@ export async function proxy(request) {
     },
   );
 
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
+
+  // Signed-in people never see the login or sign-up forms: send them on to where they were going.
+  const path = request.nextUrl.pathname;
+  if (data?.user && (path === "/login" || path === "/signup")) {
+    const next = request.nextUrl.searchParams.get("next") || "/dashboard";
+    const safe = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard";
+    const redirect = NextResponse.redirect(new URL(safe, request.url));
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  }
   return response;
 }
 

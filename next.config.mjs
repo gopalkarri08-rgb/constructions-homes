@@ -18,6 +18,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // One address only: www and the Vercel preview host send visitors (and search engines) to the apex domain.
+      { source: "/:path*", has: [{ type: "host", value: "www.constructions.homes" }], destination: "https://constructions.homes/:path*", permanent: true },
       { source: "/get-started", destination: "/signup", permanent: false },
       { source: "/stage/1", destination: "/stage/site-preparation-foundation", permanent: true },
       { source: "/stage/2", destination: "/stage/framing", permanent: true },

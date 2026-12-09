@@ -112,8 +112,8 @@ export const kitchenRemodelPost = {
     label: "Start free",
   },
   sources: [
-    { label: "Fixr: How much does a kitchen remodel cost? (2026)", url: "https://www.fixr.com/costs/built-in-seating" },
+    { label: "Fixr: How much does a kitchen remodel cost? (2026)", url: "https://www.fixr.com/costs/design-new-kitchen" },
     { label: "Fixr: How long does a kitchen remodel take?", url: "https://www.fixr.com/articles/how-long-does-a-kitchen-remodel-take" },
-    { label: "US EPA: Lead Renovation, Repair and Painting Program", url: "https://www.epa.gov/lead/renovation-repair-and-painting-program" },
+    { label: "US EPA: Lead Renovation, Repair and Painting Program", url: "https://www.epa.gov/lead/lead-renovation-repair-and-painting-program" },
   ],
 };
