@@ -5,12 +5,16 @@ import { isPlanId, quote } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
 import { isStageSlug } from "@/data/stages-public";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { LEGAL } from "@/lib/legal";
 
 /** Starts a Dodo checkout for one stage, All stages (less what live stages cost), or an extra month. */
 export async function POST(request) {
   if (!dodoConfigured()) return NextResponse.json({ error: "Payments are not switched on yet." }, { status: 503 });
   const viewer = await getViewer();
   if (!viewer.user) return NextResponse.json({ error: "Log in before paying." }, { status: 401 });
+  if (viewer.profile && viewer.profile.terms_version !== LEGAL.version) {
+    return NextResponse.json({ error: "Agree to the updated Terms first, then try again." }, { status: 403 });
+  }
   const body = await request.json().catch(() => ({}));
   const plan = String(body.plan || "");
   if (!isPlanId(plan)) return NextResponse.json({ error: "Choose a plan." }, { status: 400 });

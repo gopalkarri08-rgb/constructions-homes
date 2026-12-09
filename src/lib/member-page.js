@@ -6,6 +6,7 @@ import { hasPaidAccess, membershipCoversStage } from "@/lib/access";
 import { getAllProgressData, progressFor } from "@/lib/checks";
 import { getProject } from "@/lib/project";
 import { getViewer } from "@/lib/session";
+import { requireCurrentTerms } from "@/lib/terms-gate";
 import { projectStages } from "@/lib/build-profile";
 
 /** Loads the signed-in viewer for a member page, or sends them to log in. */
@@ -13,6 +14,7 @@ export async function requireMember(path) {
   const viewer = await getViewer();
   if (!viewer.configured) return { viewer, paid: false, ready: false };
   if (!viewer.user) redirect(`/login?next=${encodeURIComponent(path)}`);
+  requireCurrentTerms(viewer, path);
   return { viewer, paid: hasPaidAccess(viewer.memberships), ready: true };
 }
 

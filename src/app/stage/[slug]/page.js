@@ -4,6 +4,7 @@ import StageOverview from "@/components/StageOverview";
 import { getPublicStage } from "@/data/stages-public";
 import { loadGuide } from "@/lib/guide";
 import { pageMeta } from "@/lib/meta";
+import { requireCurrentTerms } from "@/lib/terms-gate";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -32,5 +33,6 @@ export default async function StagePage({ params }) {
       />
     );
   }
+  requireCurrentTerms(guide.viewer, `/stage/${slug}`);
   return <StageWorkspace guide={guide} />;
 }
