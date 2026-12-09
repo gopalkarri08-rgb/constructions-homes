@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import {
+  acceptTerms,
   requestPasswordReset,
   signIn,
   signUp,
@@ -25,7 +26,133 @@ function Notice({ state }) {
   );
 }
 
-function GoogleButton({ nextPath, termsVersion = null, disabled = false }) {
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+
+/**
+ * Sign in with Google. With NEXT_PUBLIC_GOOGLE_CLIENT_ID set, Google's own button runs on this
+ * site, so Google's screen says "to continue to constructions.homes" rather than the Supabase
+ * address. Without it, falls back to the Supabase redirect flow.
+ */
+function GoogleButton(props) {
+  return GOOGLE_CLIENT_ID ? <GoogleIdentityButton {...props} /> : <GoogleRedirectButton {...props} />;
+}
+
+function loadGoogleScript() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const existing = document.getElementById("gsi-client");
+    const script = existing || document.createElement("script");
+    script.addEventListener("load", () => resolve());
+    script.addEventListener("error", () => reject(new Error("load")));
+    if (!existing) {
+      script.id = "gsi-client";
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  });
+}
+
+async function sha256Hex(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function GoogleIdentityButton({ nextPath, termsVersion = null, disabled = false }) {
+  const holder = useRef(null);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await loadGoogleScript();
+        const rawNonce = crypto.randomUUID() + crypto.randomUUID();
+        const hashedNonce = await sha256Hex(rawNonce);
+        if (cancelled || !holder.current) return;
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: hashedNonce,
+          use_fedcm_for_button: true,
+          callback: async (response) => {
+            setMessage("");
+            setPending(true);
+            const supabase = createBrowserSupabase();
+            const { error } = supabase
+              ? await supabase.auth.signInWithIdToken({ provider: "google", token: response.credential, nonce: rawNonce })
+              : { error: new Error("config") };
+            if (error) {
+              setPending(false);
+              setMessage("Google sign-in did not finish. Try again, or use email and password.");
+              return;
+            }
+            const next = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/dashboard";
+            if (termsVersion) {
+              const form = new FormData();
+              form.set("accept", "yes");
+              form.set("next", next);
+              await acceptTerms(null, form); // Records the ticked box, then redirects.
+              return;
+            }
+            window.location.assign(next);
+          },
+        });
+        const width = Math.min(400, Math.max(200, Math.round(holder.current.getBoundingClientRect().width)));
+        window.google.accounts.id.renderButton(holder.current, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          logo_alignment: "center",
+          width,
+        });
+        setReady(true);
+      } catch {
+        if (!cancelled) setMessage("Google sign-in could not load. Use email and password.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [nextPath, termsVersion]);
+
+  return (
+    <div>
+      <div className="relative flex min-h-[44px] justify-center">
+        <div ref={holder} className={`w-full max-w-[400px] ${pending ? "invisible" : ""}`} aria-busy={pending} />
+        {!ready && !message ? (
+          <div className="absolute inset-0 flex items-center justify-center rounded-lg border border-line text-sm text-cream-dim">
+            <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-cream/30 border-t-gold" aria-hidden />
+            Loading Google…
+          </div>
+        ) : null}
+        {pending ? (
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-cream" role="status">
+            <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-cream/30 border-t-gold" aria-hidden />
+            Signing you in…
+          </div>
+        ) : null}
+        {disabled && !pending ? (
+          <div
+            className="absolute inset-0 cursor-not-allowed rounded-lg bg-ink/60"
+            title="Tick the box above first"
+            aria-hidden
+          />
+        ) : null}
+      </div>
+      {message ? (
+        <p role="alert" className="mt-3 text-sm leading-relaxed text-[#991b1b]">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function GoogleRedirectButton({ nextPath, termsVersion = null, disabled = false }) {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
 
