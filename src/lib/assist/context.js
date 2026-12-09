@@ -4,7 +4,7 @@ import { stageFor } from "@/content";
 import { buildProfile, IECC_2021_INSULATION } from "@/lib/build-profile";
 import { getProject } from "@/lib/project";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { budgetLabel, buildTypeLabel, foundationLabel, formatUsd } from "@/lib/project-options";
+import { ADDITION_TYPES, budgetLabel, buildTypeLabel, foundationLabel, formatUsd, scopeLabels } from "@/lib/project-options";
 
 /** Plain-text stage guidance passed to the assistant as reference. */
 export function buildContext(stageSlug, subStageSlug, itemSlug, project = null) {
@@ -66,6 +66,14 @@ export function projectContext(project) {
   if (!project) return "";
   const facts = [
     project.construction_type ? `Build type: ${buildTypeLabel(project.construction_type) || project.construction_type}` : "",
+    project.construction_type === "major_renovation"
+      ? `Renovation scope: ${Array.isArray(project.scope) && project.scope.length ? scopeLabels(project.scope).join(", ") : "not specified"}. Judge everything against this scope, not a whole new house.`
+      : "",
+    project.construction_type === "addition" && project.addition_type
+      ? `Addition type: ${ADDITION_TYPES.find((a) => a.id === project.addition_type)?.label || project.addition_type}`
+      : "",
+    project.year_built && project.construction_type !== "new_custom" ? `Existing house built: ${project.year_built}` : "",
+    project.occupied === true ? "The owners live in the house during the work." : "",
     project.city || project.state ? `Location: ${[project.city, project.state].filter(Boolean).join(", ")}` : "",
     project.county_name ? `County: ${project.county_name}${project.zip ? ` (ZIP ${project.zip})` : ""}` : "",
     project.radon_zone ? `EPA radon zone for the county: ${project.radon_zone} (1 = highest predicted indoor radon, 3 = lowest)` : "",

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CalendarClock, ClipboardCheck, HardHat, Lock, Pi
 import { stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
-import { formatMoney, SELLING } from "@/lib/plans";
+import { formatMoney, quote, SELLING } from "@/lib/plans";
 import Container from "./Container";
 import PlanCards from "./PlanCards";
 import { Badge, btnPrimary, btnSecondary, card, Eyebrow } from "./ui";
@@ -13,7 +13,10 @@ import { Badge, btnPrimary, btnSecondary, card, Eyebrow } from "./ui";
  * Public, free overview of a stage: what happens, why it matters, timing,
  * inspection and the list of steps. Checklist details stay for entitled users.
  */
-export default function StageOverview({ stage, signedIn, ordersReady, monthlyReady }) {
+export default function StageOverview({ stage, signedIn, ordersReady, monthlyReady, memberships = [] }) {
+  // Members who already own single stages see All stages with those stages taken off.
+  const allQuote = quote("full_pass", memberships);
+  const allPrice = allQuote.ok ? allQuote.amount : SELLING.full_pass.price;
   const tree = stageFor(stage.slug, null);
   const brief = tree.brief;
   const allItems = tree.subStages.flatMap((step) => step.items);
@@ -136,7 +139,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
                   Get this stage · {formatMoney(SELLING.stage.price)}
                 </Link>
                 <a href="#plans" className="mt-3 block text-center text-sm font-semibold text-gold">
-                  Or open all stages for {formatMoney(SELLING.full_pass.price)}
+                  Or open all stages for {formatMoney(allPrice)}
                 </a>
                 {signedIn ? null : (
                   <Link href="/stage/framing" className={`${btnSecondary} mt-3 w-full`}>

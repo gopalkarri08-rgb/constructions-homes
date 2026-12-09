@@ -64,6 +64,9 @@ export default function ShareLinks({ shares }) {
           {shares.map((share) => (
             <li key={share.token} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate text-cream">{share.label || "Shared link"}</span>
+              <a href={`/r/${share.token}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-gold">
+                Open
+              </a>
               <button type="button" onClick={() => copy(share.token)} className="inline-flex items-center gap-1 text-xs font-semibold text-gold">
                 {copied === share.token ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
                 {copied === share.token ? "Copied" : "Copy link"}

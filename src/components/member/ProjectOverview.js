@@ -44,7 +44,7 @@ export default function ProjectOverview({ data }) {
           href="/schedule"
           tone={behindDays > 0 ? "warn" : null}
         />
-        <Tile label="Paid so far" value={usd(paid)} hint={toPay ? `${usd(toPay)} still to pay` : "Add payments to track them"} href="/payments" />
+        <Tile label="Paid so far" value={usd(paid)} hint={toPay ? `${usd(toPay)} still to pay` : paid ? "Nothing left to pay on record" : "Add payments to track them"} href="/payments" />
         <Tile
           label="Changes and upgrades"
           value={usd(changes.approved + Math.max(overage, 0))}

@@ -6,6 +6,7 @@ import { getViewer } from "@/lib/session";
 import { isStageSlug } from "@/data/stages-public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LEGAL } from "@/lib/legal";
+import { isFreeStage } from "@/lib/access";
 
 /** Starts a Dodo checkout for one stage, All stages (less what live stages cost), or an extra month. */
 export async function POST(request) {
@@ -21,6 +22,7 @@ export async function POST(request) {
 
   const stageSlug = plan === "stage" ? String(body.stageSlug || "") : null;
   if (plan === "stage" && !isStageSlug(stageSlug)) return NextResponse.json({ error: "Choose a stage." }, { status: 400 });
+  if (plan === "stage" && isFreeStage(stageSlug)) return NextResponse.json({ error: "Framing is free with an account. Choose another stage." }, { status: 400 });
   const priced = quote(plan, viewer.memberships, new Date(), stageSlug);
   if (!priced.ok) return NextResponse.json({ error: priced.message }, { status: 400 });
   const amountMinor = Math.round(priced.amount * 100);

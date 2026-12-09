@@ -179,7 +179,7 @@ export default async function StageWorkspace({ guide }) {
     const { data } = await supabase.from("state_rules").select("energy_code, residential_code").eq("state", project.state).maybeSingle();
     stateEnergyCode = data?.energy_code ?? null;
     if (data?.residential_code) {
-      codeNote = `Section numbers are from the 2021 IRC, the model code most states adopt. ${project.state} uses ${data.residential_code}. Section numbers often match; your building department has the final word on local changes.`;
+      codeNote = `Section numbers are from the 2021 IRC, the model code most states adopt. Code in ${project.state}: ${data.residential_code.replace(/\.$/, "")}. Section numbers often match; your building department has the final word on local changes.`;
     }
   }
 

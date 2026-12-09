@@ -18,7 +18,7 @@ Write the comparison in Markdown with these sections:
 ## At a glance
 A table: Builder (name from the quote, or Bid 1/2/3) | Total price | Price per sq ft (if house size is known) | Contract type (fixed price / cost-plus / unclear) | Stated timeline.
 ## Line-by-line
-A table by trade or stage (site work, foundation, framing, roofing, windows and doors, plumbing, electrical, HVAC, insulation, drywall, interior finishes, exterior finishes, landscaping and driveway, permits and fees, builder fee/overhead). Show each bid's amount, or "not listed".
+A table by trade or stage. For a whole new house use: site work, foundation, framing, roofing, windows and doors, plumbing, electrical, HVAC, insulation, drywall, interior finishes, exterior finishes, landscaping and driveway, permits and fees, builder fee/overhead. For a renovation or addition, list only the trades that appear in the bids or that the stated scope needs (always keep permits and fees, and builder fee/overhead). Show each bid's amount, or "not listed".
 ## Missing or excluded
 For each bid, items the others include that it leaves out or excludes. These are the main reason a bid looks cheaper.
 ## Allowances

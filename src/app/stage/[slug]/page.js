@@ -30,6 +30,7 @@ export default async function StagePage({ params }) {
         signedIn={Boolean(guide.viewer.user)}
         ordersReady={guide.payments.orders}
         monthlyReady={guide.payments.monthly}
+        memberships={guide.viewer.memberships ?? []}
       />
     );
   }

@@ -1,3 +1,4 @@
+import { getPublicStage } from "@/data/stages-public";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Container from "@/components/Container";
@@ -200,7 +201,7 @@ export default async function CustomersPage({ searchParams }) {
               <ul className="mt-2 space-y-2 text-sm">
                 {detail.memberships.map((m) => (
                   <li key={m.created_at} className="text-cream">
-                    {planName(m.plan)}{m.stage_slug ? ` (${m.stage_slug})` : ""} · <span className="text-cream-dim">{m.status}</span>
+                    {planName(m.plan)}{m.stage_slug ? ` (${getPublicStage(m.stage_slug)?.title ?? m.stage_slug})` : ""} · <span className="text-cream-dim">{m.status}</span>
                     <span className="block text-xs text-cream-dim">{day(m.starts_at)} → {m.expires_at ? day(m.expires_at) : "no end date"}</span>
                   </li>
                 ))}

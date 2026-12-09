@@ -10,6 +10,8 @@ import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
 import { formatMoney, isPlanId, PLANS, quote, REFUND_CONDITIONS, REFUND_SHORT } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
+import { getProject } from "@/lib/project";
+import { projectStages } from "@/lib/build-profile";
 
 export const metadata = pageMeta({
   title: "Checkout",
@@ -47,8 +49,17 @@ export default async function CheckoutPage({ searchParams }) {
   const ready = payments.orders;
   const priced = plan && !needsStage ? quote(planId, viewer.memberships, new Date(), stage?.slug) : null;
   const invalid = !plan;
-  const choices = publicStages.filter((s) => !isFreeStage(s.slug));
   const owned = new Set((viewer.memberships ?? []).filter((m) => m.plan === "stage" && m.status === "active" && (!m.expires_at || new Date(m.expires_at) > new Date())).map((m) => m.stage_slug));
+  // Stages in this project first; the stage the work is at (or the next one not owned) is picked by default.
+  const { project } = needsStage ? await getProject(viewer.user.id) : { project: null };
+  const included = new Set(project ? projectStages(project).filter((e) => e.included).map((e) => e.slug) : publicStages.map((e) => e.slug));
+  const paidStages = publicStages.filter((s) => !isFreeStage(s.slug));
+  const choices = [...paidStages.filter((s) => included.has(s.slug)), ...paidStages.filter((s) => !included.has(s.slug))];
+  const currentIndex = project?.current_stage_slug ? publicStages.findIndex((s) => s.slug === project.current_stage_slug) : -1;
+  const preferred =
+    choices.find((s) => included.has(s.slug) && !owned.has(s.slug) && publicStages.findIndex((p) => p.slug === s.slug) >= currentIndex) ??
+    choices.find((s) => !owned.has(s.slug)) ??
+    choices[0];
 
   return (
     <Container className="py-14 sm:py-20">
@@ -71,10 +82,11 @@ export default async function CheckoutPage({ searchParams }) {
             <input type="hidden" name="plan" value="stage" />
             <p className="text-cream-dim">Which stage do you need? {formatMoney(plan.price)} for {plan.cadence}. You can buy other stages whenever you get to them.</p>
             <div className="mt-4 space-y-2">
-              {choices.map((s, i) => (
+              {choices.map((s) => (
                 <label key={s.slug} className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-ink-soft px-4 py-3 text-cream has-[:checked]:border-gold">
-                  <input type="radio" name="stage" value={s.slug} defaultChecked={i === 0} className="accent-gold" />
+                  <input type="radio" name="stage" value={s.slug} defaultChecked={s.slug === preferred?.slug} className="accent-gold" />
                   {s.title}
+                  {!included.has(s.slug) ? <span className="ml-auto text-xs text-cream-dim">Not in your project</span> : null}
                   {owned.has(s.slug) ? <span className="ml-auto text-xs text-cream-dim">You have this · adds 3 months</span> : null}
                 </label>
               ))}

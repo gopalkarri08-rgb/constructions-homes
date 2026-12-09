@@ -441,7 +441,9 @@ export default async function DashboardPage({ searchParams }) {
                       <dt className="text-xs text-cream-dim">Your budget</dt>
                       <dd className="text-cream">
                         ${perSqft.toLocaleString("en-US")} per sq ft
-                        {isAddition
+                        {isAddition && project?.addition_type === "garage"
+                          ? ". A garage conversion reuses the walls, roof and slab, so it often costs less per foot than a new house. Compare 2 or 3 bids on the same written scope."
+                          : isAddition
                           ? perSqft < region.value
                             ? ". That is below what a new house costs per foot here; additions usually cost more, because of the work to join and match the house. Check what the bids leave out."
                             : ". Additions usually cost more per foot than a new house, because of the work to join and match the existing one, so this is in a normal range."
