@@ -119,7 +119,7 @@ export default async function DiaryPage({ searchParams }) {
                 <h2 className="flex items-baseline gap-3 font-display text-xl font-bold text-cream">
                   <span className="text-sm font-semibold text-gold">Stage {stage.id}</span>
                   {stage.title}
-                  <span className="text-sm font-normal text-cream-dim">{list.length} photos</span>
+                  <span className="text-sm font-normal text-cream-dim">{list.length} {list.length === 1 ? "photo" : "photos"}</span>
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((photo) => (

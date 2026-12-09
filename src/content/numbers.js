@@ -335,7 +335,7 @@ export const stageNumbers = {
   "mep-rough-in": [
     n("Drain slope", "1/4 in per foot (1/8 in for 3 in pipe and larger)", IRC("P3005.3")),
     n("Drain test", "10 ft of water or 5 psi, 15 minutes", IRC("P2503.5.1")),
-    n("Wall outlets", "No point more than 6 ft from one", "NEC 210.52"),
+    n("Outlets", "Walls: no point more than 6 ft from one. Kitchen counters: no point more than 24 in from one", "NEC 210.52(A), (C)"),
     n("Duct leakage", "4 cfm per 100 sq ft or less", "2021 IECC R403.3.5"),
   ],
   "insulation-air-sealing": [
@@ -376,7 +376,11 @@ function costRows(slug) {
           : `About ${cost.share}% of construction cost`,
       "NAHB Cost of Constructing a Home 2024 (national average). A draw for this stage should not be much larger.",
     ),
-    n("Typical time on site", `${cost.weeks} weeks`, "NAHB builder survey, 2026; custom homes often run longer"),
+    n(
+      "Typical time on site",
+      (p) => (p?.build === "renovation" || p?.build === "addition" ? null : `${cost.weeks} weeks`),
+      "NAHB builder survey, 2026, for a whole new house; custom homes often run longer",
+    ),
   ];
 }
 

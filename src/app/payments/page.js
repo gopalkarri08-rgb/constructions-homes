@@ -32,7 +32,8 @@ export default async function PaymentsPage() {
     },
     { paid: 0, left: 0 },
   );
-  const stageList = stages.map(({ slug, id, title }) => ({ slug, id, title }));
+  const linked = new Set(draws.map((draw) => draw.stage_slug).filter(Boolean));
+  const stageList = stages.filter((s) => s.included || linked.has(s.slug)).map(({ slug, id, title }) => ({ slug, id, title }));
   const { project } = await getProject(viewer.user.id);
   const typicalRows = [
     { slug: "fees", title: NON_STAGE_COST[0].title, share: NON_STAGE_COST[0].share },

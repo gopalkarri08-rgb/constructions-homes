@@ -113,7 +113,7 @@ export const stage = {
           "You will not see these cables again without opening a wall.",
           "Device layout is one of the few rough-in choices that feels personal, and it is cheap only now.",
         ],
-        timeHint: "About a week on a custom home, overlapping the other trades.",
+        timeHint: "About a week for a whole new house, overlapping the other trades; less for a remodel.",
       },
     ),
     sub(

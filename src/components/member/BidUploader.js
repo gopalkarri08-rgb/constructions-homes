@@ -91,7 +91,7 @@ export default function BidUploader({
           <li key={`${file.name}-${index}`} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm">
             <FileText className="h-4 w-4 shrink-0 text-gold" aria-hidden />
             <span className="min-w-0 flex-1 truncate text-cream">{fileLabel} {index + 1}: {file.name}</span>
-            <span className="text-xs text-cream-dim">{(file.size / 1024 / 1024).toFixed(1)} MB</span>
+            <span className="text-xs text-cream-dim">{file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`}</span>
             <button type="button" onClick={() => setFiles(files.filter((_, i) => i !== index))} className="text-cream-dim hover:text-[#b91c1c]" aria-label={`Remove ${file.name}`}>
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>

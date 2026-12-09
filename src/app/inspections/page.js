@@ -7,7 +7,7 @@ import { requireMember } from "@/lib/member-page";
 import { pageMeta } from "@/lib/meta";
 import { getInspections } from "@/lib/records";
 import { InspectionNotice, WhoToCall } from "@/components/member/HouseFit";
-import { buildProfile } from "@/lib/build-profile";
+import { buildProfile, projectStages } from "@/lib/build-profile";
 import { getProject } from "@/lib/project";
 
 export const metadata = pageMeta({
@@ -25,6 +25,9 @@ export default async function InspectionsPage() {
   const profile = buildProfile(project);
   const privateOnly = profile && profile.inspections !== "state";
   const byStage = new Map(rows.map((row) => [row.stage_slug, row]));
+  // Only the stages in this project, plus any stage that already has a record.
+  const included = new Set(projectStages(project).filter((entry) => entry.included).map((entry) => entry.slug));
+  const stages = publicStages.filter((stage) => !project || included.has(stage.slug) || byStage.has(stage.slug));
 
   return (
     <Container className="py-10 sm:py-12">
@@ -42,7 +45,7 @@ export default async function InspectionsPage() {
           <Upsell title="Keep every inspection on record" text="Dates, results and corrections for each stage, in one place and in your final report. Included in every paid plan." />
         ) : (
           <ul className="divide-y divide-line rounded-xl border border-line bg-ink-soft">
-            {publicStages.map((stage) => (
+            {stages.map((stage) => (
               <InspectionRow key={stage.slug} stage={stage} initial={byStage.get(stage.slug)} />
             ))}
           </ul>

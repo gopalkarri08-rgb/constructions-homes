@@ -112,7 +112,7 @@ export const stage = {
           "Wall size sets how much insulation you can actually install later.",
           "Spacing mistakes are visible now and hidden after sheathing and drywall.",
         ],
-        timeHint: "Most of a week on a typical custom home.",
+        timeHint: "Most of a week for a whole new house; less for an addition or remodel.",
       },
     ),
     sub(

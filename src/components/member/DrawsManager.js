@@ -80,7 +80,7 @@ function DrawRow({ draw, stages, progress }) {
         </label>
         <label className="text-xs text-cream-dim">
           Status
-          <select value={state.status} onChange={(e) => commit({ ...state, status: e.target.value })} className={`${field} mt-1`}>
+          <select value={state.status} onChange={(e) => commit({ ...state, status: e.target.value, paid_on: e.target.value === "paid" && !state.paid_on ? new Date().toLocaleDateString("en-CA") : state.paid_on })} className={`${field} mt-1`}>
             {STATUS.map((option) => (
               <option key={option.id} value={option.id}>{option.label}</option>
             ))}

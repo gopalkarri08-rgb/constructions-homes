@@ -23,7 +23,7 @@ export default function HouseSummary({ project }) {
   const stage = project.current_stage_slug ? getPublicStage(project.current_stage_slug) : null;
   const facts = [
     buildTypeLabel(project.construction_type),
-    foundationLabel(project.foundation_type),
+    project.foundation_type ? `${foundationLabel(project.foundation_type)} foundation` : "",
     project.home_size_sqft
       ? `${Number(project.home_size_sqft).toLocaleString("en-US")} sq ft${project.construction_type === "addition" ? " added" : ""}`
       : "",

@@ -249,6 +249,7 @@ export default function ProjectForm({
             name="zip"
             inputMode="numeric"
             pattern="\d{5}"
+            title="Five digits, like 78701"
             maxLength={5}
             defaultValue={house.zip || ""}
             placeholder="e.g. 78701"
@@ -389,7 +390,7 @@ export default function ProjectForm({
                 type="radio"
                 name="budget_preference"
                 value={budget.id}
-                defaultChecked={house.budget_preference === budget.id}
+                defaultChecked={(house.budget_preference || "standard") === budget.id}
                 required
               />
               <span>

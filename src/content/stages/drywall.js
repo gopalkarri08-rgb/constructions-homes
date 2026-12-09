@@ -78,7 +78,7 @@ export const stage = {
           "Closing the walls is the point of no return for the previous stage.",
           "The wrong board in a wet room fails behind the tile, not on day one.",
         ],
-        timeHint: "A few days of hanging on a typical custom home.",
+        timeHint: "A few days of hanging for a whole new house; less for a remodel.",
       },
     ),
     sub(

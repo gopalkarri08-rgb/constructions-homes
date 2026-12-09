@@ -46,7 +46,7 @@ export const ADDITION_TYPES = [
 
 export const BUDGETS = [
   { id: "economy", label: "Economy", hint: "Straightforward materials. Fewer finish upgrades." },
-  { id: "standard", label: "Standard", hint: "The spec most custom homes actually build." },
+  { id: "standard", label: "Standard", hint: "The usual choice: the spec most homeowners go with." },
   { id: "premium", label: "Premium", hint: "Higher published grades where you want them." },
 ];
 
