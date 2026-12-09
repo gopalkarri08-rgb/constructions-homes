@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisclaimerNote from "@/components/DisclaimerNote";
 import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -82,7 +83,7 @@ export default async function GuidePage({ params }) {
             {guide.cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
-        <p className="mt-8 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+        <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} className="mt-8" />
         <nav className="mt-10 border-t border-line pt-6" aria-label="More guides">
           <p className="text-sm font-semibold text-cream">More guides</p>
           <ul className="mt-3 space-y-2">

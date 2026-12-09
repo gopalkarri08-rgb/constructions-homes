@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_DISCLAIMER } from "@/lib/disclaimer";
 import { askConfirm } from "@/lib/confirm-dialog";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -107,6 +108,7 @@ export function PhotoCard({ photo, onDelete, deleting }) {
               <Sparkles className="h-3.5 w-3.5" aria-hidden /> AI review
             </p>
             <Markdown text={photo.ai_comment} className="mt-1.5 [&>*:first-child]:mt-0" />
+            <p className="mt-2 text-[0.7rem] leading-4 text-cream-dim">{AI_DISCLAIMER}</p>
           </div>
         ) : null}
         {photo.ai_second_opinion ? (

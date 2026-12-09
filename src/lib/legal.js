@@ -10,7 +10,7 @@ export const LEGAL = {
   governingLaw: "the State of Delaware",
   effective: "December 9, 2026",
   // Bump this whenever the Terms or Privacy Policy change in a way people should agree to again.
-  version: "2026-12-09",
+  version: "2026-12-09.2",
   draft: false,
 };
 

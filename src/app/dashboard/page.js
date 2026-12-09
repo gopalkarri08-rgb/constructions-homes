@@ -1,4 +1,6 @@
 import Link from "next/link";
+import DisclaimerNote from "@/components/DisclaimerNote";
+import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { requireCurrentTerms } from "@/lib/terms-gate";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -637,6 +639,7 @@ export default async function DashboardPage({ searchParams }) {
               <li>{work.production ? "3. Before the pre-drywall and final walkthroughs, list the open items and bring your inspector." : "3. Before paying a draw, check Payments for open items."}</li>
               <li className="pt-1 text-xs">Tip: add this site to your phone&apos;s home screen (Share → Add to Home Screen on iPhone, menu → Install app on Android). Stages you have opened still load with weak signal.</li>
             </ol>
+            <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} className="mt-4" />
           </div>
         </aside>
       </Container>

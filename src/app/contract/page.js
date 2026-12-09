@@ -1,4 +1,6 @@
 import Container from "@/components/Container";
+import DisclaimerNote from "@/components/DisclaimerNote";
+import { CONTRACT_AI_DISCLAIMER } from "@/lib/disclaimer";
 import Markdown from "@/components/Markdown";
 import BidUploader from "@/components/member/BidUploader";
 import BuilderCheck from "@/components/member/BuilderCheck";
@@ -83,7 +85,10 @@ export default async function ContractPage() {
                   </div>
                 </div>
                 {row.status === "done" ? (
-                  <Markdown text={row.result} className="mt-2" />
+                  <>
+                    <Markdown text={row.result} className="mt-2" />
+                    <DisclaimerNote text={CONTRACT_AI_DISCLAIMER} className="mt-4 border-t border-line pt-3" />
+                  </>
                 ) : row.status === "error" ? (
                   <p className="mt-3 text-sm text-[#b91c1c]">This review did not finish: {row.result || "unknown error"}. Delete it and try again.</p>
                 ) : (

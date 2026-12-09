@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisclaimerNote from "@/components/DisclaimerNote";
 import { ArrowLeft, ArrowRight, CalendarClock, ClipboardCheck, HardHat, Lock, PiggyBank } from "lucide-react";
 import { stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
@@ -101,7 +102,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
             </div>
           </section>
 
-          <p className="text-xs leading-5 text-cream-dim">{WOOD_FRAME_NOTE} {EDUCATIONAL_DISCLAIMER}</p>
+          <DisclaimerNote text={`${WOOD_FRAME_NOTE} ${EDUCATIONAL_DISCLAIMER}`} />
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">

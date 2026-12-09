@@ -24,6 +24,7 @@ const columns = [
       { href: "/terms", label: "Terms" },
       { href: "/privacy", label: "Privacy" },
       { href: "/refunds", label: "Refunds" },
+      { href: "/disclaimer", label: "Disclaimer" },
     ],
   },
   {
@@ -80,7 +81,7 @@ export default function Footer({ user }) {
           ))}
         </div>
         <div className="mt-12 border-t border-line pt-6 text-xs leading-5 text-cream-dim">
-          <p>{WOOD_FRAME_NOTE} {EDUCATIONAL_DISCLAIMER}</p>
+          <p>{WOOD_FRAME_NOTE} {EDUCATIONAL_DISCLAIMER} <Link href="/disclaimer" className="underline underline-offset-2 hover:text-cream">Full disclaimer</Link>.</p>
           <p className="mt-2">Account and project details are used to personalize the guide. We do not sell them.</p>
           <p className="mt-4">© {new Date().getFullYear()} Constructions.homes</p>
         </div>

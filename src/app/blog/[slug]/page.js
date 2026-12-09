@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisclaimerNote from "@/components/DisclaimerNote";
 import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -128,7 +129,7 @@ export default async function BlogPostPage({ params }) {
               </ul>
             </section>
           ) : null}
-          <p className="mt-8 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+          <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} className="mt-8" />
         </article>
 
         <aside className="hidden lg:block">

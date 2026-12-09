@@ -38,6 +38,14 @@ export default function TermsPage() {
           ],
         },
         {
+          heading: "2A. No reliance and assumption of risk",
+          paragraphs: [
+            "You agree that you will not rely on the Service, its content or any AI output as the sole or main basis for any decision about safety, structure, money, contracts or legal rights, and that before acting on such a decision you will confirm it with a qualified, licensed professional or your local building department.",
+            "You use the Service at your own risk. To the fullest extent permitted by law, you accept all risk of loss, damage, injury, cost, delay, defect or dispute arising from your project and from any decision you make, whether or not it was informed by the Service, and you release us from claims arising from them, subject only to the liability that cannot be limited by law described in section 13.",
+            "Records you create in the Service, such as checklists, photo logs and handover reports, are your own notes. They are not inspection reports, certificates or evidence that work meets any standard, and you must not present them to anyone as if we prepared, reviewed or approved them.",
+          ],
+        },
+        {
           heading: "3. Safety on site",
           paragraphs: [
             "Construction sites are dangerous. Nothing in the Service invites or authorizes you to enter a site, climb, open, test or alter anything. Only enter a site with the permission of the person who controls it, follow their safety rules, and use appropriate protective equipment. Never do work that requires a license or permit you do not hold. You use the Service and visit sites at your own risk.",
@@ -155,7 +163,7 @@ export default function TermsPage() {
         {
           heading: "18. Suspension and termination",
           paragraphs: [
-            "You may stop using the Service and delete your account at any time. We may suspend or close an account that breaks these Terms, misuses the Service, or creates legal risk, and where possible we will tell you why first. If we close an account without cause, we will refund the unused part of the plan, pro rata by time. Sections 2, 4, 8 to 10 and 12 to 19 survive termination.",
+            "You may stop using the Service and delete your account at any time. We may suspend or close an account that breaks these Terms, misuses the Service, or creates legal risk, and where possible we will tell you why first. If we close an account without cause, we will refund the unused part of the plan, pro rata by time. Sections 2, 2A, 4, 8 to 10 and 12 to 20 survive termination.",
           ],
         },
         {
@@ -167,7 +175,7 @@ export default function TermsPage() {
         {
           heading: "20. General",
           list: [
-            "These Terms, the Privacy Policy and the Refund Policy are the entire agreement between you and us about the Service.",
+            "These Terms, the Disclaimer, the Privacy Policy and the Refund Policy are the entire agreement between you and us about the Service.",
             "If any part is found unenforceable, it will be limited to the minimum extent needed and the rest stays in effect.",
             "Not enforcing a part of these Terms is not a waiver of it.",
             "You may not assign these Terms without our consent. We may assign them in connection with a merger, sale or reorganization.",

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, Camera, Mic } from "lucide-react";
-import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
+import { AI_DISCLAIMER } from "@/lib/disclaimer";
 import { useRef, useState } from "react";
 import Markdown from "@/components/Markdown";
 
@@ -164,7 +164,7 @@ export default function AssistantPanel({
           className="sr-only"
           onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
         />
-        <p className="pt-2 text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+        <p className="pt-2 text-xs leading-5 text-cream-dim">{AI_DISCLAIMER} <a href="/disclaimer" className="underline underline-offset-2">Disclaimer</a>.</p>
         {imageFile || audioBlob || error ? (
           <p className="px-2 pt-1 text-xs text-cream-dim">
             {error ||

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisclaimerNote from "@/components/DisclaimerNote";
 import TickTitle from "@/components/guide/TickTitle";
 import {
   AlertTriangle,
@@ -232,6 +233,10 @@ export default async function StageWorkspace({ guide }) {
               </div>
             );
           })() : null}
+          <p className="mt-3 text-xs leading-5 text-cream-dim">
+            General information to help you ask the right questions, not an inspection or professional advice.{" "}
+            <a href="/disclaimer" className="underline underline-offset-2 hover:text-cream">Disclaimer</a>
+          </p>
           <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
             <Bar done={progress.done} total={progress.total} />
             {nextItem ? (
@@ -433,7 +438,7 @@ export default async function StageWorkspace({ guide }) {
             </div>
           </section>
 
-          <p className="text-xs leading-5 text-cream-dim">{EDUCATIONAL_DISCLAIMER}</p>
+          <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} />
 
           <nav className="grid gap-3 sm:grid-cols-2" aria-label="Other stages">
             {previous ? (

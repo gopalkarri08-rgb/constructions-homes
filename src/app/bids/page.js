@@ -1,4 +1,6 @@
 import Container from "@/components/Container";
+import DisclaimerNote from "@/components/DisclaimerNote";
+import { AI_DISCLAIMER } from "@/lib/disclaimer";
 import Markdown from "@/components/Markdown";
 import BidUploader from "@/components/member/BidUploader";
 import DeleteButton from "@/components/member/DeleteButton";
@@ -62,7 +64,10 @@ export default async function BidsPage() {
                   </div>
                 </div>
                 {row.status === "done" ? (
-                  <Markdown text={row.result} className="mt-2" />
+                  <>
+                    <Markdown text={row.result} className="mt-2" />
+                    <DisclaimerNote text={AI_DISCLAIMER} className="mt-4 border-t border-line pt-3" />
+                  </>
                 ) : row.status === "error" ? (
                   <p className="mt-3 text-sm text-[#b91c1c]">This comparison did not finish: {row.result || "unknown error"}. Delete it and try again.</p>
                 ) : (
