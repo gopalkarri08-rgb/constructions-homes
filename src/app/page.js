@@ -248,7 +248,7 @@ export default async function Home({ searchParams }) {
                 const hidden = HIDDEN.includes(stage.slug);
                 return (
                   <li key={stage.slug} className="grid grid-cols-[9.5rem_1fr_3.5rem] items-center gap-3 sm:grid-cols-[12rem_1fr_4rem]">
-                    <span className="truncate text-sm text-cream">{stage.title}</span>
+                    <span className="truncate text-sm text-cream" title={stage.title}>{stage.title.replace("Site Preparation & Foundation", "Site prep & foundation").replace("Exterior Finishes & Handover", "Exterior & handover")}</span>
                     <span className="h-2.5 overflow-hidden rounded-full bg-panel" aria-hidden>
                       <span
                         className={`block h-full rounded-full ${hidden ? "bg-gold" : "bg-cream/25"}`}

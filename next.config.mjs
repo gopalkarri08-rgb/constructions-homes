@@ -21,6 +21,18 @@ const nextConfig = {
       // One address only: www and the Vercel preview host send visitors (and search engines) to the apex domain.
       { source: "/:path*", has: [{ type: "host", value: "www.constructions.homes" }], destination: "https://constructions.homes/:path*", permanent: true },
       { source: "/get-started", destination: "/signup", permanent: false },
+      // Short links people type or share in posts.
+      { source: "/checklist", destination: "/before-you-sign", permanent: false },
+      { source: "/contract-checklist", destination: "/before-you-sign", permanent: false },
+      { source: "/register", destination: "/signup", permanent: false },
+      { source: "/signin", destination: "/login", permanent: false },
+      { source: "/stage/0", destination: "/before-you-sign", permanent: true },
+      { source: "/stage/before-you-sign", destination: "/before-you-sign", permanent: true },
+      { source: "/stage/exterior-finishes-handover", destination: "/stage/exterior-handover", permanent: true },
+      { source: "/plans", destination: "/pricing", permanent: false },
+      { source: "/terms-of-service", destination: "/terms", permanent: true },
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/refund-policy", destination: "/refunds", permanent: true },
       { source: "/stage/1", destination: "/stage/site-preparation-foundation", permanent: true },
       { source: "/stage/2", destination: "/stage/framing", permanent: true },
       { source: "/stage/3", destination: "/stage/dry-in", permanent: true },

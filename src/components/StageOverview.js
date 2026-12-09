@@ -16,7 +16,10 @@ import { Badge, btnPrimary, btnSecondary, card, Eyebrow } from "./ui";
 export default function StageOverview({ stage, signedIn, ordersReady, monthlyReady }) {
   const tree = stageFor(stage.slug, null);
   const brief = tree.brief;
-  const itemCount = tree.subStages.reduce((sum, step) => sum + step.items.length, 0);
+  const allItems = tree.subStages.flatMap((step) => step.items);
+  const itemCount = allItems.length;
+  const flagCount = allItems.reduce((sum, item) => sum + (item.redFlags?.length ?? 0), 0);
+  const questionCount = allItems.reduce((sum, item) => sum + (item.questions?.length ?? 0), 0);
   const index = publicStages.findIndex((entry) => entry.slug === stage.slug);
   const previous = publicStages[index - 1] ?? null;
   const next = publicStages[index + 1] ?? null;
@@ -25,7 +28,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
   const facts = [
     { icon: HardHat, label: "City inspection", value: stage.inspection },
     { icon: PiggyBank, label: "Share of build cost", value: `About ${stage.costShare}% on average` },
-    { icon: ClipboardCheck, label: "In the guide", value: `${tree.subStages.length} steps, ${itemCount} checks` },
+    { icon: ClipboardCheck, label: "In the guide", value: `${itemCount} checks, ${flagCount} red flags, ${questionCount} questions for your builder` },
   ];
 
   return (

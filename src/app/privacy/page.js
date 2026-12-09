@@ -23,6 +23,7 @@ export default function PrivacyPage() {
             "Your house and project: details you enter, such as city, state, ZIP code, type of project, foundation, size, year built, budget, move-in date and builder details.",
             "Your records: checklist ticks, notes, payments to your builder, lien waivers, change orders, selections, schedule dates, inspections, and the site photos, bids and contracts you upload. Photos and documents can contain information about other people, such as names, signatures or faces. Please only upload what your project needs.",
             "Messages: what you send us through the Contact page or by email, and problem reports.",
+            "Checklist download: the email address you enter to download the free contract checklist PDF. We use it to send occasional guide updates, and you can ask us to remove it at any time.",
             "Payments: plan, amount, date and payment status. Card and bank details are collected by our payment provider, Dodo Payments, and never reach our servers.",
           ],
         },
