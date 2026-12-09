@@ -10,7 +10,7 @@ export const metadata = pageMeta({
   path: "/contact",
 });
 
-const TOPIC_PARAM = { refund: "Billing or refund", delete: "Delete my account", problem: "Report a problem", account: "Account" };
+const TOPIC_PARAM = { refund: "Billing or refund", delete: "Delete my account", problem: "Report a problem", account: "Account", privacy: "Privacy request", arbitration: "Arbitration opt-out" };
 
 export default async function ContactPage({ searchParams }) {
   const params = await searchParams;

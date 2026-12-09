@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
+import { LEGAL } from "@/lib/legal";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(request) {
   const url = new URL(request.url);
@@ -22,6 +24,19 @@ export async function GET(request) {
     // A sign-up link opened in a different browser or app than the one that signed up: the
     // email is confirmed already, but this browser cannot be signed in from the link.
     return toLogin(code ? "confirmed=1" : "error=auth");
+  }
+
+  // Google sign-ups ticked the Terms box before leaving; record it now that we know who they are.
+  if (url.searchParams.get("terms") === LEGAL.version) {
+    const { data } = await supabase.auth.getUser();
+    const admin = createAdminClient();
+    if (data?.user && admin) {
+      await admin
+        .from("profiles")
+        .update({ terms_version: LEGAL.version, terms_accepted_at: new Date().toISOString() })
+        .eq("id", data.user.id)
+        .is("terms_version", null);
+    }
   }
 
   return NextResponse.redirect(new URL(next, url.origin));

@@ -5,6 +5,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 import { SITE_URL } from "@/lib/email/send";
 import { createAdminClient, createPlainClient, listAllFiles } from "@/lib/supabase/admin";
+import { LEGAL } from "@/lib/legal";
 
 // Links in sign-up and reset emails always point at the real site, never at a header a request sent.
 async function origin() {
@@ -39,6 +40,9 @@ export async function signUp(_prev, formData) {
   if (!name) {
     return { error: "Add your name." };
   }
+  if (formData.get("accept") !== "yes") {
+    return { error: "Tick the box to agree to the Terms of Service and Privacy Policy." };
+  }
   if (!email.includes("@")) {
     return { error: "Enter the email you want on this account." };
   }
@@ -58,6 +62,7 @@ export async function signUp(_prev, formData) {
   });
 
   if (error) return { error: authError(error) };
+  if (data.user?.id) await recordAcceptance(data.user.id);
   if (data.session) redirect(next);
   redirect(`/signup/check-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`);
 }
@@ -200,4 +205,25 @@ export async function deleteAccount(_prev, formData) {
   if (error) return { error: "Could not delete the account. Contact us and we will do it." };
   await supabase.auth.signOut().catch(() => {});
   redirect("/?account=deleted");
+}
+
+/** Stores which Terms version this person agreed to, and when (the record a court would ask for). */
+async function recordAcceptance(userId) {
+  const admin = createAdminClient();
+  if (!admin || !userId) return;
+  await admin
+    .from("profiles")
+    .update({ terms_version: LEGAL.version, terms_accepted_at: new Date().toISOString() })
+    .eq("id", userId)
+    .then(() => null, () => null);
+}
+
+/** "I agree" on the accept-terms page (Google sign-ups and updated Terms). */
+export async function acceptTerms(_prev, formData) {
+  if (formData.get("accept") !== "yes") return { error: "Tick the box to agree before continuing." };
+  const supabase = await createClient();
+  const { data } = (await supabase?.auth.getUser()) ?? {};
+  if (!data?.user) return { error: "Log in again to continue." };
+  await recordAcceptance(data.user.id);
+  redirect(safeNext(formData.get("next")));
 }

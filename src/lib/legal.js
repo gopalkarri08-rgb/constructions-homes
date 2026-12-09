@@ -6,9 +6,11 @@ export const LEGAL = {
   operator: "Constructions.homes",
   // e.g. "Constructions Homes LLC, a Delaware limited liability company". Null hides the line.
   entity: null,
-  // e.g. "the State of Delaware". Null hides the governing-law clause.
-  governingLaw: null,
-  effective: "December 7, 2026",
+  // The state whose law governs the Terms (with the Federal Arbitration Act).
+  governingLaw: "the State of Delaware",
+  effective: "December 9, 2026",
+  // Bump this whenever the Terms or Privacy Policy change in a way people should agree to again.
+  version: "2026-12-09",
   draft: false,
 };
 

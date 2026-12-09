@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { emailConfigured, escapeHtml, sendEmail } from "@/lib/email/send";
 import { getViewer } from "@/lib/session";
 
-const TOPICS = new Set(["Question", "Billing or refund", "Account", "Report a problem", "Delete my account", "Other"]);
+const TOPICS = new Set(["Question", "Billing or refund", "Account", "Report a problem", "Delete my account", "Privacy request", "Arbitration opt-out", "Other"]);
 const recent = new Map();
 
 /** Contact form: emails the site owner, with the sender as reply-to. */

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const TOPICS = ["Question", "Billing or refund", "Account", "Report a problem", "Delete my account", "Other"];
+const TOPICS = ["Question", "Billing or refund", "Account", "Report a problem", "Delete my account", "Privacy request", "Arbitration opt-out", "Other"];
 const field = "mt-1 block w-full rounded-lg border border-line bg-panel px-3 py-2.5 text-base text-cream focus:border-gold focus:outline-none";
 
 export default function ContactForm({ defaultEmail = "", defaultName = "", defaultTopic = "Question" }) {

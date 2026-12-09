@@ -25,7 +25,7 @@ function Notice({ state }) {
   );
 }
 
-function GoogleButton({ nextPath }) {
+function GoogleButton({ nextPath, termsVersion = null, disabled = false }) {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -49,7 +49,7 @@ function GoogleButton({ nextPath }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath || "/dashboard")}`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath || "/dashboard")}${termsVersion ? `&terms=${encodeURIComponent(termsVersion)}` : ""}`,
       },
     });
 
@@ -67,7 +67,7 @@ function GoogleButton({ nextPath }) {
       <button
         type="button"
         onClick={onClick}
-        disabled={pending}
+        disabled={pending || disabled}
         aria-busy={pending}
         className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-line text-sm text-cream hover:border-gold/40 disabled:opacity-70"
       >
@@ -92,13 +92,23 @@ function GoogleButton({ nextPath }) {
   );
 }
 
-function Consent() {
+/** Required agreement, ticked before either way of signing up. */
+export function TermsCheckbox({ checked, onChange }) {
   return (
-    <p className="text-xs leading-5 text-cream-dim">
-      By creating an account you agree to the{" "}
-      <Link href="/terms" className="underline underline-offset-2 hover:text-cream">Terms</Link> and{" "}
-      <Link href="/privacy" className="underline underline-offset-2 hover:text-cream">Privacy Policy</Link>.
-    </p>
+    <label className="flex items-start gap-3 rounded-lg border border-line bg-ink px-3.5 py-3 text-sm leading-6 text-cream">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-1 h-4 w-4 shrink-0 accent-gold"
+      />
+      <span>
+        I am 18 or older and agree to the{" "}
+        <Link href="/terms" target="_blank" className="font-semibold text-gold underline underline-offset-2">Terms of Service</Link>{" "}
+        (including the arbitration agreement and class action waiver in section 15) and the{" "}
+        <Link href="/privacy" target="_blank" className="font-semibold text-gold underline underline-offset-2">Privacy Policy</Link>.
+      </span>
+    </label>
   );
 }
 
@@ -156,19 +166,22 @@ export function LoginForm({ nextPath, google = false }) {
   );
 }
 
-export function SignupForm({ nextPath, google = false }) {
+export function SignupForm({ nextPath, google = false, termsVersion }) {
   const [state, action, pending] = useActionState(signUp, null);
+  const [accepted, setAccepted] = useState(false);
 
   return (
     <div className="space-y-5">
+      <TermsCheckbox checked={accepted} onChange={setAccepted} />
       {google ? (
         <>
-          <GoogleButton nextPath={nextPath} />
-          <Consent />
+          <GoogleButton nextPath={nextPath} termsVersion={termsVersion} disabled={!accepted} />
+          {!accepted ? <p className="-mt-3 text-xs text-cream-dim">Tick the box above to continue with Google.</p> : null}
           <p className="text-center text-xs uppercase tracking-[0.16em] text-cream-dim">or email</p>
         </>
       ) : null}
       <form action={action} className="space-y-4">
+        <input type="hidden" name="accept" value={accepted ? "yes" : ""} />
         <input type="hidden" name="next" value={nextPath} />
         <div>
           <label htmlFor="name" className="text-sm text-cream">
@@ -212,12 +225,12 @@ export function SignupForm({ nextPath, google = false }) {
         <Notice state={state} />
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || !accepted}
           className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-cream text-sm font-medium text-ink hover:bg-gold-bright disabled:opacity-60"
         >
           {pending ? "Creating account…" : "Sign up"}
         </button>
-        <Consent />
+        {!accepted ? <p className="text-xs text-cream-dim">Tick the agreement box at the top to sign up.</p> : null}
       </form>
       <p className="text-sm text-cream-dim">
         Already have an account?{" "}

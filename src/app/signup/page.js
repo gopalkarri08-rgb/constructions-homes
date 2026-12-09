@@ -5,6 +5,7 @@ import { pageMeta } from "@/lib/meta";
 import { safeNext } from "@/lib/safe-next";
 import { getViewer } from "@/lib/session";
 import { googleSignInEnabled } from "@/lib/auth-providers";
+import { LEGAL } from "@/lib/legal";
 
 export const metadata = pageMeta({
   title: "Sign up",
@@ -37,7 +38,7 @@ export default async function SignupPage({ searchParams }) {
           </p>
         )}
         <div className="mt-8">
-          <SignupForm nextPath={next} google={await googleSignInEnabled()} />
+          <SignupForm nextPath={next} google={await googleSignInEnabled()} termsVersion={LEGAL.version} />
         </div>
       </div>
     </Container>

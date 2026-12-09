@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCurrentTerms } from "@/lib/terms-gate";
 import { redirect } from "next/navigation";
 import Container from "@/components/Container";
 import PayButton from "@/components/PayButton";
@@ -35,6 +36,7 @@ export default async function CheckoutPage({ searchParams }) {
     );
   }
   if (!viewer.user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  requireCurrentTerms(viewer, next);
 
   const payments = paymentsAvailability();
   const plan = isPlanId(planId) ? PLANS[planId] : null;

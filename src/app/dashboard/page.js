@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireCurrentTerms } from "@/lib/terms-gate";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarDays, Camera, CheckCircle2, ClipboardCheck, ScrollText, FileText, Home, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
@@ -49,6 +50,7 @@ export default async function DashboardPage({ searchParams }) {
     );
   }
   if (!viewer.user) redirect("/login?next=/dashboard");
+  requireCurrentTerms(viewer, "/dashboard");
 
   const params = await searchParams;
   const [{ ready, project }, data] = await Promise.all([getProject(viewer.user.id), getAllProgressData(viewer.user.id)]);

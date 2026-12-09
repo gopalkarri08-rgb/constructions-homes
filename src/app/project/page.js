@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { requireCurrentTerms } from "@/lib/terms-gate";
 import Container from "@/components/Container";
 import ProjectForm from "@/components/ProjectForm";
 import { publicStages } from "@/data/stages-public";
@@ -36,6 +37,7 @@ export default async function ProjectPage({ searchParams }) {
     );
   }
   if (!viewer.user) redirect("/login?next=/project");
+  requireCurrentTerms(viewer, "/project");
 
   const params = await searchParams;
   const nextPath = safeNext(params.next);
