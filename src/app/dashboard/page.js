@@ -4,7 +4,7 @@ import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { requireCurrentTerms } from "@/lib/terms-gate";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowRight, CalendarDays, Camera, CheckCircle2, ClipboardCheck, ScrollText, FileText, Home, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, CheckCircle2, ClipboardCheck, ClipboardList, FileSignature, ScrollText, FileText, Home, ListChecks, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
@@ -584,6 +584,9 @@ export default async function DashboardPage({ searchParams }) {
                 { href: "/diary", icon: Camera, label: "Photo diary", text: "Site photos with AI review" },
                 { href: "/payments", icon: Wallet, label: "Payments", text: work.production ? "Deposits, upgrade payments and closing" : "Draws tied to each stage" },
                 { href: "/inspections", icon: ClipboardCheck, label: "Inspections", text: "Dates and results" },
+                { href: "/walkthrough", icon: ListChecks, label: "Walkthrough lists", text: "Pre-drywall and final, on your phone" },
+                { href: "/punch-list", icon: ClipboardList, label: "Punch list", text: "Send your builder one link to fix and confirm" },
+                { href: "/lien-waivers", icon: FileSignature, label: "Lien waivers", text: `Rules and forms${project?.state ? ` in ${project.state}` : " by state"}`, free: true },
                 { href: "/report", icon: FileText, label: "Handover report", text: "One PDF, or a link to share" },
                 { href: "/warranty", icon: ShieldCheck, label: "Warranty walkthrough", text: "11-month checklist and reminder", free: true },
               ].map((entry) => {

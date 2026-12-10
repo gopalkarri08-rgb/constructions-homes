@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Container from "@/components/Container";
 import DrawsManager from "@/components/member/DrawsManager";
 import Upsell from "@/components/member/Upsell";
@@ -56,7 +57,8 @@ export default async function PaymentsPage() {
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Payments</h1>
       <p className="mt-2 max-w-2xl text-cream-dim">
         Add each payment (draw) from your contract and link it to the stage it pays for. We warn you when
-        checks in that stage are still open, so you never pay ahead of the work.
+        checks in that stage are still open, so you never pay ahead of the work.{" "}
+        <Link href="/lien-waivers" className="font-semibold text-gold">Which lien waiver to get, and your state&apos;s rules</Link>
       </p>
       <div className="mt-8">
         {!paid ? (

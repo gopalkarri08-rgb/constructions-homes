@@ -14,6 +14,7 @@ const nextConfig = {
       { source: "/:path*", headers: security },
       // Share links carry a private token: never send it on to other sites.
       { source: "/r/:token*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/p/:token*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
   async redirects() {

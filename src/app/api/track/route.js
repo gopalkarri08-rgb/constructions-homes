@@ -20,7 +20,8 @@ export async function POST(request) {
     return new NextResponse(null, { status: 204 });
   }
   const name = String(body.name || "");
-  const path = String(body.path || "").slice(0, 200);
+  // Share links carry private tokens: never store them.
+  const path = String(body.path || "").slice(0, 200).replace(/^\/(r|p)\/.+$/, "/$1/[link]");
   if (!CLIENT_EVENTS.has(name) || !path.startsWith("/")) return new NextResponse(null, { status: 204 });
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!allowed(ip)) return new NextResponse(null, { status: 204 });
