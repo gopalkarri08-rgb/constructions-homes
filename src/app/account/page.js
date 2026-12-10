@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import CancelMembership from "@/components/CancelMembership";
 import Container from "@/components/Container";
 import EmailPreference from "@/components/member/EmailPreference";
+import { setLanguage } from "@/lib/growth-actions";
 import AccountSettings from "@/components/member/AccountSettings";
 import HouseSummary from "@/components/HouseSummary";
 import { signOut } from "@/lib/auth-actions";
@@ -55,6 +56,17 @@ export default async function AccountPage({ searchParams }) {
       <div className="mt-10 max-w-2xl space-y-4">
         <HouseSummary project={project} />
         <EmailPreference initial={viewer.profile?.weekly_email} />
+        <form action={setLanguage} className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-ink-soft p-4">
+          <label className="text-sm text-cream">
+            <span className="block font-semibold">AI answers in</span>
+            <span className="block text-sm text-cream-dim">The assistant, photo, contract and bid reviews. Respuestas de la IA en español.</span>
+            <select name="language" defaultValue={viewer.profile?.language || "en"} className="mt-2 h-10 rounded-lg border border-line bg-panel px-3 text-cream">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+          <button type="submit" className="h-10 rounded-lg border border-line px-4 text-sm font-semibold text-cream">Save</button>
+        </form>
       </div>
 
       <h2 className="mt-12 font-display text-3xl font-semibold text-cream">Membership</h2>

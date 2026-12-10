@@ -71,6 +71,7 @@ export async function POST(request) {
   }
 
   const result = await assist({
+    language: viewer.profile?.language,
     context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
     message,
     image: photo,

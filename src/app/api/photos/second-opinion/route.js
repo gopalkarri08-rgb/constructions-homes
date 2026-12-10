@@ -41,6 +41,7 @@ export async function POST(request) {
   const item = photo.item_slug ? getItem(photo.stage_slug, photo.sub_stage_slug, photo.item_slug)?.item : null;
 
   const result = await assist({
+    language: viewer.profile?.language,
     kind: "second_opinion",
     context: await buildMemberContext(viewer.user.id, photo.stage_slug, photo.sub_stage_slug, photo.item_slug),
     message: [

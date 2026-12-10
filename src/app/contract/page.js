@@ -31,7 +31,7 @@ export default async function ContractPage() {
     const supabase = await createClient();
     const { data } = await supabase
       .from("contract_reviews")
-      .select("id, title, files, status, result, created_at")
+      .select("id, title, files, status, result, created_at, compared_with")
       .eq("user_id", viewer.user.id)
       .order("created_at", { ascending: false })
       .limit(20);
@@ -69,6 +69,9 @@ export default async function ContractPage() {
               submitLabel="Review the contract"
               workingText="Reading the contract… this can take up to two minutes."
               footer="Files are stored privately in your account. This review explains terms in plain language; it is not legal advice. Have a construction attorney in your state review the contract before you sign."
+              earlier={rows
+                .filter((r) => r.status === "done")
+                .map((r) => ({ id: r.id, title: r.title, date: new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) }))}
             />
             {rows.map((row) => (
               <article key={row.id} className={`${card} p-5 sm:p-6`}>
@@ -78,6 +81,11 @@ export default async function ContractPage() {
                     <p className="mt-1 text-xs text-cream-dim">
                       {day(row.created_at)} · {(row.files || []).map((file) => file.name).join(" · ")}
                     </p>
+                    {row.compared_with ? (
+                      <p className="mt-1 text-xs font-semibold text-gold">
+                        Revised version, compared with “{rows.find((r) => r.id === row.compared_with)?.title || "an earlier review"}”
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex items-center gap-2">
                     {row.status === "done" ? <PrintButton className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-cream-dim hover:bg-panel" label="PDF" /> : null}

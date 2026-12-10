@@ -24,7 +24,7 @@ export default function PrivacyPage() {
             "Your house and project: details you enter, such as city, state, ZIP code, type of project, foundation, size, year built, budget, move-in date and builder details.",
             "Your records: checklist ticks, notes, payments to your builder, lien waivers, change orders, selections, schedule dates, inspections, and the site photos, bids and contracts you upload. Photos and documents can contain information about other people, such as names, signatures or faces. Please only upload what your project needs.",
             "Messages: what you send us through the Contact page or by email, and problem reports.",
-            "Checklist download: the email address you enter to download the free contract checklist PDF. We use it to send occasional guide updates, and you can ask us to remove it at any time.",
+            "Checklist download: the email address you enter to download the free contract checklist PDF. We use it to send a short series of about five follow-up emails with building tips and our plans, and you can unsubscribe from any of them or ask us to remove your email at any time.",
             "Payments: plan, amount, date and payment status. Card and bank details are collected by our payment provider, Dodo Payments, and never reach our servers.",
           ],
         },
@@ -73,6 +73,8 @@ export default function PrivacyPage() {
           heading: "6. Other disclosures",
           list: [
             "If you create a share link to your handover report, anyone with that link can see that report until you turn the link off.",
+            "If you send your builder a punch list link, anyone with that link can see your punch list (items, notes and photos, plus your project name and city) and mark items fixed, until you turn the link off. It does not show the rest of your project.",
+            "If you came to us through a partner's referral link (for example a lender, realtor or inspector), we record that partner's code on your account so we can credit them. We do not share your project details with the partner.",
             "If the law requires it, such as a valid subpoena or court order, or to protect the rights, safety or property of you, us or others.",
             "If our business is sold, merged or reorganized, to the new owner, who must keep this policy's promises or tell you first.",
             "With your direction or consent.",

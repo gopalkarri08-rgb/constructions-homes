@@ -69,7 +69,7 @@ export async function assist(input) {
   const files = input.files ?? (input.image ? [input.image] : []);
   const timeout = TIMEOUTS[kind] || TIMEOUT_MS;
 
-  const system = systemPrompt(input.context, kind);
+  const system = systemPrompt(input.context, kind, input.language);
   const message = input.message || "Review this photo against the checklist for this step.";
 
   try {
@@ -84,8 +84,11 @@ export async function assist(input) {
   }
 }
 
-function systemPrompt(context, kind = "chat") {
+function systemPrompt(context, kind = "chat", language = "en") {
   return [
+    language === "es"
+      ? "Write your whole answer in Spanish (neutral Latin American Spanish, plain words). Keep code section numbers, product names and form names as written. The reference below is in English; translate what you use."
+      : "If the homeowner writes in Spanish, answer in Spanish; otherwise answer in English.",
     "You help a US homeowner who is not a builder check work on their own custom-home or renovation site.",
     "Use the reference below as your source. Plain language, short bullet points.",
     kind === "contract_review"

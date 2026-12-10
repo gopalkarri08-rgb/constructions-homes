@@ -62,7 +62,7 @@ export default function PdfGate({ signedIn, className = "" }) {
             Enter your email to download the PDF
           </label>
           <p className="mt-1 text-sm text-cream-dim">
-            The download starts straight away. We may send occasional guide updates; ask us to remove your email any time. See our{" "}
+            The download starts straight away. We will send a few follow-up emails with building tips; unsubscribe any time. See our{" "}
             <a href="/privacy" className="text-gold underline-offset-2 hover:underline">Privacy Policy</a>.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">

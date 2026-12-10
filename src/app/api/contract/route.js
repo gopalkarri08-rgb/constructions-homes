@@ -41,6 +41,22 @@ Specific questions, numbered.
 
 Rules: quote amounts and clauses exactly. If a page is unreadable, say so. Do not give legal advice or say the contract is safe to sign. End with one line: have a construction attorney licensed in your state review the contract before you sign.`;
 
+const COMPARE_PROMPT = `These files are a REVISED version of a construction contract. An earlier review of the previous version is below.
+
+Write in Markdown with these sections:
+## What changed
+The changes you can see compared with what the earlier review describes: price, payment schedule, allowances, dates, and clauses. Quote amounts and clauses exactly.
+## Fixed since last time
+Each issue the earlier review raised that this version fixes, and how.
+## Still open
+Each earlier issue that is still there, weakened, or only partly fixed.
+## New problems
+Anything new that is one-sided, missing or risky.
+## Questions to ask the builder
+Numbered, specific.
+
+Rules: you only have the earlier review, not the earlier files, so say "not mentioned in the earlier review" where you cannot tell. Do not give legal advice or say the contract is safe to sign. End with one line: have a construction attorney licensed in your state review the contract before you sign.`;
+
 export async function POST(request) {
   if (!isSupabaseConfigured()) return NextResponse.json({ error: "Accounts are not connected yet." }, { status: 503 });
   const viewer = await getViewer();
@@ -63,9 +79,17 @@ export async function POST(request) {
   if (!limit.ok) return NextResponse.json({ error: limit.message }, { status: 429 });
 
   const supabase = await createClient();
+  // Optional: this is a revised contract; compare it with an earlier review of the same user.
+  let earlier = null;
+  if (body.compareWith) {
+    if (!/^[0-9a-f-]{36}$/.test(String(body.compareWith))) return NextResponse.json({ error: "Choose an earlier review." }, { status: 400 });
+    const { data } = await supabase.from("contract_reviews").select("id, title, created_at, result, status").eq("id", body.compareWith).eq("user_id", viewer.user.id).maybeSingle();
+    if (!data || data.status !== "done") return NextResponse.json({ error: "That earlier review is not available." }, { status: 400 });
+    earlier = data;
+  }
   const { data: row, error } = await supabase
     .from("contract_reviews")
-    .insert({ user_id: viewer.user.id, title, files: files.map(({ path, name, type }) => ({ path, name, type })) })
+    .insert({ user_id: viewer.user.id, title, files: files.map(({ path, name, type }) => ({ path, name, type })), compared_with: earlier?.id ?? null })
     .select("id")
     .single();
   if (error) return NextResponse.json({ error: "Could not start the review." }, { status: 503 });
@@ -86,6 +110,7 @@ export async function POST(request) {
 
   const { project } = await getProject(viewer.user.id);
   const result = await assist({
+    language: viewer.profile?.language,
     kind: "contract_review",
     context: [
       projectContext(project) || "The homeowner has not entered house details.",
@@ -94,7 +119,9 @@ export async function POST(request) {
     ]
       .filter(Boolean)
       .join("\n\n"),
-    message: `${PROMPT}\n\nFiles in order: ${files.map((file, index) => `File ${index + 1}: ${file.name}`).join("; ")}.`,
+    message: `${earlier ? COMPARE_PROMPT : PROMPT}\n\nFiles in order: ${files.map((file, index) => `File ${index + 1}: ${file.name}`).join("; ")}.${
+      earlier ? `\n\nEarlier review (${new Date(earlier.created_at).toDateString()}, "${earlier.title}"):\n${String(earlier.result || "").slice(0, 12000)}` : ""
+    }`,
     files: attachments,
   });
 

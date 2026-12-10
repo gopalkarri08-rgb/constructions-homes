@@ -22,9 +22,11 @@ export default function BidUploader({
   submitLabel = "Compare quotes",
   workingText = "Reading and comparing the quotes… this can take up to two minutes.",
   footer = "Quotes are stored privately in your account. The comparison explains differences; it does not tell you which builder to hire.",
+  earlier = [],
 }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [compareWith, setCompareWith] = useState("");
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -61,7 +63,7 @@ export default function BidUploader({
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, files: uploaded }),
+        body: JSON.stringify({ title, files: uploaded, ...(compareWith ? { compareWith } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "The comparison did not finish.");
@@ -86,6 +88,21 @@ export default function BidUploader({
         maxLength={120}
         className="mt-4 h-10 w-full rounded-lg border border-line bg-ink-soft px-3 text-sm text-cream outline-none focus:border-gold"
       />
+      {earlier.length ? (
+        <label className="mt-3 block text-sm text-cream-dim">
+          Is this a revised version?
+          <select
+            value={compareWith}
+            onChange={(event) => setCompareWith(event.target.value)}
+            className="mt-1 block h-10 w-full rounded-lg border border-line bg-ink-soft px-3 text-sm text-cream"
+          >
+            <option value="">No, review it on its own</option>
+            {earlier.map((r) => (
+              <option key={r.id} value={r.id}>Yes, compare with: {r.title} ({r.date})</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <ul className="mt-3 space-y-2">
         {files.map((file, index) => (
           <li key={`${file.name}-${index}`} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm">

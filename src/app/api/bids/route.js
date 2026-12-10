@@ -77,6 +77,7 @@ export async function POST(request) {
 
   const { project } = await getProject(viewer.user.id);
   const result = await assist({
+    language: viewer.profile?.language,
     kind: "bid_compare",
     context: [projectContext(project) || "The homeowner has not entered house details.", await stateContext(project?.state)].filter(Boolean).join("\n\n"),
     message: `${PROMPT}\n\nFiles in order: ${files.map((file, index) => `Bid ${index + 1}: ${file.name}`).join("; ")}.`,

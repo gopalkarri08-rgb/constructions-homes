@@ -109,6 +109,7 @@ export async function POST(request) {
 
   if (configured) {
     const result = await assist({
+    language: viewer.profile?.language,
       context: await buildMemberContext(viewer.user.id, stageSlug, subStageSlug, itemSlug),
       message: reviewPrompt(item, caption, room, wall),
       image: { base64: bytes.toString("base64"), mediaType: file.type, size: bytes.length },
