@@ -10,6 +10,8 @@ import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
 import { formatMoney, isPlanId, PLANS, quote, REFUND_CONDITIONS, REFUND_SHORT } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
+import { cookies } from "next/headers";
+import { discounted, findPromo, normalizeCode } from "@/lib/promo";
 import { getProject } from "@/lib/project";
 import { projectStages } from "@/lib/build-profile";
 
@@ -23,6 +25,8 @@ export default async function CheckoutPage({ searchParams }) {
   const params = await searchParams;
   const planId = params.plan;
   const stageSlug = params.stage || "";
+  const jar = await cookies();
+  const codeInput = normalizeCode(params.code ?? jar.get("ch_code")?.value ?? "");
   const viewer = await getViewer();
   const query = new URLSearchParams();
   if (planId) query.set("plan", planId);
@@ -49,6 +53,10 @@ export default async function CheckoutPage({ searchParams }) {
   const ready = payments.orders;
   const priced = plan && !needsStage ? quote(planId, viewer.memberships, new Date(), stage?.slug) : null;
   const invalid = !plan;
+  // A discount code from the link, the form below, or a shared link visited earlier.
+  const promoCheck = codeInput && priced?.ok ? await findPromo(codeInput, { kind: "discount", plan: planId, userId: viewer.user.id }) : null;
+  const promo = promoCheck?.ok ? promoCheck.promo : null;
+  const finalPrice = priced?.ok ? (promo ? discounted(priced.amount, promo.percent_off).amountMinor / 100 : priced.amount) : plan?.price;
   const owned = new Set((viewer.memberships ?? []).filter((m) => m.plan === "stage" && m.status === "active" && (!m.expires_at || new Date(m.expires_at) > new Date())).map((m) => m.stage_slug));
   // Stages in this project first; the stage the work is at (or the next one not owned) is picked by default.
   const { project } = needsStage ? await getProject(viewer.user.id) : { project: null };
@@ -99,7 +107,8 @@ export default async function CheckoutPage({ searchParams }) {
         ) : (
           <>
             <p className="mt-5 font-display text-5xl font-semibold text-cream">
-              {formatMoney(priced?.ok ? priced.amount : plan.price)}
+              {promo ? <span className="mr-3 text-2xl text-cream-dim line-through">{formatMoney(priced.amount)}</span> : null}
+              {formatMoney(finalPrice)}
             </p>
             <p className="mt-2 text-sm text-gold">One time · {plan.cadence}</p>
             {priced?.ok && priced.credit ? (
@@ -111,6 +120,31 @@ export default async function CheckoutPage({ searchParams }) {
               <p className="mt-2 text-sm text-cream-dim">You already have this stage. Paying again adds {plan.cadence} to it.</p>
             ) : null}
             <p className="mt-4 text-base leading-7 text-cream-dim">{plan.summary}</p>
+            {priced?.ok ? (
+              <form method="get" className="mt-5 flex flex-wrap items-end gap-2">
+                <input type="hidden" name="plan" value={plan.id} />
+                {stage ? <input type="hidden" name="stage" value={stage.slug} /> : null}
+                <label className="text-sm text-cream-dim">
+                  Discount code
+                  <input
+                    name="code"
+                    defaultValue={codeInput}
+                    autoCapitalize="characters"
+                    className="mt-1 block h-10 w-44 rounded-lg border border-line bg-ink-soft px-3 text-sm uppercase text-cream"
+                  />
+                </label>
+                <button type="submit" className="h-10 rounded-lg border border-line px-4 text-sm font-semibold text-cream hover:border-cream/30">
+                  Apply
+                </button>
+                {promo ? (
+                  <p className="w-full text-sm text-[#15803d]">
+                    Code {promo.code}: {promo.percent_off}% off applied.
+                  </p>
+                ) : promoCheck && !promoCheck.ok ? (
+                  <p role="alert" className="w-full text-sm text-[#b91c1c]">{promoCheck.message}</p>
+                ) : null}
+              </form>
+            ) : null}
             {priced && !priced.ok ? (
               <p className="mt-4 rounded-lg border border-line bg-panel px-4 py-3 text-sm text-cream">
                 {priced.message}{" "}
@@ -120,7 +154,7 @@ export default async function CheckoutPage({ searchParams }) {
             <div className="mt-8">
               {priced && !priced.ok ? null : ready ? (
                 payments.provider === "dodo" ? (
-                  <DodoPayButton plan={plan.id} stageSlug={stage?.slug} label={`Pay ${formatMoney(priced?.ok ? priced.amount : plan.price)}`} />
+                  <DodoPayButton plan={plan.id} stageSlug={stage?.slug} code={promo?.code} label={`Pay ${formatMoney(finalPrice)}`} />
                 ) : (
                   <PayButton
                   plan={plan.id}

@@ -14,6 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
+      effective="December 10, 2026"
       intro={`This policy explains what personal information ${operator} ("we", "us") collects through constructions.homes and its features (the "Service"), why, who helps us process it, how long we keep it, and the choices and rights you have. We do not sell your personal information, we do not share it for targeted advertising, and we do not use advertising cookies.`}
       sections={[
         {
@@ -33,7 +34,8 @@ export default function PrivacyPage() {
             "Technical data needed to run and secure the Service: IP address, browser and device type, pages requested, timestamps and error logs, kept by our hosting provider.",
             "Information we look up from your ZIP code, such as county, climate zone and hazard ratings from public datasets.",
             "Usage counts for AI features (for example, how many photo reviews you used), so we can apply plan limits.",
-            "Cookies and similar storage that are strictly necessary: a sign-in session cookie, a cookie that remembers if you chose to add your house later, and browser storage that keeps your progress on free checklists and lets stages you opened load offline. We do not use analytics, advertising or cross-site tracking cookies.",
+            "Cookies and similar storage that are strictly necessary: a sign-in session cookie, a cookie that remembers if you chose to add your house later, and browser storage that keeps your progress on free checklists and lets stages you opened load offline.",
+            "Our own site statistics: when you visit, we record the page, the site or campaign that sent you (for example a utm tag or a partner's referral code), your country from your IP address, and whether you use a phone or a computer. To count visits and see which pages lead to sign-ups and payments, we set three first-party cookies on our own domain: a random visitor ID (ch_vid, 1 year), where your first visit came from (ch_src, 90 days), and a partner or discount code from a link you followed (ch_ref, ch_code, up to 60 days). These are never shared with advertisers or used to track you on other sites, and we use no third-party analytics or advertising scripts. If your browser sends Global Privacy Control or Do Not Track, we count your page views without a visitor ID.",
           ],
         },
         {

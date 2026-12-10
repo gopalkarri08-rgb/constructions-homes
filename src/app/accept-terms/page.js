@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 import { safeNext } from "@/lib/safe-next";
 import { getViewer } from "@/lib/session";
 
-export const metadata = { title: "Terms of Service", robots: { index: false, follow: false } };
+export const metadata = { title: "Agree to the Terms", robots: { index: false, follow: false } };
 
 /** Shown once to accounts that have not yet agreed to the current Terms (Google sign-ups, or after an update). */
 export default async function AcceptTermsPage({ searchParams }) {

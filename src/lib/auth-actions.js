@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { noteSignup } from "@/lib/track";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 import { SITE_URL } from "@/lib/email/send";
@@ -63,6 +64,7 @@ export async function signUp(_prev, formData) {
 
   if (error) return { error: authError(error) };
   if (data.user?.id) await recordAcceptance(data.user.id);
+  if (data.user?.id) await noteSignup(data.user);
   if (data.session) redirect(next);
   redirect(`/signup/check-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`);
 }
@@ -224,6 +226,7 @@ export async function acceptTerms(_prev, formData) {
   const supabase = await createClient();
   const { data } = (await supabase?.auth.getUser()) ?? {};
   if (!data?.user) return { error: "Log in again to continue." };
+  await noteSignup(data.user);
   await recordAcceptance(data.user.id);
   redirect(safeNext(formData.get("next")));
 }

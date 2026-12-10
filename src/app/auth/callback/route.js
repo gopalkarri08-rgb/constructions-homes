@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
+import { noteSignup } from "@/lib/track";
 import { LEGAL } from "@/lib/legal";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,6 +26,9 @@ export async function GET(request) {
     // email is confirmed already, but this browser cannot be signed in from the link.
     return toLogin(code ? "confirmed=1" : "error=auth");
   }
+
+  const { data: who } = await supabase.auth.getUser();
+  if (who?.user) await noteSignup(who.user);
 
   // Google sign-ups ticked the Terms box before leaving; record it now that we know who they are.
   if (url.searchParams.get("terms") === LEGAL.version) {

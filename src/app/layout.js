@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import RegisterSW from "@/components/RegisterSW";
 import { Suspense } from "react";
 import NavProgress from "@/components/NavProgress";
+import Tracker from "@/components/Tracker";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
 
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }) {
         </main>
         <Footer user={viewer.user} />
         <RegisterSW />
+        <Tracker />
       </body>
     </html>
   );

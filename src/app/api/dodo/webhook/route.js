@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { grantFixedTerm } from "@/lib/billing";
+import { consumePromo } from "@/lib/promo";
 import { verifyWebhook } from "@/lib/dodo";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -41,6 +42,8 @@ export async function POST(request) {
         eventId,
       });
       await admin.from("checkouts").update({ status: "paid", payment_id: data.payment_id, paid_at: new Date().toISOString() }).eq("id", checkout.id);
+      if (checkout.promo_code) await consumePromo(checkout.promo_code, checkout.user_id, checkout.id);
+      await admin.from("events").insert({ name: "paid", user_id: checkout.user_id, path: `/checkout?plan=${checkout.plan}` });
       return NextResponse.json({ ok: true });
     }
 

@@ -1,0 +1,2 @@
+-- Visitor funnel for the admin page (see the live definition: public.admin_funnel).
+-- Applied through the Supabase MCP as migration "admin_funnel".

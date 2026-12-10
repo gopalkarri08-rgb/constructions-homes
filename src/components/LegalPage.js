@@ -4,14 +4,14 @@ import { Eyebrow } from "@/components/ui";
 import { contactEmail, LEGAL } from "@/lib/legal";
 
 /** Shared layout for Terms, Privacy and Refunds. sections: [{ heading, paragraphs?, list? }] */
-export default function LegalPage({ title, intro, sections }) {
+export default function LegalPage({ title, intro, sections, effective }) {
   const email = contactEmail();
   return (
     <Container className="py-12 sm:py-16">
       <article className="max-w-3xl">
         <Eyebrow>Legal</Eyebrow>
         <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-sm text-cream-dim">Effective {LEGAL.effective}</p>
+        <p className="mt-2 text-sm text-cream-dim">Effective {effective || LEGAL.effective}</p>
         {LEGAL.draft ? (
           <p className="mt-4 rounded-lg border border-[#b45309]/30 bg-[#b45309]/5 px-4 py-3 text-sm text-cream">
             This page is being finalized. If anything here is unclear, contact us before you buy.

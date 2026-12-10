@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { recordEvent, visitorContext } from "@/lib/track";
 
 const SOURCES = new Set(["before-you-sign-pdf"]);
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
@@ -17,9 +18,11 @@ export async function POST(request) {
   }
   const admin = createAdminClient();
   if (!admin) return NextResponse.json({ ok: true, stored: false });
+  const { ref } = await visitorContext();
   const { error } = await admin
     .from("leads")
-    .upsert({ email, source }, { onConflict: "email,source", ignoreDuplicates: true });
+    .upsert({ email, source, ref, nurture_step: 0, nurture_next_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString() }, { onConflict: "email,source", ignoreDuplicates: true });
+  await recordEvent("lead", { path: "/before-you-sign" });
   if (error) console.error("lead insert failed", error.message);
   return NextResponse.json({ ok: true, stored: !error });
 }

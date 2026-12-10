@@ -1,19 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/components/Tracker";
 
 /** Starts a Dodo hosted checkout and sends the browser there. */
-export default function DodoPayButton({ plan, stageSlug, label }) {
+export default function DodoPayButton({ plan, stageSlug, code, label }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
   async function onClick() {
     setPending(true);
     setError("");
+    track("pay_click");
     const response = await fetch("/api/dodo/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan, stageSlug }),
+      body: JSON.stringify({ plan, stageSlug, code }),
     }).catch(() => null);
     const data = response ? await response.json().catch(() => ({})) : {};
     if (!response?.ok || !data.url) {
