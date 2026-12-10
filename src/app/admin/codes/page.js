@@ -70,7 +70,10 @@ export default async function CodesPage({ searchParams }) {
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
         <form action={createDiscountCode} className={`${card} space-y-3 p-5`}>
           <h2 className="font-semibold text-cream">New discount code</h2>
-          <p className="text-sm text-cream-dim">Shared in posts and groups. Link: {SITE}/pricing?code=YOURCODE</p>
+          <p className="text-sm text-cream-dim">
+            Shared in posts and groups. Link: {SITE}/pricing?code=YOURCODE. Pick a partner to make it their referral discount: anyone who arrives through their
+            ?ref= link gets it at checkout automatically.
+          </p>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm text-cream-dim">Code<input name="code" required placeholder="LAUNCH20" className={`${field} uppercase`} /></label>
             <label className="text-sm text-cream-dim">Percent off<input name="percent_off" type="number" min="1" max="90" required defaultValue="20" className={field} /></label>

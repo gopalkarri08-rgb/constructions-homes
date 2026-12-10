@@ -48,3 +48,23 @@ export async function consumePromo(code, userId, checkoutId = null) {
   const { data } = await admin.rpc("use_promo_code", { p_code: code });
   return data === true;
 }
+
+/** The discount code tied to a partner's referral code, if they have an active one. */
+export async function partnerDiscountCode(refCode) {
+  const ref = normalizeCode(refCode);
+  if (!ref) return "";
+  const admin = createAdminClient();
+  if (!admin) return "";
+  const { data: partner } = await admin.from("partners").select("id").eq("ref_code", ref).maybeSingle();
+  if (!partner) return "";
+  const { data: promo } = await admin
+    .from("promo_codes")
+    .select("code")
+    .eq("partner_id", partner.id)
+    .eq("kind", "discount")
+    .eq("active", true)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return promo?.code || "";
+}

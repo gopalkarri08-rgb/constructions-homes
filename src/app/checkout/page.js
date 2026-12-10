@@ -11,7 +11,7 @@ import { paymentsAvailability } from "@/lib/payments-config";
 import { formatMoney, isPlanId, PLANS, quote, REFUND_CONDITIONS, REFUND_SHORT } from "@/lib/plans";
 import { getViewer } from "@/lib/session";
 import { cookies } from "next/headers";
-import { discounted, findPromo, normalizeCode } from "@/lib/promo";
+import { discounted, findPromo, normalizeCode, partnerDiscountCode } from "@/lib/promo";
 import { getProject } from "@/lib/project";
 import { projectStages } from "@/lib/build-profile";
 
@@ -26,7 +26,8 @@ export default async function CheckoutPage({ searchParams }) {
   const planId = params.plan;
   const stageSlug = params.stage || "";
   const jar = await cookies();
-  const codeInput = normalizeCode(params.code ?? jar.get("ch_code")?.value ?? "");
+  // A code typed or linked wins; otherwise a partner's discount from their referral link.
+  const codeInput = normalizeCode(params.code ?? jar.get("ch_code")?.value ?? "") || (await partnerDiscountCode(jar.get("ch_ref")?.value));
   const viewer = await getViewer();
   const query = new URLSearchParams();
   if (planId) query.set("plan", planId);
