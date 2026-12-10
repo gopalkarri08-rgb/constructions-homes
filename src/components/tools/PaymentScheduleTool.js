@@ -76,7 +76,7 @@ export default function PaymentScheduleTool({ stages, fees, other }) {
     if (worst && worst.ahead > 10) {
       flags.push({
         bad: true,
-        text: `At "${worst.label}" you would have paid ${worst.paid.toFixed(0)}% for about ${worst.earned.toFixed(0)}% of the work. That is ${worst.ahead.toFixed(0)} points ahead. If the builder stops there, the money is gone.`,
+        text: `At "${worst.label}" you would have paid ${worst.paid.toFixed(0)}% for about ${worst.earned.toFixed(0)}% of the work. That is ${worst.ahead.toFixed(0)} points ahead. If the builder stops there, that money is at risk.`,
       });
     }
     const last = steps[steps.length - 1];

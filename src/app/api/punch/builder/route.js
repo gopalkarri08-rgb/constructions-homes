@@ -33,7 +33,7 @@ export async function POST(request) {
   const admin = createAdminClient();
   if (!admin) return NextResponse.json({ error: "Not available right now." }, { status: 503 });
   const { data: share } = await admin.from("punch_shares").select("user_id, revoked").eq("token", token).maybeSingle();
-  if (!share || share.revoked) return NextResponse.json({ error: "This link was turned off by the owner." }, { status: 404 });
+  if (!share || share.revoked) return NextResponse.json({ error: "This link is not valid, or the owner turned it off." }, { status: 404 });
   const { data: item } = await admin.from("punch_items").select("id, status, builder_photo_path").eq("id", itemId).eq("user_id", share.user_id).maybeSingle();
   if (!item) return NextResponse.json({ error: "That item is no longer on the list." }, { status: 404 });
   if (item.status === "verified") return NextResponse.json({ error: "The owner already confirmed this one." }, { status: 409 });

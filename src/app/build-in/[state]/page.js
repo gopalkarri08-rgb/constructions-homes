@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
   const state = stateFromSlug(slug);
   if (!state) return pageMeta({ title: "Building by state", description: "State building notes.", path: `/build-in/${slug}` });
   return pageMeta({
-    title: `Building a house in ${state}: what to check, stage by stage`,
+    title: `Building a house in ${state === "District of Columbia" ? "the District of Columbia" : state}: what to check, stage by stage`,
     description: `Building or renovating a house in ${state}? The building and energy code in force, climate zones, frost depth, radon, typical costs, and what to check at each stage before it is covered up.`,
     path: `/build-in/${slug}`,
   });
@@ -61,6 +61,7 @@ export default async function StatePage({ params }) {
   const { state: slug } = await params;
   const state = stateFromSlug(slug);
   if (!state) notFound();
+  const stateLabel = state === "District of Columbia" ? "the District of Columbia" : state;
   const rules = await stateRules(state);
   const stats = stateCountyStats(state);
   const cost = regionCost(state);
@@ -122,7 +123,7 @@ export default async function StatePage({ params }) {
           <Link href="/build-in" className="text-sm text-cream-dim hover:text-cream">← All states</Link>
           <Eyebrow className="mt-5">{state}</Eyebrow>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">
-            Building a house in {state}: what to check, stage by stage
+            Building a house in {stateLabel}: what to check, stage by stage
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-cream-dim">
             The code in force, climate and soil, radon, typical costs, and the checks that matter at each stage before the walls close.

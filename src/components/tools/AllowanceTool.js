@@ -45,6 +45,7 @@ export default function AllowanceTool({ items }) {
           const [, pHi] = ranges.premium;
           if (allowance < eLo) return { tone: "bad", text: "Below even the economy range. Expect to pay the difference, or ask the builder what this buys." };
           if (allowance < sLo) return { tone: "warn", text: "Covers economy-level choices. If you want mid-range, plan for an overage." };
+          if (allowance < (sLo + sHi) / 2) return { tone: "warn", text: "At the low end of the mid-range. Fine for simpler choices; most upgrades will go over. Confirm it includes installation, delivery and tax." };
           if (allowance <= sHi) return { tone: "ok", text: "Within the typical mid-range. Confirm it includes installation, delivery and tax." };
           if (allowance <= pHi) return { tone: "ok", text: "Room for premium choices. Check the builder is not padding the price with a high allowance." };
           return { tone: "ok", text: "Above the premium range shown. Make sure unspent allowance is credited back to you." };
