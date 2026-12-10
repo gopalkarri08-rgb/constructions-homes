@@ -86,10 +86,17 @@ function DrawRow({ draw, stages, progress }) {
             ))}
           </select>
         </label>
-        <label className="text-xs text-cream-dim">
-          Paid on
-          <input type="date" value={state.paid_on ?? ""} onChange={(e) => commit({ ...state, paid_on: e.target.value || null })} className={`${field} mt-1`} />
-        </label>
+        {state.status === "paid" ? (
+          <label className="text-xs text-cream-dim">
+            Paid on
+            <input type="date" value={state.paid_on ?? ""} onChange={(e) => commit({ ...state, paid_on: e.target.value || null })} className={`${field} mt-1`} />
+          </label>
+        ) : (
+          <label className="text-xs text-cream-dim">
+            Due on <span className="text-cream-dim/80">(we remind you about the waiver)</span>
+            <input type="date" value={state.due_on ?? ""} onChange={(e) => commit({ ...state, due_on: e.target.value || null })} className={`${field} mt-1`} />
+          </label>
+        )}
       </div>
       <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
         <label className="text-xs text-cream-dim">

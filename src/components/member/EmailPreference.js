@@ -23,8 +23,8 @@ export default function EmailPreference({ initial }) {
       <label className="flex cursor-pointer items-start gap-3">
         <input type="checkbox" checked={on} onChange={toggle} className="mt-1 h-5 w-5 accent-[#c2410c]" />
         <span>
-          <span className="block font-semibold text-cream">Weekly “what to check” email</span>
-          <span className="block text-sm text-cream-dim">Three checks for the stage you are in, once a week.</span>
+          <span className="block font-semibold text-cream">Weekly email and reminders</span>
+          <span className="block text-sm text-cream-dim">Three checks for the stage you are in each week, a heads-up before a scheduled stage starts, and a lien waiver reminder before a payment is due.</span>
         </span>
       </label>
       {note ? <p className="mt-2 text-xs text-cream-dim">{note}</p> : null}

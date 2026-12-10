@@ -173,6 +173,7 @@ export async function POST(request) {
       amount_usd: amount.value,
       status: DRAW_STATUS.has(body.status) ? body.status : "planned",
       paid_on: date(body.paid_on),
+      due_on: date(body.due_on),
       note: text(body.note, 500),
       waiver_status: WAIVER_STATUS.has(body.waiver_status) ? body.waiver_status : "none",
       waiver_note: text(body.waiver_note, 300),

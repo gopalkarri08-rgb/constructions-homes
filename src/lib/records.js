@@ -32,7 +32,7 @@ export async function getDraws(userId) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("draws")
-    .select("id, label, stage_slug, amount_usd, status, paid_on, note, waiver_status, waiver_note, created_at")
+    .select("id, label, stage_slug, amount_usd, status, paid_on, due_on, note, waiver_status, waiver_note, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
   return data ?? [];
