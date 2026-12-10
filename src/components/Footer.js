@@ -12,6 +12,9 @@ const columns = [
       { href: "/before-you-sign", label: "Before you sign (free)" },
       { href: "/guides", label: "Guides" },
       { href: "/blog", label: "Blog" },
+      { href: "/build-in", label: "Building by state" },
+      { href: "/tools", label: "Free calculators" },
+      { href: "/es", label: "En español" },
     ],
   },
   {
@@ -19,6 +22,8 @@ const columns = [
     links: [
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
+      { href: "/partners", label: "For lenders and realtors" },
+      { href: "/redeem", label: "Redeem a gift code" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#faq", label: "FAQ" },
       { href: "/terms", label: "Terms" },

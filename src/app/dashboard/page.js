@@ -563,7 +563,10 @@ export default async function DashboardPage({ searchParams }) {
                 Your city or county decides which code applies. Confirm with your local building department.{" "}
                 {stateRules.source_url ? (
                   <a href={stateRules.source_url} target="_blank" rel="noreferrer" className="font-semibold text-gold">State energy code status</a>
-                ) : null}
+                ) : null}{" "}
+                <Link href={`/build-in/${stateRules.state.toLowerCase().replace(/[^a-z]+/g, "-")}`} className="font-semibold text-gold">
+                  More on building in {stateRules.state}
+                </Link>
               </p>
             </div>
           ) : null}

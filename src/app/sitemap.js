@@ -1,12 +1,14 @@
 import { guides } from "@/content/guides";
 import { posts } from "@/content/blog";
 import { publicStages } from "@/data/stages-public";
+import { stateSlug } from "@/data/state-facts";
+import { US_STATES } from "@/lib/project-options";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://constructions.homes").replace(/\/$/, "");
 
 export default function sitemap() {
   const now = new Date();
-  const pages = ["", "/stages", "/before-you-sign", "/pricing", "/guides", "/blog", "/about", "/contact", "/terms", "/privacy", "/refunds", "/disclaimer"].map((path) => ({
+  const pages = ["", "/stages", "/before-you-sign", "/pricing", "/guides", "/blog", "/about", "/contact", "/terms", "/privacy", "/refunds", "/disclaimer", "/build-in", "/tools", "/tools/payment-schedule", "/tools/change-order-markup", "/tools/allowances", "/partners", "/es"].map((path) => ({
     url: `${SITE}${path}`,
     lastModified: now,
     changeFrequency: "weekly",
@@ -17,6 +19,12 @@ export default function sitemap() {
     lastModified: now,
     changeFrequency: "monthly",
     priority: 0.7,
+  }));
+  const states = US_STATES.map((name) => ({
+    url: `${SITE}/build-in/${stateSlug(name)}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.6,
   }));
   const articles = guides.map((guide) => ({
     url: `${SITE}/guides/${guide.slug}`,
@@ -30,5 +38,5 @@ export default function sitemap() {
     changeFrequency: "monthly",
     priority: 0.8,
   }));
-  return [...pages, ...stages, ...articles, ...blog];
+  return [...pages, ...stages, ...states, ...articles, ...blog];
 }
