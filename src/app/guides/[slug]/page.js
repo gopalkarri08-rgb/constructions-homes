@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Container from "@/components/Container";
 import { btnPrimary, Eyebrow } from "@/components/ui";
+import RichText from "@/components/blog/RichText";
 import { getGuide, guides } from "@/content/guides";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { pageMeta } from "@/lib/meta";
@@ -62,14 +63,14 @@ export default async function GuidePage({ params }) {
           <section key={section.heading} className="mt-10">
             <h2 className="font-display text-2xl font-bold text-cream">{section.heading}</h2>
             {(section.paragraphs || []).map((text) => (
-              <p key={text.slice(0, 40)} className="mt-3 text-[1.05rem] leading-8 text-cream">{text}</p>
+              <p key={text.slice(0, 40)} className="mt-4 text-[1.05rem] leading-8 text-cream"><RichText text={text} /></p>
             ))}
             {section.list ? (
               <ul className="mt-3 space-y-2">
                 {section.list.map((item) => (
                   <li key={item} className="flex gap-3 text-[1.05rem] leading-7 text-cream">
                     <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
-                    {item}
+                    <span><RichText text={item} /></span>
                   </li>
                 ))}
               </ul>
