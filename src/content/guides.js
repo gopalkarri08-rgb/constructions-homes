@@ -170,6 +170,62 @@ const baseGuides = [
     ],
   },
   {
+    slug: "how-much-deposit-should-a-builder-ask-for",
+    title: "How much deposit should a builder or contractor ask for?",
+    description:
+      "What's a fair deposit for building a house or hiring a contractor, the states that cap deposits by law (including California, Massachusetts and Maryland), what a deposit should actually pay for, and the warning signs that you're being asked for too much.",
+    updated: U,
+    cta: { href: "/tools/payment-schedule", label: "Check your deposit and payment schedule free" },
+    sections: [
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "There's no single national rule. A handful of states cap deposits by law, mostly for home improvement work, and everywhere else the deposit is whatever you and the builder agree to in the contract. That's exactly why it's worth understanding before you sign, because the deposit is the one payment in the whole project that isn't tied to any finished work.",
+          "A useful way to judge it is to ask what the deposit is for. A fair deposit covers what the builder has to spend before the first real milestone: permits, engineering, mobilizing a crew, and ordering materials that are made to order, such as windows or trusses. A deposit much larger than that is your money sitting in the builder's account before any of your house exists, and it's the payment you have the least chance of getting back if the job goes wrong.",
+        ],
+      },
+      {
+        heading: "States that cap deposits by law",
+        paragraphs: [
+          "**California** has the strictest rule. For home improvement contracts, a contractor can't take a down payment of more than $1,000 or 10 percent of the contract price, whichever is less, and there's no exception for special-order materials. So on a $50,000 kitchen remodel, the most a contractor can legally take up front is $1,000. After that, no payment can be more than the value of the work already done or materials already delivered. The Contractors State License Board applies the same limit to accessory dwelling units, residential solar, and rebuilding homes in declared disaster areas, including whole new homes. There's a narrow exception for contractors who carry a special blanket performance and payment bond on file with the board.",
+          "**Massachusetts** limits the deposit on home improvement contracts to the greater of one-third of the total price or the actual cost of special-order or custom-made materials that have to be ordered in advance. The law covers work on existing, owner-occupied homes with one to four units.",
+          "**Maryland** also caps home improvement deposits at one-third of the contract price, and a contractor can't take any payment at all before the contract is signed. Lawmakers there have proposed raising the cap to one-half more than once, so check the Maryland Home Improvement Commission's current rule before you rely on the number.",
+          "Notice what these laws mostly cover: work on an existing house. A new custom home on an empty lot often falls outside them, California's disaster-rebuild rule being an exception. If you're building new, your contract is usually your only protection, which makes reading the deposit clause even more important. Your state's contractor licensing board is the place to check the current rule, because these laws change.",
+        ],
+      },
+      {
+        heading: "What's normal when no law applies",
+        paragraphs: [
+          "Without a legal cap, deposits vary a lot. Production builders, who sell homes in new subdivisions, often take a modest earnest-money deposit at signing, sometimes a fixed amount, sometimes a small percentage of the price, plus extra deposits for design-center upgrades. Custom builders building on your lot vary more, and on very expensive custom homes, asks of 10 to 20 percent at signing aren't unheard of.",
+          "The percentage matters less than the logic behind it. A deposit that matches real early costs is reasonable at almost any size. A deposit that's much larger than the first stage of work is the warning sign, whatever the percentage. As a rough guide from NAHB's cost figures, site work and the foundation together make up less than a fifth of a typical build. If the builder wants more than that before a shovel hits the ground, it's fair to ask why.",
+          "If you have a construction loan, the picture is a bit different. The bank pays the builder in draws as work is finished, and the deposit usually comes from your own money at the start. Lenders generally won't release loan money for work that isn't done, which gives you some protection on later payments but none on the deposit itself.",
+        ],
+      },
+      {
+        heading: "Ask what the deposit pays for",
+        paragraphs: [
+          "The simplest question is the most revealing one: what will this money be spent on? A good builder can answer in a sentence or two. Permit and plan review fees, engineering, a survey, the first month of insurance and site setup, and deposits on materials with long lead times are all legitimate. Windows and doors are the classic example; many are made to order and the supplier wants payment up front.",
+          "If special-order materials are the reason for a larger deposit, ask for the supplier's quote or invoice. Some homeowners pay the supplier directly, or ask that the order be placed in their name, so the money is tied to something that exists. That's a reasonable request, and a builder with nothing to hide usually won't mind.",
+        ],
+      },
+      {
+        heading: "Warning signs",
+        paragraphs: [
+          "Be careful if the builder wants more than a third of the price up front, or more than your state allows. Be wary of a request for cash, a payment to a personal account rather than the business, or pressure to pay before the contract is signed. In Maryland that last one is outright illegal for home improvement work, and anywhere else it should stop you. A discount that only applies if you pay today is another classic pressure tactic.",
+          "Also watch for a deposit described as “non-refundable” with no explanation of what happens if the permit is refused, the financing falls through, or the builder can't start on time. You shouldn't lose your whole deposit because of something outside your control, or because the builder didn't do their part.",
+        ],
+      },
+      {
+        heading: "How to protect the money you pay",
+        paragraphs: [
+          "Before you pay anything, check the builder's license and insurance with your state, which takes ten minutes. Make sure the deposit, what it covers, and how it's credited against the total price are all written in the signed contract. Pay by check or bank transfer to the business, never cash, and get a receipt.",
+          "Ask what happens to the deposit if the project doesn't go ahead, and get that in writing too. Some buyers of production homes ask for the deposit to be held in escrow until closing. And after the deposit, make sure every following payment is tied to finished, inspected work, with a lien waiver each time; our guide to [construction draw schedules](/guides/construction-draw-schedule) explains how.",
+          "If you already have a contract, the free [payment schedule check](/tools/payment-schedule) compares your deposit and each draw with a typical schedule and flags anything that's paying ahead of the work. The [contract review](/contract) explains the deposit and payment terms in plain English and gives you questions to take to a construction attorney before you sign.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "construction-draw-schedule",
     title: "How construction draws work, and when to hold a payment",
     description:
@@ -216,7 +272,7 @@ const baseGuides = [
   },
 ];
 
-const MONEY = new Set(["how-to-compare-builder-bids", "construction-draw-schedule", "how-to-handle-change-orders", "cost-to-build-a-house-per-square-foot"]);
+const MONEY = new Set(["how-much-deposit-should-a-builder-ask-for", "how-to-compare-builder-bids", "construction-draw-schedule", "how-to-handle-change-orders", "cost-to-build-a-house-per-square-foot"]);
 
 /** About 230 words a minute across every paragraph and list item. */
 function readMinutes(guide) {
