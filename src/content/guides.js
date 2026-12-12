@@ -226,6 +226,144 @@ const baseGuides = [
     ],
   },
   {
+    slug: "construction-loan-draw-inspection",
+    title: "What does a construction loan draw inspector actually check?",
+    description:
+      "How the bank's draw inspection works on a construction loan, what the inspector is and isn't looking at, why a released draw doesn't mean the work is right, and how to use the draw process to protect yourself.",
+    updated: U,
+    cta: { href: "/tools/payment-schedule", label: "Check your draw schedule free" },
+    sections: [
+      {
+        heading: "Why the bank sends an inspector",
+        paragraphs: [
+          "When you build with a construction loan, the bank doesn't hand the builder the whole loan at once. It pays out in stages, called draws, as the house goes up. Each time the builder asks for the next draw, the lender wants proof that the work it's paying for actually exists, so it sends an inspector to the site before releasing the money.",
+          "That inspector is usually a third party the lender hires, not someone who works for you or the builder. They're commonly paid a set fee per visit by the lender, and many lenders pass that fee on to the borrower, so check your loan documents for a per-draw inspection charge. Ask your loan officer early how many draws your loan allows and what each inspection costs, because both affect how the builder's payment schedule should be set up.",
+        ],
+      },
+      {
+        heading: "What the inspector checks",
+        paragraphs: [
+          "The draw inspection answers one question for the bank: does the progress on site justify the money being requested? The builder's draw request usually lists the stages or line items of the budget with a percentage complete for each. The inspector walks the site, compares what they see with those percentages, and reports back. If the request says framing is 100% complete and the roof trusses aren't up yet, the inspector will mark it down and the lender will release less.",
+          "Inspectors typically take photos and note which items are complete, partly complete or not started: foundation, framing, roofing, windows, the rough-ins, insulation, drywall, finishes and so on. Some lenders now accept dated, location-tagged photos for smaller interim checks, but most still want a site visit for major draws.",
+          "Lenders also watch the budget as a whole. Most construction loans have to stay “in balance,” which means the money left in the loan has to be enough to finish the house. If costs run over, the lender will usually expect you to put in your own money to cover the difference before it releases the next draw. Many lenders also want lien waivers or a title update before they pay, to make sure no one has filed a lien on the property.",
+        ],
+      },
+      {
+        heading: "What the inspector doesn't check",
+        paragraphs: [
+          "This is the part most owners don't realize. A draw inspector is checking progress, not quality. They're confirming that a stage exists and is roughly as complete as claimed, so the bank isn't paying for work that hasn't happened. They're generally not checking whether the work meets code, matches your plans in detail, uses the products in your contract, or is done well. That's the city inspector's job for code, and yours, or a private inspector's, for everything else.",
+          "Draw inspectors also aren't required to hold a home inspector license in most states, and the visit is often short. A wall with the wrong header, a missing hold-down or a crushed duct can sail through a draw inspection, because nobody asked the inspector to look for it.",
+          "So a released draw tells you the bank is satisfied the work is there. It doesn't tell you the work is right. Treat it as one check among several, not the final word.",
+        ],
+      },
+      {
+        heading: "How to use the draw process to protect yourself",
+        paragraphs: [
+          "Ask your lender to send you a copy of each draw inspection report. They're short and often include photos, and they give you an independent record of the house's progress on a given date. Compare them with your own photos and with what the builder tells you.",
+          "Look at each draw request before it goes to the bank. In most construction loans, the borrower has to approve or sign the draw. That's your moment to raise anything you've seen on site, because once the money is released, your leverage goes with it. If something is wrong or unfinished, say so in writing and ask the lender to hold that line item.",
+          "Line up your own checks with the draws. A private inspection before drywall, timed just before the draw that pays for the rough-ins and insulation, is far more useful than one a month later. Our [pre-drywall checklist](/guides/pre-drywall-walkthrough-checklist) shows what to look for, and the [draw schedule guide](/guides/construction-draw-schedule) explains when holding a payment is reasonable.",
+          "Finally, keep your own record of every draw: the amount, the stage it paid for, the date, and the lien waivers that came with it. The [payments tracker](/payments) keeps this alongside your stages and flags any payment that's running ahead of the work.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "can-a-builder-raise-the-price-after-signing",
+    title: "Can a builder raise the price after you sign the contract?",
+    description:
+      "When a builder can legitimately charge more than the contract price, from change orders and allowances to escalation clauses and cost-plus contracts, what to look for before you sign, and what to do if the price goes up anyway.",
+    updated: U,
+    cta: { href: "/contract", label: "Check your contract's price terms" },
+    sections: [
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "Only if the contract allows it, or you agree to it. A signed contract is a promise on both sides, and a builder can't simply decide halfway through that your house costs more. But most construction contracts contain several legitimate ways for the price to change, and many owners don't notice them until the bill arrives. Knowing where they are is the best protection you have.",
+          "If you're reading this because a builder has already asked for more money, don't pay or sign anything until you've found the clause they're relying on. If they can't point to one, you're in a much stronger position than they may be suggesting. For anything significant, it's worth having a construction attorney in your state read the contract.",
+        ],
+      },
+      {
+        heading: "The legitimate ways a price goes up",
+        paragraphs: [
+          "**Change orders.** If you ask for something different from the plans, such as a bigger window, a different floor or an extra outlet, the builder is entitled to charge for it. The protection is that every change should be priced in writing and signed by you before the work happens. Our [change order guide](/guides/how-to-handle-change-orders) explains how to keep them under control.",
+          "**Allowance overages.** Allowances are placeholder budgets for things you choose later, like cabinets or lighting. If what you choose costs more than the allowance, you pay the difference, often with the builder's markup on top. Low allowances are one of the most common reasons the final price ends up well above the contract price. The [allowance checker](/tools/allowances) compares typical prices so you can spot thin ones.",
+          "**Hidden conditions.** If the builder runs into something nobody could have seen when the price was set, such as rock in the excavation, bad soil or rot inside an old wall, most contracts allow an adjustment. A good clause makes the builder stop, show you, and price the fix in writing before going ahead.",
+          "**Cost-plus contracts.** If your contract is cost-plus, you pay the actual cost of the work plus the builder's fee, so the price was never fixed in the first place. Our [contract types post](/blog/fixed-price-vs-cost-plus-contract) compares the two.",
+        ],
+      },
+      {
+        heading: "Escalation clauses: the one people miss",
+        paragraphs: [
+          "An escalation clause lets the builder raise the price if certain materials or labor cost more than they did when the contract was signed. They became far more common when lumber prices spiked in the early 2020s; an NAHB survey found that 47% of builders had added one to deal with rising lumber costs. Many contracts that call themselves fixed-price contain one, which means the price isn't really fixed.",
+          "Escalation clauses aren't unreasonable in themselves, because a build can take a year and prices do move. What matters is how the clause is written. A fair one names the specific materials it covers, sets a threshold before it kicks in, often a few percent above the price in the bid, and caps the total increase. It requires the builder to show you the invoices. And the best ones work both ways, passing price decreases back to you too.",
+          "A vague clause that lets the builder pass on “any increase in costs” with no limit or proof turns your fixed-price contract into something close to cost-plus. If you see one before you sign, ask for a cap, a threshold, a list of covered materials and a requirement for invoices. If the builder won't agree to any of those, it tells you how they expect the risk to fall.",
+        ],
+      },
+      {
+        heading: "What to do if the price goes up anyway",
+        paragraphs: [
+          "Ask the builder, in writing, which part of the contract allows the increase and for the documents behind it: the invoices, the change order, the original bid line. Keep the tone calm. Sometimes the increase is legitimate and you just hadn't spotted the clause; sometimes the builder is testing whether you'll pay.",
+          "If there's no clause behind it, you're generally not obliged to pay more than the contract price for the work it describes. That said, a builder losing money on a job is a real risk to you, because a builder under financial strain may cut corners or slow down. Some owners choose to negotiate a partial, documented adjustment in exchange for a firm completion date. If you do, put it in a signed amendment, not a text message.",
+          "Don't stop making properly earned payments while you sort it out, unless your contract or your attorney says you can, because that can give the builder grounds to claim you're the one in breach. And keep paying only against finished, inspected work, with lien waivers. If the relationship breaks down completely, our guide to [firing a contractor mid-project](/guides/how-to-fire-a-contractor-mid-project) explains how to do it without making things worse.",
+          "Before you sign your next contract, the [contract review](/contract) highlights the price, allowance, change order and escalation terms in plain English, with questions to ask the builder and your attorney.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-fire-a-contractor-mid-project",
+    title: "How to fire a contractor in the middle of a project",
+    description:
+      "When it's reasonable to end a construction contract, how to do it in writing without putting yourself in breach, what to do about payments, liens, permits and the site, and the state recovery funds that may help if you lose money.",
+    updated: U,
+    cta: { href: "/contract", label: "Check your contract's termination clause" },
+    sections: [
+      {
+        heading: "First, make sure it's time",
+        paragraphs: [
+          "Firing a contractor halfway through a job is expensive and disruptive, even when it's the right call. You'll have to find someone new, who will often charge more to take on another builder's half-finished work, and everything will slow down. So before you act, be honest about what's happening.",
+          "Delays, poor communication and small mistakes are frustrating, but they're usually problems to raise firmly in writing, not reasons to end the contract. The situations that typically justify termination are more serious: the contractor has stopped showing up for weeks, work is being done badly and isn't being fixed after you've asked, they've asked for money far ahead of the work, they've lost their license or insurance, subcontractors are calling you because they haven't been paid, or they've failed inspections repeatedly without correcting them.",
+          "If you're not sure, it's worth an hour with a construction attorney in your state before you do anything. The way you end a contract matters as much as the reason.",
+        ],
+      },
+      {
+        heading: "Read the termination clause",
+        paragraphs: [
+          "Most construction contracts say how either side can end the agreement. There are usually two kinds of termination. **Termination for cause** is when the contractor has failed to do what the contract requires. **Termination for convenience** lets you end it for any reason, usually in exchange for paying for work done and sometimes a fee. Many residential contracts only allow termination for cause, and they nearly always require written notice and a chance to fix the problem first.",
+          "Follow the clause exactly. If it says you must give 7 days' written notice to cure, by certified mail, then do that. Owners who simply change the locks or tell the crew to leave can end up being the ones found in breach, which can make them liable for the contractor's lost profit.",
+        ],
+      },
+      {
+        heading: "Give written notice and a chance to fix it",
+        paragraphs: [
+          "Before terminating for cause, send a written notice to cure. List each problem specifically, with dates and photos, refer to the part of the contract each one breaks, and give the deadline the contract requires to fix them. Keep the tone factual; this letter may be read by a judge one day.",
+          "Sometimes the notice alone fixes things, because a contractor who sees a formal letter realizes the job is at risk. If the deadline passes without the problems being fixed, send a second written notice terminating the contract under the clause, again following its requirements for delivery.",
+        ],
+      },
+      {
+        heading: "Document everything before they leave",
+        paragraphs: [
+          "Before and on the day the contractor leaves, photograph and video the whole site, room by room, inside and out. Record exactly what's been finished, what's half done and what materials are on site. Keep copies of the contract, every change order, every invoice and payment, your messages, and inspection reports. Your [photo diary](/diary) and [payments](/payments) records are exactly what you'll need here.",
+          "Get an independent opinion of the work if you can. A private inspector or another contractor can tell you what's been done properly, what needs fixing and roughly what it will cost to finish. That report becomes the basis for any final accounting with the old contractor and the scope for the new one.",
+        ],
+      },
+      {
+        heading: "Payments, liens, permits and the site",
+        paragraphs: [
+          "Work out what you owe for work genuinely completed, less the cost of fixing defects, and compare it with what you've paid. Don't make any further payment without lien waivers, and find out which subcontractors and suppliers haven't been paid, because they may still be able to file liens on your house. Our [lien waiver guide](/guides/lien-waivers-explained) explains the risk.",
+          "Once the contract has been properly terminated, secure the site: change lock codes, collect keys and garage openers, and make sure the site is safe and weather-protected. Talk to your building department about the permit. In many places the permit is tied to the contractor who pulled it, and the new contractor will need to take it over or pull a new one. Ask your insurer too, since a site left half-built can affect your builder's risk or homeowner's coverage.",
+        ],
+      },
+      {
+        heading: "If you've lost money",
+        paragraphs: [
+          "Start with the contractor's license bond, if they have one, and file a complaint with your state's contractor licensing board. Several states also run recovery funds that can reimburse homeowners who lost money to a licensed contractor, usually after you've won a court judgment and tried to collect. Virginia's Contractor Transaction Recovery Fund caps a single claim at $30,000. Maryland's Guaranty Fund pays up to $30,000 per claimant or the amount you paid the contractor, whichever is less. Washington's Homeowner Recovery Fund offers up to $25,000, depending on available money. Connecticut's Home Improvement Guaranty Fund pays up to $25,000 but doesn't cover new homes, which have a separate New Home Construction Guaranty Fund. Minnesota, Arizona and Hawaii run funds too.",
+          "Each fund has its own rules and deadlines, and most only cover contractors who were properly licensed or registered. That's one more reason to check a contractor's license before you hire them, rather than after.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "construction-draw-schedule",
     title: "How construction draws work, and when to hold a payment",
     description:
@@ -272,7 +410,7 @@ const baseGuides = [
   },
 ];
 
-const MONEY = new Set(["how-much-deposit-should-a-builder-ask-for", "how-to-compare-builder-bids", "construction-draw-schedule", "how-to-handle-change-orders", "cost-to-build-a-house-per-square-foot"]);
+const MONEY = new Set(["construction-loan-draw-inspection", "can-a-builder-raise-the-price-after-signing", "how-to-fire-a-contractor-mid-project", "how-much-deposit-should-a-builder-ask-for", "how-to-compare-builder-bids", "construction-draw-schedule", "how-to-handle-change-orders", "cost-to-build-a-house-per-square-foot"]);
 
 /** About 230 words a minute across every paragraph and list item. */
 function readMinutes(guide) {
