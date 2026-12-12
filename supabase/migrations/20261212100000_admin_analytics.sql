@@ -1,0 +1,3 @@
+-- Analytics for the admin page (see the live definition: public.admin_analytics(integer, text[])).
+-- Applied through the Supabase MCP as migration "admin_analytics". Security definer; execute is
+-- revoked from public, anon and authenticated and granted only to service_role.

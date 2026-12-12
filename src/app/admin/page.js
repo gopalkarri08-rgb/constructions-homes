@@ -116,7 +116,8 @@ export default async function AdminPage() {
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Business overview</h1>
       <p className="mt-2 text-sm text-cream-dim">Only visible to emails in ADMIN_EMAILS.</p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <Link href="/admin/funnel" className="inline-flex h-10 items-center rounded-lg bg-gold px-4 text-sm font-semibold text-white">Visitors and funnel</Link>
+        <Link href="/admin/analytics" className="inline-flex h-10 items-center rounded-lg bg-gold px-4 text-sm font-semibold text-white">Analytics</Link>
+        <Link href="/admin/funnel" className="inline-flex h-10 items-center rounded-lg border border-line px-4 text-sm font-semibold text-cream">Visitors and funnel</Link>
         <Link href="/admin/codes" className="inline-flex h-10 items-center rounded-lg border border-line px-4 text-sm font-semibold text-cream">Codes and partners</Link>
         <TestEmailButton />
         <form action="/admin/customers" className="flex gap-2">
