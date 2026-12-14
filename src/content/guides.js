@@ -364,6 +364,119 @@ const baseGuides = [
     ],
   },
   {
+    slug: "building-a-house-outside-city-limits-texas",
+    title: "Building a house outside city limits in Texas: who actually checks the work?",
+    description:
+      "Texas counties mostly can't issue building permits or send inspectors, but state law still requires new homes in unincorporated areas to meet the residential code and pass three inspections. Here's how it really works, what permits still apply, and how to protect yourself.",
+    updated: "2026-12-14",
+    cta: { href: "/guides/do-i-need-a-private-inspector", label: "Read: when a private inspector is worth it" },
+    sections: [
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "If you're building in the unincorporated part of a Texas county, outside any city's limits, there's usually no building permit, no plan review and no government inspector who will ever visit your site. That surprises a lot of people moving to the Hill Country, the edges of Austin or San Antonio, or the rural land around DFW and Houston. It isn't that the county is careless. In most cases it simply doesn't have the legal power to run a building department.",
+          "That doesn't mean there are no rules. Since 2009, state law has required new houses in unincorporated areas to be built to the International Residential Code and to be inspected three times. The catch is who does the inspecting: the builder hires the inspector, and in many counties nobody from the government checks the reports. If you want an inspector who works for you, you have to hire one yourself.",
+        ],
+      },
+      {
+        heading: "Why counties don't issue building permits",
+        paragraphs: [
+          "Texas cities have broad powers to adopt building codes, require permits and inspect construction. Counties don't. Their authority comes only from what the Legislature specifically grants, and for houses that grant is narrow. Burleson County puts it plainly on its permits page: unlike cities, the county has no authority to create or enforce building codes in unincorporated areas, or to require building inspections. Travis County has long said the same, that there is no adopted building code or building inspector for residential development in its unincorporated areas, and Tarrant County states that it does not issue building permits or certificates of occupancy for homes.",
+          "Before 2009, a state agency, the Texas Residential Construction Commission, covered some of that ground. When the Legislature abolished it, it added a short section to the Local Government Code, Chapter 233 Subchapter F, which is the rule that applies to most rural home building today.",
+        ],
+      },
+      {
+        heading: "What state law requires of your builder",
+        paragraphs: [
+          "Under Subchapter F, a new single-family house or duplex in an unincorporated area has to conform to the International Residential Code. The statute sets a baseline edition, and counties can point to the edition used in the county seat or, in some cases, adopt a newer one, so ask your county which edition applies. Tarrant County's current guidance, for example, names the 2008-era code or the version the City of Fort Worth uses.",
+          "The heart of the law is the inspection requirement. For a new house on a vacant lot, the builder must have at least three inspections done: at the foundation stage, before the concrete is placed; at the framing and mechanical stage, before drywall or other wall covering goes on; and when the house is complete. Those happen to be the same three moments a good phase inspector would pick, which is no coincidence.",
+          "The builder chooses the inspector from a list in the statute: a licensed engineer, a registered architect, a professional inspector licensed by the Texas Real Estate Commission, a licensed municipal plumbing inspector, a building inspector employed by a city or other political subdivision, or someone certified by the International Code Council as a residential combination inspector. The builder can use one inspector for all three visits or different ones.",
+          "Counties can also require paperwork. Many ask the builder to file a notice before construction starts, giving the location, the start date and the code edition being used, and a second notice within ten days of the final inspection saying whether the house passed. That second notice also has to go to the person the house is being built for. In Tarrant County, failing to get the inspections is a Class C misdemeanor, though the reporting rules there don't apply to an owner building a home to live in themselves.",
+        ],
+      },
+      {
+        heading: "The gap this leaves",
+        paragraphs: [
+          "Read that list again and you'll see the problem. The inspections are real, but the builder selects and pays the inspector, the county usually doesn't visit, and in many places nobody reviews the reports at all. A conscientious builder will use a good independent inspector. A builder cutting corners can choose someone who won't look too hard, and you may not see a single report unless you ask.",
+          "So the protection is in your hands. Before you sign, write into the contract that you'll receive a copy of each of the three inspection reports, who the inspector will be, and that you or your own inspector can attend. Ask for a copy of any notice the builder files with the county. Then tie your payments to those reports: the foundation draw is released after a passed foundation inspection, the framing draw after the framing and mechanical inspection, and the final payment after the final. Our guide to [construction draw schedules](/guides/construction-draw-schedule) explains how to set that up.",
+          "Many owners also hire their own phase inspector, separate from the builder's. It typically costs a small fraction of the house, and it means someone at the pre-pour, pre-drywall and final stages is working only for you. Our guide on [whether you need a private inspector](/guides/do-i-need-a-private-inspector) covers how to choose one.",
+        ],
+      },
+      {
+        heading: "Permits that still apply outside city limits",
+        paragraphs: [
+          "No building permit doesn't mean no permits at all. The most common one is for septic. If the lot isn't on a city sewer, the on-site sewage system needs a permit, and counties take this seriously because a failing septic system affects neighbours and water wells. Expect a site evaluation and a designed system before you can build.",
+          "If any part of the lot is in a FEMA flood zone, you'll need a floodplain permit before work begins, and possibly a flood study and an elevation certificate. Harris County, for instance, requires foundation drawings stamped by a Texas engineer for homes in its regulated floodplain. A new driveway onto a state highway needs a TxDOT permit, and one onto a county road usually needs county approval. Clearing an acre or more of land brings in the state's construction stormwater rules.",
+          "Two more things catch people out. First, land just outside a city may sit in its extraterritorial jurisdiction, where some city rules can still reach, so check before assuming you're entirely outside. Second, deed restrictions and HOA rules apply regardless, and the county won't enforce them for you or against you, which means it's on you to read them.",
+        ],
+      },
+      {
+        heading: "On the coast: the windstorm certificate",
+        paragraphs: [
+          "If you're building in one of the 14 coastal counties, from Cameron up to Jefferson, or in the part of Harris County east of Highway 146, there's one inspection that applies whether you're inside a city or not. To qualify for wind and hail coverage from the Texas Windstorm Insurance Association, new construction needs a certificate of compliance from the Texas Department of Insurance, known as a WPI-8.",
+          "The application has to go in before construction starts, and the inspections are done by a TDI-appointed engineer or windstorm inspector while the work is underway. Skipping it can leave you unable to insure the house against the very storms the coast is known for. Make the WPI-8 a written requirement in your contract, and keep the certificate with your other important papers. Our [hurricane zone guide](/guides/building-in-a-hurricane-zone) explains the building details those inspections look at.",
+        ],
+      },
+      {
+        heading: "A simple plan if you're building outside city limits",
+        paragraphs: [
+          "Start by calling the county, usually the engineering, development services or environmental health office, and ask three questions: do you require a notice of residential construction, which code edition applies, and what permits will I need for septic, floodplain and the driveway. Write down the answers and the name of the person you spoke to.",
+          "Then put the inspections in your contract, ask for every report, and hire your own inspector if you can. Keep everything, including reports, notices, septic approval and any windstorm certificate, in one place. When you sell the house, a buyer's lender and inspector will ask for exactly these documents, and a rural house with a full paper trail is a far easier sale. The [Texas page](/build-in/texas) has more on building in the state, and the [foundation checklist](/guides/foundation-inspection-checklist) shows what to look at before your first pour.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "post-tension-slab-inspection-texas",
+    title: "Post-tension slab foundations in Texas: what to check before and after the pour",
+    description:
+      "Most new Texas homes sit on a post-tension slab because of expansive clay. A homeowner's guide to how these foundations work, what to look at before the concrete arrives, what happens at stressing, and the one thing you must never do to a PT slab.",
+    updated: "2026-12-14",
+    cta: { href: "/stage/site-preparation-foundation", label: "Open the free foundation checklist" },
+    sections: [
+      {
+        heading: "Why so many Texas houses use post-tension slabs",
+        paragraphs: [
+          "Much of Texas is built on clay that moves. Across the Blackland Prairie, the Gulf Coast plain and large parts of Central Texas, the soil is rich in clays that swell when they get wet and shrink when they dry out. Geotechnical engineers measure this with a number called the plasticity index; clays below about 20 are only mildly expansive, and many Texas soils test well above that. Over a few wet springs and drought summers, that movement can crack an ordinary slab and the house on top of it.",
+          "A post-tension slab is the usual answer. Instead of relying mainly on rebar, the slab has a grid of high-strength steel cables, called tendons, running through it. A few days after the pour, a crew pulls each tendon tight with a hydraulic jack and locks it off. The tension squeezes the concrete together, which makes the slab far better at resisting the bending and cracking that shifting clay causes. The residential code requires post-tension slabs on expansive soils to be designed to the Post-Tensioning Institute's standards, so every one should come with an engineer's design.",
+        ],
+      },
+      {
+        heading: "Start with the paperwork",
+        paragraphs: [
+          "Before anyone pours concrete, two documents should exist. The first is a soils report from a geotechnical engineer, based on borings taken on your actual lot. It tells the slab designer how much the clay is likely to move. The second is the foundation plan, sealed by a licensed engineer, showing the slab thickness, the size and layout of the grade beams, the tendon layout and the extra reinforcing at corners and openings.",
+          "Ask your builder for both, and keep copies. If the builder uses a standard plan from another subdivision, ask whether the engineer checked it against your soils report. A slab designed for mild soil can struggle on a lot with highly expansive clay. Our [foundation inspection checklist](/guides/foundation-inspection-checklist) covers the general checks that apply to any slab.",
+        ],
+      },
+      {
+        heading: "Before the pour: what to look at",
+        paragraphs: [
+          "The pre-pour stage is your one chance to see the tendons, so it's worth an hour on site, ideally alongside your own inspector. Start with the beams. The trenches for the grade beams should match the depth and width on the plan, be clean and firm at the bottom, and have no standing water or loose soil. Measure a few with a tape.",
+          "Look at the plastic vapor retarder spread across the pad. It should cover the whole area under the slab, with seams lapped and taped and no large tears. It's what keeps ground moisture from coming up into your floors.",
+          "Then look at the tendons themselves. On houses they commonly run about three to four feet apart in each direction, but your plan sets the actual spacing, so compare a few against it. They should sit up on plastic chairs or supports, spaced roughly every four feet, so they end up near the middle of the slab's thickness rather than lying on the plastic. A tendon resting on the ground ends up in the wrong place in the concrete and does less of its job.",
+          "At the slab edges, check the anchors. The fixed end, called the dead end, is nailed to the form board. The other end, the stressing or live end, has a plastic pocket former that leaves a recess in the slab edge so the crew can get a jack onto the tendon later, and it needs to be fixed firmly to the form so it doesn't move during the pour. Look along the tendons for torn plastic sheathing, especially near the anchors; small tears should be repaired with tape before concrete arrives, because that sheathing and its grease protect the steel from corrosion for the life of the house.",
+          "Finally, look where the plumbing comes up through the slab. Tendons should be routed smoothly around pipes, not kinked or forced against them, and the extra bars the engineer calls for at corners and around openings should be there. Make sure the under-slab plumbing has been tested, the termite treatment is done if your area needs it, and the required foundation inspection has passed before the concrete truck is booked. Take photos from every side. They're your map of where the tendons run.",
+        ],
+      },
+      {
+        heading: "Pour day and stressing",
+        paragraphs: [
+          "On pour day, two things matter most. The concrete should be placed in one continuous operation without cold joints, and it shouldn't be watered down at the site to make it easier to spread, which weakens it. The crew should vibrate the concrete well around the anchors, particularly at the corners where several tendons end close together, because voids there can cause a tendon anchor to break out when it's stressed.",
+          "A few days later, usually within the 3 to 10 day window the Post-Tensioning Institute recommends and once the concrete has reached the strength the engineer specifies, the stressing crew returns. They pull each tendon to its design force and measure how much it stretches, called its elongation. Those measurements are written down for every tendon and compared with the engineer's expected values. Because house tendons are relatively short, the Institute allows a somewhat wider tolerance on residential slabs than on big commercial ones.",
+          "Ask for a copy of the stressing record. It's the only proof the tendons were actually tensioned, and a slab whose tendons were never stressed looks exactly like one that was. The tendon tails sticking out of the slab edge shouldn't be cut off until the engineer has reviewed and accepted the record. After that, the tails are cut, the anchors are capped and the pockets are filled with grout so no steel is left exposed. Before the siding or brick goes on, walk the perimeter and check that every pocket has been filled.",
+        ],
+      },
+      {
+        heading: "Living on a post-tension slab",
+        paragraphs: [
+          "There's one rule every owner of a PT slab needs to know: never drill or cut into the slab without first finding out where the tendons are. Each one is under tens of thousands of pounds of force, and cutting one is dangerous, expensive to repair, and weakens the foundation. Many builders stamp a warning in the garage slab for this reason. If you ever need to anchor something into the floor, add a plumbing line or install a floor outlet, hire a concrete scanning service first. Your pre-pour photos help too.",
+          "The other habit is keeping the moisture around the foundation steady. Expansive clay moves most when it swings between soaked and parched. Good drainage away from the house, gutters that discharge well clear of the slab, and sensible watering of the soil near the foundation during long droughts all help. Plant trees well away from the house, since their roots dry out the clay.",
+          "If you're building outside a city, read our guide to [building outside city limits in Texas](/guides/building-a-house-outside-city-limits-texas), because the foundation inspection may be one your builder arranges rather than the county. And keep the soils report, the foundation plan, the inspection report and the stressing record together. They're the documents a future buyer's inspector, an insurer or a foundation engineer will ask for first.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "construction-draw-schedule",
     title: "How construction draws work, and when to hold a payment",
     description:

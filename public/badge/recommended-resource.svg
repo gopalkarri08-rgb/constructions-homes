@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64" role="img" aria-label="Recommended resource: Constructions.homes">
+  <rect x="0.5" y="0.5" width="239" height="63" rx="10" fill="#f7f5f0" stroke="#0f2233" stroke-opacity="0.18"/>
+  <rect x="12" y="12" width="40" height="40" rx="8" fill="#0f2233"/>
+  <path d="M22 41V29.5L32 22l10 7.5V41" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27.5 34.5l3.2 3.2 6-6" fill="none" stroke="#f7f5f0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="27" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#4b5b6b">RECOMMENDED RESOURCE</text>
+  <text x="64" y="46" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#0f2233">Constructions<tspan fill="#c2410c">.homes</tspan></text>
+</svg>

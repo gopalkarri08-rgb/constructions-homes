@@ -1,4 +1,4 @@
-import { Building, ClipboardCheck, Handshake, Landmark } from "lucide-react";
+import { BadgeCheck, Building, ClipboardCheck, Handshake, Landmark } from "lucide-react";
 import Container from "@/components/Container";
 import ContactForm from "@/components/ContactForm";
 import { card, Eyebrow } from "@/components/ui";
@@ -28,6 +28,11 @@ const KINDS = [
     text: "Your clients get the checks between your visits, and a report they can share with you by link. You stay the professional they call.",
   },
 ];
+
+const BADGE_HTML = `<a href="https://constructions.homes/?ref=YOUR-CODE" title="Stage-by-stage guide for homeowners building a house">
+  <img src="https://constructions.homes/badge/recommended-resource.svg" width="240" height="64"
+       alt="Recommended resource: Constructions.homes, a stage-by-stage guide for building a house">
+</a>`;
 
 export default function PartnersPage() {
   return (
@@ -81,6 +86,26 @@ export default function PartnersPage() {
           </div>
         </section>
       </div>
+
+      <section className={`${card} mt-14 p-6 sm:p-8`} id="badge">
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-cream">
+          <BadgeCheck className="h-6 w-6 text-gold" aria-hidden /> Recommend us on your website
+        </h2>
+        <p className="mt-3 max-w-3xl text-[0.95rem] leading-7 text-cream-dim">
+          If you send clients our way, you're welcome to put this badge on your resources or new-construction page. It tells your clients where to find the checklists between your visits, and it links through your own referral code, so anyone who signs up from your site gets their discount and shows up in your partner numbers.
+        </p>
+        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/badge/recommended-resource.svg" width={240} height={64} alt="Recommended resource: Constructions.homes badge" className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-cream">Copy this into your website</p>
+            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-line bg-white p-4 text-xs leading-5 text-cream select-all">{BADGE_HTML}</pre>
+            <p className="mt-2 text-xs leading-5 text-cream-dim">
+              Replace YOUR-CODE with the code from your partner link. Don't have one yet? Use the form above and we'll set it up the same day.
+            </p>
+          </div>
+        </div>
+      </section>
     </Container>
   );
 }
