@@ -12,6 +12,8 @@ import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { pageMeta } from "@/lib/meta";
 import { US_STATES } from "@/lib/project-options";
 import { stateRules } from "@/lib/state-rules";
+import { STATUTORY_WAIVERS } from "@/data/lien-waivers";
+import { LIEN_CHECKED, STATE_LIEN_RULES } from "@/data/state-lien-rules";
 
 export function generateStaticParams() {
   return US_STATES.map((name) => ({ state: stateSlug(name) }));
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }) {
   if (!state) return pageMeta({ title: "Building by state", description: "State building notes.", path: `/build-in/${slug}` });
   return pageMeta({
     title: `Building a house in ${state === "District of Columbia" ? "the District of Columbia" : state}: what to check, stage by stage`,
-    description: `Building or renovating a house in ${state}? The building and energy code in force, climate zones, frost depth, radon, typical costs, and what to check at each stage before it is covered up.`,
+    description: `Building or renovating a house in ${state}? The building and energy code in force, climate zones, frost depth, radon, lien and payment rules, typical costs, and what to check at each stage before it is covered up.`,
     path: `/build-in/${slug}`,
   });
 }
@@ -92,6 +94,12 @@ export default async function StatePage({ params }) {
     { icon: DollarSign, label: "Typical custom-home cost", value: `${describeRegionCost(cost)} per sq ft before land (${cost.division} median)` },
   ];
 
+  const lien = STATE_LIEN_RULES[state];
+  const waiver = STATUTORY_WAIVERS[state];
+  const waiverText = waiver
+    ? `${state} is one of the few states that sets the lien waiver form in law (${waiver.cite}). ${waiver.note} Before each draw, collect a conditional waiver from your builder for the amount you are about to pay, and unconditional waivers for the previous draw from the builder and any sub or supplier who has notified you.`
+    : `${state} does not prescribe a lien waiver form, so wording varies from builder to builder. Read each one for the amount, the property address and the date through which it applies. Before each draw, collect a conditional waiver from your builder for the amount you are about to pay, and unconditional waivers for the previous draw from the builder and any sub or supplier who has notified you.`;
+
   const faq = [
     {
       q: `What building code does ${state} use for houses?`,
@@ -103,6 +111,14 @@ export default async function StatePage({ params }) {
       q: `How much does it cost to build a custom home in ${state}?`,
       a: `The median for contractor-built custom homes in the ${cost.division} region was ${describeRegionCost(cost)} per square foot, not counting land (NAHB analysis of Census data for homes started in 2024). A typical custom home takes about ${NATIONAL.customMonths} months from permit to move-in.`,
     },
+    ...(lien
+      ? [
+          {
+            q: `Can a subcontractor put a lien on my house in ${state}?`,
+            a: `${lien.notice} ${lien.deadline} ${lien.home}`,
+          },
+        ]
+      : []),
     {
       q: `Do I still need my own checks if ${state} inspects my house?`,
       a: `City inspections check the code minimum at a few fixed points. They do not check that the work matches your plans and contract, the finish quality, allowances, or whether a payment has been earned. That part is up to you or an independent inspector.`,
@@ -126,7 +142,7 @@ export default async function StatePage({ params }) {
             Building a house in {stateLabel}: what to check, stage by stage
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-cream-dim">
-            The code in force, climate and soil, radon, typical costs, and the checks that matter at each stage before the walls close.
+            The code in force, climate and soil, radon, typical costs, lien and payment rules, and the checks that matter at each stage before the walls close.
             For a new custom home, an addition or a major renovation in {state}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -203,6 +219,29 @@ export default async function StatePage({ params }) {
           <Link href="/before-you-sign" className={btnSecondary}>Free bid and contract checklist</Link>
           <Link href="/tools/payment-schedule" className={btnSecondary}>Check a payment schedule</Link>
         </div>
+
+        {lien ? (
+          <>
+            <h2 id="liens" className="mt-14 font-display text-2xl font-bold text-cream">Liens and paying your builder in {stateLabel}</h2>
+            <div className="mt-5 max-w-3xl space-y-4 text-[0.95rem] leading-7 text-cream">
+              <p>
+                In every state, a sub or supplier your builder fails to pay can put a mechanics lien on your house, even if you already paid the builder for that work.
+                What changes from state to state is whether they have to warn you first, how long they have to file, and which protections you get as a homeowner.
+              </p>
+              <p><span className="font-semibold">Notices you may receive.</span> {lien.notice}</p>
+              <p><span className="font-semibold">How long a lien can be filed.</span> {lien.deadline}</p>
+              <p><span className="font-semibold">What protects you as a homeowner.</span> {lien.home}</p>
+              <p><span className="font-semibold">Lien waivers with each draw.</span> {waiverText}</p>
+              <p className="text-sm text-cream-dim">
+                Source: {lien.cite}, summarized in plain English and checked {LIEN_CHECKED}. Deadlines depend on your facts and the law changes, so confirm with the statute or a local construction attorney before relying on a date.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/lien-waivers" className={btnSecondary}>How lien waivers work</Link>
+              <Link href="/guides/construction-draw-schedule" className={btnSecondary}>Construction draw schedule guide</Link>
+            </div>
+          </>
+        ) : null}
 
         <h2 className="mt-14 font-display text-2xl font-bold text-cream">Questions</h2>
         <div className="mt-5 max-w-3xl divide-y divide-line border-y border-line">
