@@ -6,6 +6,7 @@
 
 import { ownerGuides, TOPICS } from "./guides-owners";
 import { moreGuides } from "./guides-more";
+import { guideExtras } from "./guides-aeo";
 
 const U = "2026-12-12";
 
@@ -166,6 +167,79 @@ const baseGuides = [
           "Two bids at the same price can be very different deals. Look at the deposit and the payment schedule, and run each through the [payment schedule check](/tools/payment-schedule) to see whether the money stays behind the work. Read how change orders are priced, including the builder's markup on them, which our [markup calculator](/tools/change-order-markup) can help you compare. Check the warranty length and what it actually covers, who carries builder's risk insurance, and who pulls the permits.",
           "Last, check the builders themselves. Look up each license and insurance certificate, call two or three recent clients, and if you can, visit a house each builder finished in the last year or two. When you have narrowed it to one, our [contract review](/contract) explains the contract in plain English and lists questions to take to a construction attorney before you sign.",
         ],
+      },
+    ],
+  },
+  {
+    slug: "builder-deposit-new-construction",
+    topic: "buyer",
+    title: "Builder deposit on new construction: how much it is, when it's refundable, and how to protect it",
+    seoTitle: "Builder Deposit on New Construction: Is It Refundable?",
+    description:
+      "What the deposit on a new construction home actually covers, why builders set it differently from a resale offer, when you can get it back, and the questions to settle before you hand over a cheque.",
+    metaDescription:
+      "How much builders ask as a deposit on a new construction home, the difference between earnest money and upgrade deposits, when it's refundable, and how to keep it safe.",
+    updated: "2026-12-16",
+    published: "2026-12-16",
+    answer:
+      "Most builders ask for an earnest money deposit when you sign, either a flat amount such as $5,000 or $10,000 or a percentage of the base price, plus separate deposits for design upgrades. Earnest money is usually credited at closing and may be refundable if your financing falls through, but upgrade deposits often aren't. The contract decides, so read it before you pay.",
+    cta: { href: "/guides/buying-new-construction-from-builder-inspections", label: "Read: the inspections to insist on when buying new" },
+    sections: [
+      {
+        heading: "Why buying new feels different from the start",
+        paragraphs: [
+          "If you've bought a resale home before, you'll remember earnest money as part of the negotiation. You offered a deposit, the seller weighed it against other offers, and an agent or title company held it until closing. Buying a house that hasn't been built yet works differently, and the deposit is usually the first place people notice.",
+          "With a production builder, the deposit is normally set by the builder, not negotiated. Homes and lots tend to be sold first come, first served, so there's little room to win by offering more. What you're really doing is paying to take a lot or a floor plan off the market while the builder commits time and money to your house. That's a reasonable thing for a builder to want, but it also means the money is at risk for longer than in a resale, so it's worth understanding exactly where it goes.",
+        ],
+      },
+      {
+        heading: "How much builders usually ask",
+        paragraphs: [
+          "There's no standard number. Some builders ask for a flat amount, such as $5,000 or $10,000, whatever the price of the home. Others ask for a percentage of the base price, sometimes plus a percentage of the upgrades you choose. In resale deals the earnest money is commonly around 1 to 3 percent of the price, and builder deposits can be in that range or higher, especially in busy markets or on homes with a lot of customisation.",
+          "On top of the earnest money, expect a second kind of deposit for design-centre upgrades: the better cabinets, the extra outlets, the upgraded flooring. Builders often want some or all of the upgrade cost paid up front, and the logic is easy to follow. If you walk away from a house with your particular choices in it, the builder has to sell a home someone else may not want. That's also why upgrade deposits are the part most likely to be non-refundable.",
+        ],
+      },
+      {
+        heading: "When the deposit is refundable, and when it isn't",
+        paragraphs: [
+          "Everything depends on the purchase agreement, which in new construction is usually the builder's own contract rather than a standard form. Many builder contracts let you get your earnest money back if you act in good faith and your financing falls through, but some say the deposit becomes non-refundable once you finalise your selections or once construction reaches a certain point. Upgrade deposits are often non-refundable from the day you pay them.",
+          "The situations to look for in the contract are simple. What happens if your loan is denied? What happens if the appraisal comes in below the price? What happens if the builder is months late, or can't deliver the home at all? If the answer to any of those is that the builder keeps your money, you want to know now, not after a bank says no.",
+          "If something in the contract is unclear, ask the builder's sales representative to explain it in writing. A verbal \"don't worry, you'd get that back\" isn't worth much if the written agreement says otherwise.",
+        ],
+      },
+      {
+        heading: "Who holds the money matters more than people think",
+        paragraphs: [
+          "In a resale purchase, earnest money normally sits with a neutral escrow agent, such as a title company, until closing. With new construction the builder often holds the deposit itself, and sometimes uses it. If the builder runs into financial trouble before your house is finished, money held in a neutral escrow account is far easier to recover than money that has already been spent on lumber.",
+          "A few states step in here. In Florida, builders and developers who sell ten or more one- or two-family homes a year must tell buyers, in a conspicuous notice in the contract, that they have the right to have deposits of up to 10 percent of the price placed in escrow, unless the buyer waives that right in writing. Maryland requires builders in certain situations to protect consumer deposits with an escrow account, a surety bond or a letter of credit. In Texas, the standard new home contracts published by the Texas Real Estate Commission send earnest money to an escrow agent, though many large builders use their own contract forms instead.",
+          "Wherever you are, it's fair to ask the builder whether your deposit will be held in escrow or by the company, and to request escrow if it isn't. Some builders will agree, especially for larger amounts.",
+        ],
+      },
+      {
+        heading: "How to protect your deposit before you sign",
+        paragraphs: [
+          "Start with the builder. Look up its history, read reviews from people who closed in the last year or two, and check for complaints with your state's attorney general or contractor licensing board. A builder that has delivered hundreds of homes on time is a different risk from a new company selling its first subdivision.",
+          "Then get the money terms in writing: the exact deposit amount, who holds it, what it's credited against at closing, and each situation in which it's refunded. Keep upgrade deposits limited to options that actually have to be ordered early, and ask for an itemised receipt for every payment. Pay by cheque or bank transfer to the company, never in cash, and keep every receipt in one place.",
+          "Finally, don't let the deposit pull you into signing before you're ready. If the contract restricts your right to bring in your own inspector, or gives you no way out if the builder is badly late, those are bigger problems than the deposit itself. Our guide to [the inspections to insist on when buying new](/guides/buying-new-construction-from-builder-inspections) covers what to put in the purchase agreement, and if you're building a custom home on your own lot instead, see [how much deposit a builder should ask for](/guides/how-much-deposit-should-a-builder-ask-for), where some states set legal limits.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Is the deposit on a new construction home refundable?",
+        a: "Sometimes. Earnest money is often refundable if you act in good faith and your financing falls through, but many builder contracts make it non-refundable after you finalise selections or once construction reaches a set point. Upgrade deposits are frequently non-refundable from the start. The builder's purchase agreement decides, so read the refund terms before you pay.",
+      },
+      {
+        q: "Does the builder deposit count toward my down payment?",
+        a: "In most cases, yes. Earnest money and upgrade deposits are normally credited to you at closing and reduce the cash you need to bring. Check that the contract says so explicitly, and keep receipts for every payment so the credit is easy to confirm on your closing statement.",
+      },
+      {
+        q: "Can I ask the builder to put my deposit in escrow?",
+        a: "Yes, and it's a reasonable request. Money held by a neutral escrow agent is much easier to recover if the builder gets into financial trouble. In Florida, builders who sell ten or more homes a year must offer to escrow deposits of up to 10 percent of the price unless you waive it in writing.",
+      },
+      {
+        q: "Why do builders want upgrade money up front?",
+        a: "Because upgrades are personal. If a buyer walks away from a house with their particular cabinets, colours and options, the builder may struggle to sell it. Paying for upgrades early protects the builder against that risk, which is also why those deposits are the hardest to get back.",
       },
     ],
   },
@@ -540,7 +614,7 @@ function readMinutes(guide) {
 export const guides = [...baseGuides, ...moreGuides]
   .map((guide) => ({ topic: MONEY.has(guide.slug) ? "money" : "new", ...guide }))
   .concat(ownerGuides)
-  .map((guide) => ({ ...guide, readMinutes: readMinutes(guide) }));
+  .map((guide) => ({ ...guide, ...(guideExtras[guide.slug] || {}), readMinutes: readMinutes(guide) }));
 
 export { TOPICS };
 
