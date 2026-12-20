@@ -22,6 +22,8 @@ export function GET() {
     `- [Payment schedule check](${SITE}/tools/payment-schedule): compares a builder's draw schedule with typical stage costs.`,
     `- [Change order markup calculator](${SITE}/tools/change-order-markup)`,
     `- [Allowance checker](${SITE}/tools/allowances)`,
+    `- [Free printable pre-drywall inspection checklist](${SITE}/checklists/pre-drywall)`,
+    `- [Sample project](${SITE}/sample-project): what a tracked custom home build looks like, with stages, draws tied to inspections, lien waivers, change orders and a punch list.`,
     `- [Building by state](${SITE}/build-in): codes, climate and inspection notes for each US state.`,
     "",
   ];

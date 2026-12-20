@@ -6,6 +6,7 @@ import { bathroomRemodelPost } from "./bathroom-remodel";
 import { basementPost } from "./basement-finish";
 import { builderDisappearsPost } from "./builder-disappears";
 import { contractTypesPost } from "./fixed-price-vs-cost-plus";
+import { bestAppsPost } from "./best-apps-building-a-house";
 
 /**
  * Long-form blog posts. Each post is data: blocks render in components/blog/BlogBody.
@@ -30,6 +31,7 @@ export const posts = [
   basementPost,
   builderDisappearsPost,
   contractTypesPost,
+  bestAppsPost,
 ]
   .map((post) => ({ ...post, readMinutes: readMinutes(post) }))
   .sort((a, b) => b.date.localeCompare(a.date));

@@ -3,6 +3,9 @@ import { emailConfigured } from "@/lib/email/send";
 import { NURTURE_DAYS, sendNurtureEmail } from "@/lib/email/nurture";
 import { sendStageStartReminder, sendWaiverReminder } from "@/lib/email/reminders";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { guides } from "@/content/guides";
+import { posts } from "@/content/blog";
+import { submitIndexNow } from "@/lib/seo/indexnow";
 
 export const maxDuration = 300;
 const DAY = 24 * 60 * 60 * 1000;
@@ -21,10 +24,18 @@ export async function GET(request) {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!emailConfigured()) return NextResponse.json({ skipped: "email not configured" });
+  // 0. Tell Bing about guides and blog posts changed in the last 3 days (IndexNow).
+  const since = Date.now() - 3 * DAY;
+  const changed = [
+    ...guides.filter((g) => new Date(g.updated).getTime() >= since).map((g) => `https://constructions.homes/guides/${g.slug}`),
+    ...posts.filter((p) => new Date(p.updated || p.date).getTime() >= since).map((p) => `https://constructions.homes/blog/${p.slug}`),
+  ];
+  const indexnow = changed.length ? await submitIndexNow(changed) : { submitted: 0 };
+
+  if (!emailConfigured()) return NextResponse.json({ skipped: "email not configured", indexnow });
   const admin = createAdminClient();
   if (!admin) return NextResponse.json({ skipped: "service role not configured" });
-  const report = { nurture: 0, nurtureSkipped: null, stageStart: 0, waiver: 0, errors: [] };
+  const report = { indexnow, nurture: 0, nurtureSkipped: null, stageStart: 0, waiver: 0, errors: [] };
 
   // 1. Follow-up emails to people who downloaded the PDF.
   const { data: leads } = await admin

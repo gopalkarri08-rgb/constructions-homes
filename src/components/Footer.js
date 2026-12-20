@@ -14,6 +14,8 @@ const columns = [
       { href: "/blog", label: "Blog" },
       { href: "/build-in", label: "Building by state" },
       { href: "/tools", label: "Free calculators" },
+      { href: "/checklists/pre-drywall", label: "Pre-drywall checklist (free)" },
+      { href: "/sample-project", label: "Sample project" },
       { href: "/es", label: "En español" },
     ],
   },
