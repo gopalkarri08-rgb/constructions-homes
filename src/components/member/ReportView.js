@@ -55,17 +55,17 @@ export default function ReportView({ data }) {
               <div key={stage.slug} className={`${card} break-inside-avoid p-5`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-semibold text-cream">
-                    <span className="text-gold">Stage {stage.id}</span> · {stage.title}
+                    <span className="text-gold">Stage {stage.id}</span>, {stage.title}
                   </p>
                   <p className="text-sm tabular-nums text-cream-dim">
-                    {stage.done}/{stage.total} checks · Inspection: {RESULT_LABEL[insp?.result || "not_scheduled"]}
+                    {stage.done}/{stage.total} checks, Inspection: {RESULT_LABEL[insp?.result || "not_scheduled"]}
                     {insp?.scheduled_on ? ` (${day(insp.scheduled_on)})` : ""}
                   </p>
                 </div>
                 {stage.open.length ? (
                   <ul className="mt-3 grid gap-1 text-sm text-cream sm:grid-cols-2">
                     {stage.open.map((item) => (
-                      <li key={`${item.step}-${item.title}`}>☐ {item.title} <span className="text-cream-dim">· {item.step}</span></li>
+                      <li key={`${item.step}-${item.title}`}>☐ {item.title} <span className="text-cream-dim">({item.step})</span></li>
                     ))}
                   </ul>
                 ) : (

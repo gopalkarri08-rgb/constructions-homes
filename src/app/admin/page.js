@@ -108,7 +108,7 @@ export default async function AdminPage() {
   const money = (obj) =>
     Object.entries(obj)
       .map(([cur, val]) => (cur === "USD" ? usd(val) : `${cur} ${val.toLocaleString("en-US", { maximumFractionDigits: 0 })}`))
-      .join(" · ") || usd(0);
+      .join(", ") || usd(0);
 
   return (
     <Container className="py-10 sm:py-12">
@@ -127,8 +127,8 @@ export default async function AdminPage() {
       </div>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Accounts" value={userList.length} hint={`${profiles7.count ?? 0} new this week · ${profiles30.count ?? 0} in 30 days`} />
-        <Stat label="Paying members" value={payingUsers.size} hint={Object.entries(byPlan).map(([plan, n]) => `${planName(plan)}: ${n}`).join(" · ") || "None yet"} />
+        <Stat label="Accounts" value={userList.length} hint={`${profiles7.count ?? 0} new this week, ${profiles30.count ?? 0} in 30 days`} />
+        <Stat label="Paying members" value={payingUsers.size} hint={Object.entries(byPlan).map(([plan, n]) => `${planName(plan)}: ${n}`).join(", ") || "None yet"} />
         <Stat label="Revenue, all time" value={money(revenue)} hint={`Last 30 days: ${money(revenue30)}`} />
         <Stat label="AI cost, last 30 days" value={usd(aiCost, 2)} hint="Estimate. Exact spend: Anthropic Console." />
       </section>
@@ -136,11 +136,11 @@ export default async function AdminPage() {
       <section className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Emails collected" value={leads.data?.length ?? 0} hint="From the Before-you-sign PDF form" />
         <Stat label="Photos uploaded" value={photos.count ?? 0} />
-        <Stat label="Bid comparisons · contract reviews" value={`${bids.count ?? 0} · ${contracts.count ?? 0}`} />
+        <Stat label="Bid comparisons, contract reviews" value={`${bids.count ?? 0}, ${contracts.count ?? 0}`} />
         <Stat
           label="AI reviews that failed, 30 days"
           value={failures}
-          hint={`Photos ${failedPhotos.count ?? 0} · bids ${failedBids.count ?? 0} · contracts ${failedContracts.count ?? 0}`}
+          hint={`Photos ${failedPhotos.count ?? 0}, bids ${failedBids.count ?? 0}, contracts ${failedContracts.count ?? 0}`}
         />
       </section>
 
@@ -180,7 +180,7 @@ export default async function AdminPage() {
           {(reports.data ?? []).map((report) => (
             <li key={report.id} className="px-3 py-3">
               <p className="text-xs text-cream-dim">
-                {day(report.created_at)} · {report.stage_slug || "—"} / {report.item_slug || "—"}
+                {day(report.created_at)}, {report.stage_slug || "—"} / {report.item_slug || "—"}
               </p>
               <p className="mt-1 text-cream">{report.message}</p>
               <div className="mt-2 flex flex-wrap gap-4">
@@ -237,7 +237,7 @@ export default async function AdminPage() {
                 <li key={u.id}>
                   <Link href={`/admin/customers?id=${u.id}`} className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-panel">
                     <span className="truncate text-cream">{u.email}</span>
-                    <span className="shrink-0 text-xs text-cream-dim">{payingUsers.has(u.id) ? "Paid · " : ""}{day(u.created_at)}</span>
+                    <span className="shrink-0 text-xs text-cream-dim">{payingUsers.has(u.id) ? "Paid, " : ""}{day(u.created_at)}</span>
                   </Link>
                 </li>
               ))}

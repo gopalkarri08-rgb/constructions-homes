@@ -146,7 +146,7 @@ export default async function CodesPage({ searchParams }) {
                 const s = partnerStats.get(p.id);
                 return (
                   <tr key={p.id} className="border-t border-line text-cream">
-                    <td className="py-2 pr-4">{p.name}<span className="block text-xs text-cream-dim">{p.kind}{p.email ? ` · ${p.email}` : ""}</span></td>
+                    <td className="py-2 pr-4">{p.name}<span className="block text-xs text-cream-dim">{p.kind}{p.email ? `, ${p.email}` : ""}</span></td>
                     <td className="pr-4 text-xs">{p.ref_code ? `${SITE}/?ref=${p.ref_code}` : "—"}</td>
                     <td className="pr-4 tabular-nums">{s.signups}</td>
                     <td className="pr-4 tabular-nums">{s.paying}</td>

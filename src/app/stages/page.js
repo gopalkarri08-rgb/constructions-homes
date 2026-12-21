@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, HardHat } from "lucide-react";
+import { HardHat } from "lucide-react";
 import Container from "@/components/Container";
 import { Badge, card, Eyebrow } from "@/components/ui";
 import { countStage, getStageContent } from "@/content";
@@ -53,7 +53,6 @@ export default async function StagesPage() {
                   <p className="font-display text-lg font-bold text-cream">Contract and builder check</p>
                   <p className="mt-1 text-sm leading-6 text-cream-dim">Check the builder&apos;s license and insurance, and get the contract reviewed before work starts.</p>
                 </div>
-                <ArrowRight className="hidden h-5 w-5 shrink-0 text-gold sm:block" aria-hidden />
               </Link>
             ) : (
               <Link href="/before-you-sign" className={`${card} lift flex flex-1 flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between`}>
@@ -61,7 +60,7 @@ export default async function StagesPage() {
                   <p className="font-display text-lg font-bold text-cream">Before you sign</p>
                   <p className="mt-1 text-sm leading-6 text-cream-dim">Compare builder bids and check the contract before any work starts.</p>
                 </div>
-                <Badge tone="free">Free online · email for the PDF</Badge>
+                <Badge tone="free">Free online, email for the PDF</Badge>
               </Link>
             )}
           </li>
@@ -86,11 +85,10 @@ export default async function StagesPage() {
                       <span className="inline-flex items-center gap-1.5">
                         <HardHat className="h-3.5 w-3.5 text-gold" aria-hidden /> {stage.inspection}
                       </span>
-                      <span>{counts.subStages} steps · {counts.items} checks</span>
+                      <span>{counts.subStages} steps, {counts.items} checks</span>
                       {project && project.construction_type === "major_renovation" ? null : <span>About {stage.costShare}% of build cost</span>}
                     </p>
                   </div>
-                  <ArrowRight className="hidden h-5 w-5 shrink-0 text-gold sm:block" aria-hidden />
                 </Link>
               </li>
             );

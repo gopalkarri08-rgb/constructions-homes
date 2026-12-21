@@ -1,19 +1,7 @@
 import Link from "next/link";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import TickTitle from "@/components/guide/TickTitle";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Camera,
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  Circle,
-  Clock,
-  HardHat,
-  MessageSquare,
-  Ruler,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, CheckCircle2, ChevronRight, Circle, Clock, HardHat, MessageSquare, Ruler } from "lucide-react";
 import ItemTick from "@/components/guide/ItemTick";
 import ProductOptions from "@/components/guide/ProductOptions";
 import SkipStep from "@/components/guide/SkipStep";
@@ -241,7 +229,7 @@ export default async function StageWorkspace({ guide }) {
             <Bar done={progress.done} total={progress.total} />
             {nextItem ? (
               <a href={`#item-${nextItem.item.slug}`} className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-white hover:bg-gold-bright">
-                Next: {nextItem.item.title} <ArrowRight className="h-4 w-4" aria-hidden />
+                Next: {nextItem.item.title}
               </a>
             ) : (
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#15803d]">
@@ -456,7 +444,6 @@ export default async function StageWorkspace({ guide }) {
                   <span className="block text-xs text-cream-dim">Next stage</span>
                   <span className="font-semibold text-cream">{next.title}</span>
                 </span>
-                <ArrowRight className="h-4 w-4 text-gold" aria-hidden />
               </Link>
             ) : null}
           </nav>

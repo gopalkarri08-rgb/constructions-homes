@@ -238,7 +238,7 @@ export function BudgetPicks({ tree, project }) {
                 {pick ? (
                   <>
                     <span className="font-medium text-cream">{pick.name}</span>
-                    <span className="text-cream-dim"> · {pick.grade}</span>
+                    <span className="text-cream-dim">, {pick.grade}</span>
                     {category.price?.[tier] ? (
                       <span className="block text-cream-dim">
                         <span className="font-semibold text-cream">{category.price[tier]}</span> {category.unit}
@@ -291,11 +291,11 @@ export function WhoToCall({ project, className = "" }) {
           <span className="font-semibold">An independent inspector.</span> Look for someone who does new-construction (phase)
           inspections, ideally with an ICC residential inspector certification (R5 combination).{" "}
           <a href="https://www.nachi.org/certified-inspectors" target="_blank" rel="noreferrer" className="font-semibold text-gold">InterNACHI directory</a>
-          {" · "}
+          {", "}
           <a href="https://www.homeinspector.org/" target="_blank" rel="noreferrer" className="font-semibold text-gold">ASHI</a>
           {place ? (
             <>
-              {" · "}
+              {", "}
               <a href={search("new construction phase inspection")} target="_blank" rel="noreferrer" className="font-semibold text-gold">
                 phase inspectors near {place}
               </a>

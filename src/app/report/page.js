@@ -39,7 +39,7 @@ export default async function ReportPage() {
           <Eyebrow>Records</Eyebrow>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">Handover report</h1>
           <p className="mt-2 text-cream-dim">
-            {project ? `${project.name} · ${projectLine(project)}` : "Your build"} · Prepared{" "}
+            {project ? `${project.name}, ${projectLine(project)}` : "Your build"}. Prepared{" "}
             {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
           </p>
         </div>

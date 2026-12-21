@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Building2, CloudSnow, DollarSign, Gauge, ShieldAlert, Waves, Wind } from "lucide-react";
+import { Building2, CloudSnow, DollarSign, Gauge, ShieldAlert, Waves, Wind } from "lucide-react";
 import Container from "@/components/Container";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { btnPrimary, btnSecondary, card, Eyebrow } from "@/components/ui";
@@ -146,7 +146,7 @@ export default async function StatePage({ params }) {
             For a new custom home, an addition or a major renovation in {state}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/signup" className={btnPrimary}>Start free <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/signup" className={btnPrimary}>Start free</Link>
             <Link href="/before-you-sign" className={btnSecondary}>Free contract checklist</Link>
           </div>
         </Container>
@@ -197,10 +197,9 @@ export default async function StatePage({ params }) {
                   <span className="text-xs font-semibold uppercase tracking-[0.1em] text-gold">Stage {stage.id}</span>
                   <span className="mt-1 block font-semibold text-cream">{stage.title}</span>
                   <span className="mt-1 block text-sm text-cream-dim">
-                    {stage.inspection ? `${stage.inspection} · ` : ""}about {stage.costShare}% of the build cost
+                    {stage.inspection ? `${stage.inspection}, ` : ""}about {stage.costShare}% of the build cost
                   </span>
                 </span>
-                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-cream-dim" aria-hidden />
               </Link>
             </li>
           ))}
@@ -259,7 +258,7 @@ export default async function StatePage({ params }) {
             Add your ZIP code and the checklist shapes itself to your county: climate zone, radon, earthquake and wind rules, and the code your city uses.
             The Framing stage is free.
           </p>
-          <Link href="/signup" className={`${btnPrimary} mt-5`}>Start free <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href="/signup" className={`${btnPrimary} mt-5`}>Start free</Link>
         </section>
 
         <div className="mt-10 max-w-3xl">

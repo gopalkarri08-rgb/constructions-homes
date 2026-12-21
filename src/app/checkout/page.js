@@ -96,7 +96,7 @@ export default async function CheckoutPage({ searchParams }) {
                   <input type="radio" name="stage" value={s.slug} defaultChecked={s.slug === preferred?.slug} className="accent-gold" />
                   {s.title}
                   {!included.has(s.slug) ? <span className="ml-auto text-xs text-cream-dim">Not in your project</span> : null}
-                  {owned.has(s.slug) ? <span className="ml-auto text-xs text-cream-dim">You have this · adds 3 months</span> : null}
+                  {owned.has(s.slug) ? <span className="ml-auto text-xs text-cream-dim">You have this, adds 3 months</span> : null}
                 </label>
               ))}
             </div>
@@ -111,7 +111,7 @@ export default async function CheckoutPage({ searchParams }) {
               {promo ? <span className="mr-3 text-2xl text-cream-dim line-through">{formatMoney(priced.amount)}</span> : null}
               {formatMoney(finalPrice)}
             </p>
-            <p className="mt-2 text-sm text-gold">One time · {plan.cadence}</p>
+            <p className="mt-2 text-sm text-gold">One time, {plan.cadence}</p>
             {priced?.ok && priced.credit ? (
               <p className="mt-2 text-sm text-cream-dim">
                 {formatMoney(plan.price)} minus {formatMoney(priced.credit)} for the {priced.stages === 1 ? "stage" : `${priced.stages} stages`} you already have open.

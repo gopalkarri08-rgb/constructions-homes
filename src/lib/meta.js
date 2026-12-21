@@ -3,7 +3,7 @@
  * @param {{ title: string, description: string, path: string, absolute?: boolean }} page
  */
 export function pageMeta({ title, description, path, absolute = false }) {
-  const fullTitle = absolute ? title : `${title} · Constructions.homes`;
+  const fullTitle = absolute ? title : `${title} | Constructions.homes`;
 
   return {
     title: absolute ? { absolute: title } : title,

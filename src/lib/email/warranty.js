@@ -30,7 +30,7 @@ export async function sendWarrantyReminder(admin, project) {
 <div style="max-width:560px;margin:0 auto;padding:28px 20px">
 <p style="font-size:13px;color:#c2410c;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;margin:0">Constructions.homes</p>
 <h1 style="font-size:22px;margin:10px 0 6px">Book your 11-month walkthrough</h1>
-<p style="color:#4b5b6b;margin:0 0 14px">${project.name ? `${escapeHtml(project.name)} · ` : ""}moved in ${nice(project.move_in_date)}</p>
+<p style="color:#4b5b6b;margin:0 0 14px">${project.name ? `${escapeHtml(project.name)}, ` : ""}moved in ${nice(project.move_in_date)}</p>
 <p style="margin:0 0 14px">Most builder warranties cover workmanship for one year. Yours likely ends around <b>${nice(dates.oneYear)}</b>. Walk the house with the checklist, write down everything, and send the list to your builder in writing before that date.</p>
 <a href="${link}" style="display:inline-block;background:#c2410c;color:#fff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:8px">Open the walkthrough checklist</a>
 <p style="color:#4b5b6b;font-size:13px;margin:22px 0 0">Check your own warranty document for the exact dates and how claims must be sent.</p>

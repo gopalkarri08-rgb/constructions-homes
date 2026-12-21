@@ -35,7 +35,7 @@ export default function BuilderCheck({ initial, state }) {
     <div className="rounded-xl border border-line bg-ink-soft p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-display text-lg font-bold text-cream">Check the builder</p>
-        <p className="text-sm tabular-nums text-cream-dim">{done}/{BUILDER_CHECKS.length} done{saving ? " · saving…" : ""}</p>
+        <p className="text-sm tabular-nums text-cream-dim">{done}/{BUILDER_CHECKS.length} done{saving ? ", saving…" : ""}</p>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="text-sm text-cream">
@@ -62,7 +62,7 @@ export default function BuilderCheck({ initial, state }) {
         </a>
         {data.name ? (
           <>
-            {" · "}
+            {", "}
             <a href={`https://www.google.com/search?q=${encodeURIComponent(`"${data.name}" ${state || ""} lawsuit OR complaint`)}`} target="_blank" rel="noreferrer" className="font-semibold text-gold">
               search complaints
             </a>

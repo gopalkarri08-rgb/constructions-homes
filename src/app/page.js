@@ -1,17 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  AlertTriangle,
-  ArrowRight,
-  BookOpen,
-  Check,
-  ClipboardCheck,
-  FileSignature,
-  HardHat,
-  Layers,
-  MessageSquare,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Check, HardHat, X } from "lucide-react";
 import Container from "@/components/Container";
 import PlanCards from "@/components/PlanCards";
 import { Badge, btnPrimary, btnSecondary, card, SectionTitle } from "@/components/ui";
@@ -41,44 +30,31 @@ const freeThings = [
     text: "Compare builder bids and check the contract: allowances, payment schedule, lien waivers, change orders.",
     href: "/before-you-sign",
     cta: "Open the checklist",
-    badge: "Free online · email for the PDF",
-    icon: FileSignature,
+    badge: "free online, PDF by email",
   },
   {
     title: "The full Framing stage",
     text: "Every check, red flag and question for framing, exactly as members see it, with progress tracking.",
     href: "/stage/framing",
     cta: "Read Framing free",
-    badge: "Free account",
-    icon: ClipboardCheck,
+    badge: "free account",
+  },
+  {
+    title: "A sample project and a printable pre-drywall checklist",
+    text: "See how a tracked build looks, with draws tied to inspections and lien waivers, then print the walkthrough list for your own site visit.",
+    href: "/sample-project",
+    cta: "View the sample",
+    badge: "free, no account",
   },
   {
     title: "Every stage explained",
     text: "What happens in each of the eight stages, why it matters, how long it takes and which inspection applies.",
     href: "/stages",
     cta: "See all stages",
-    badge: "Free, no account",
-    icon: Layers,
+    badge: "free, no account",
   },
 ];
 
-const steps = [
-  {
-    title: "Tell us about your house",
-    text: "Build type, foundation, size, location and budget. The guide highlights what applies to you.",
-    icon: BookOpen,
-  },
-  {
-    title: "Open the stage you are in",
-    text: "One page per stage. Each step is a short checklist you can tick on your phone while you walk the site.",
-    icon: ClipboardCheck,
-  },
-  {
-    title: "Ask before you pay",
-    text: "Red flags tell you when to pause a draw. Ready-made questions help you raise it with your builder.",
-    icon: MessageSquare,
-  },
-];
 
 const inspectorDoes = [
   "Checks the code minimum for life safety",
@@ -141,25 +117,23 @@ export default async function Home({ searchParams }) {
       <section className="border-b border-line bg-ink-soft">
         <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-24">
           <div>
-            <Badge tone="accent">For US new builds, renovations and additions</Badge>
-            <h1 className="mt-5 text-balance font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-cream sm:text-6xl">
+            <h1 className=" text-balance font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-cream sm:text-6xl">
               Check your house is built right, before the walls close.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-cream-dim">
-              Simple stage-by-stage checklists for homeowners who are not builders. Know what
+              Stage-by-stage checklists for US homeowners who hired a builder, whether you are building new, renovating or adding on. Know what
               to look at on site, what to ask your builder, and when to hold a payment.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href={signedIn ? "/dashboard" : "/signup"} className={btnPrimary}>
                 {signedIn ? "Go to my build" : "Start free"}
-                <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <Link href="/before-you-sign" className={btnSecondary}>
                 Free contract checklist
               </Link>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream-dim">
-              {["No card needed", "Based on the IRC", "Works on your phone on site"].map((line) => (
+              {["No card needed", "One price, no subscription", "Works on your phone on site"].map((line) => (
                 <li key={line} className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-[#15803d]" aria-hidden />
                   {line}
@@ -170,11 +144,11 @@ export default async function Home({ searchParams }) {
 
           <figure className={`${card} overflow-hidden shadow-xl`}>
             <div className="flex items-center justify-between border-b border-line bg-panel/60 px-5 py-3">
-              <figcaption className="text-sm font-semibold text-cream">Stage 2 · Framing</figcaption>
+              <figcaption className="text-sm font-semibold text-cream">Stage 2: Framing</figcaption>
               <Badge tone="free">Free sample</Badge>
             </div>
             <div className="p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">Check before it is covered</p>
+              <p className="text-sm font-semibold text-cream-dim">Check before it is covered</p>
               <ul className="mt-3 space-y-3">
                 {sampleChecks.map((line, index) => (
                   <li key={line} className="flex gap-3 text-[0.95rem] leading-6 text-cream">
@@ -191,7 +165,7 @@ export default async function Home({ searchParams }) {
                 ))}
               </ul>
               <div className="mt-5 rounded-lg bg-[#b91c1c]/5 p-4">
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#b91c1c]">
+                <p className="flex items-center gap-2 text-sm font-semibold text-[#b91c1c]">
                   <AlertTriangle className="h-4 w-4" aria-hidden /> Red flags
                 </p>
                 <ul className="mt-2 space-y-2">
@@ -208,27 +182,17 @@ export default async function Home({ searchParams }) {
       {/* Free */}
       <section aria-labelledby="free-title">
         <Container className="py-16 sm:py-20">
-          <SectionTitle id="free-title" eyebrow="Start free" title="Useful before you pay a cent." lede="Three things you can use today, whether or not you ever buy a plan." />
-          <ul className="mt-10 grid gap-5 md:grid-cols-3">
-            {freeThings.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.title} className={`${card} lift flex flex-col p-6`}>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-gold/10 text-gold">
-                      <Icon className="h-5 w-5" aria-hidden />
-                    </span>
-                    <Badge tone="free">{item.badge}</Badge>
-                  </div>
-                  <h3 className="mt-5 font-display text-xl font-bold text-cream">{item.title}</h3>
-                  <p className="mt-2 flex-1 text-[0.95rem] leading-7 text-cream-dim">{item.text}</p>
-                  <Link href={item.href} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:text-gold-bright">
-                    {item.cta}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </Link>
-                </li>
-              );
-            })}
+          <SectionTitle id="free-title" title="Useful before you pay a cent." lede="You can use all of this today, whether or not you ever buy a plan." />
+          <ul className="mt-8 max-w-3xl divide-y divide-line border-y border-line">
+            {freeThings.map((item) => (
+              <li key={item.title} className="py-5">
+                <Link href={item.href} className="font-display text-lg font-bold text-cream underline decoration-line underline-offset-4 hover:decoration-gold">
+                  {item.title}
+                </Link>
+                <span className="ml-2 text-sm text-cream-dim">({item.badge})</span>
+                <p className="mt-1.5 text-[0.95rem] leading-7 text-cream-dim">{item.text}</p>
+              </li>
+            ))}
           </ul>
         </Container>
       </section>
@@ -238,7 +202,6 @@ export default async function Home({ searchParams }) {
         <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <SectionTitle
             id="money-title"
-            eyebrow="Where the money goes"
             title={`About ${hiddenShare}% of your build (foundation, framing, rough-ins and insulation) gets covered up before you move in.`}
             lede="Foundation, framing, the plumbing, electrical and HVAC rough-ins, and insulation all disappear behind drywall and siding. Once covered, a mistake costs far more to find and fix."
           />
@@ -277,7 +240,6 @@ export default async function Home({ searchParams }) {
         <Container className="py-16 sm:py-20">
           <SectionTitle
             id="gap-title"
-            eyebrow="Why it matters"
             title="The inspector checks the code. Nobody checks the rest, unless you do."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -314,54 +276,45 @@ export default async function Home({ searchParams }) {
       {/* How */}
       <section id="how" className="scroll-mt-20 border-y border-line bg-ink-soft" aria-labelledby="how-title">
         <Container className="py-16 sm:py-20">
-          <SectionTitle id="how-title" eyebrow="How it works" title="Three steps, every stage." center />
-          <ol className="mt-12 grid gap-8 md:grid-cols-3">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <li key={step.title} className="text-center">
-                  <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-lg bg-cream text-white">
-                    <Icon className="h-6 w-6" aria-hidden />
-                  </span>
-                  <p className="mt-4 text-sm font-semibold tabular-nums text-gold">Step {index + 1}</p>
-                  <h3 className="mt-1 font-display text-xl font-bold text-cream">{step.title}</h3>
-                  <p className="mx-auto mt-2 max-w-xs text-[0.95rem] leading-7 text-cream-dim">{step.text}</p>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="max-w-3xl">
+            <h2 id="how-title" className="text-balance font-display text-3xl font-bold tracking-[-0.025em] text-cream sm:text-4xl">How it works</h2>
+            <div className="mt-5 space-y-4 text-lg leading-8 text-cream-dim">
+              <p>
+                You start by telling us about the house: whether it is a new build, renovation or addition, the foundation, the size, your ZIP code and your budget.
+                The checklists then adjust to your county&apos;s climate, soil and code, and to your state&apos;s lien and payment rules.
+              </p>
+              <p>
+                From there you open the stage you are in. Each one is a page of short checks you can tick on your phone while you walk the site, with the red flags
+                that should make you pause a payment and the exact questions to put to your builder. You can see it all on a{" "}
+                <Link href="/sample-project" className="font-semibold text-gold underline underline-offset-4">sample project</Link> before you sign up.
+              </p>
+            </div>
+          </div>
         </Container>
       </section>
 
       {/* Stages */}
       <section aria-labelledby="stages-title">
         <Container className="py-16 sm:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionTitle id="stages-title" eyebrow="What it covers" title="From contract to keys, in build order." />
-            <Link href="/stages" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-              See every stage <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
-          <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <li>
-              <Link href="/before-you-sign" className={`${card} lift flex h-full flex-col p-5`}>
-                <span className="text-sm font-semibold text-gold">Stage 0</span>
-                <span className="mt-1 font-semibold text-cream">Before you sign</span>
-                <span className="mt-3"><Badge tone="free">Free</Badge></span>
+          <SectionTitle id="stages-title" title="From contract to keys, in build order." />
+          <ol className="mt-8 grid max-w-4xl gap-x-10 sm:grid-cols-2">
+            <li className="border-b border-line py-3">
+              <Link href="/before-you-sign" className="text-cream hover:text-gold">
+                <span className="tabular-nums text-cream-dim">0.</span> Before you sign <span className="text-sm text-[#15803d]">(free)</span>
               </Link>
             </li>
             {publicStages.map((stage) => (
-              <li key={stage.slug}>
-                <Link href={`/stage/${stage.slug}`} className={`${card} lift flex h-full flex-col p-5`}>
-                  <span className="text-sm font-semibold tabular-nums text-gold">Stage {stage.id}</span>
-                  <span className="mt-1 font-semibold text-cream">{stage.title}</span>
-                  <span className="mt-3">
-                    {stage.free ? <Badge tone="free">Free with account</Badge> : <Badge>{stage.costShare}% of build cost</Badge>}
-                  </span>
+              <li key={stage.slug} className="border-b border-line py-3">
+                <Link href={`/stage/${stage.slug}`} className="text-cream hover:text-gold">
+                  <span className="tabular-nums text-cream-dim">{stage.id}.</span> {stage.title}{" "}
+                  {stage.free ? <span className="text-sm text-[#15803d]">(free with account)</span> : <span className="text-sm text-cream-dim">({stage.costShare}% of build cost)</span>}
                 </Link>
               </li>
             ))}
           </ol>
+          <p className="mt-6">
+            <Link href="/stages" className="text-sm font-semibold text-gold underline underline-offset-4">See what happens in every stage</Link>
+          </p>
         </Container>
       </section>
 
@@ -370,7 +323,6 @@ export default async function Home({ searchParams }) {
         <Container className="py-16 sm:py-20">
           <SectionTitle
             id="pricing-title"
-            eyebrow="Pricing"
             title="Less than the cost of one fix after the drywall is up."
             lede="Start free. Upgrade when you reach the stages you need."
             center
@@ -384,7 +336,7 @@ export default async function Home({ searchParams }) {
       {/* FAQ */}
       <section id="faq" className="scroll-mt-20" aria-labelledby="faq-title">
         <Container className="grid gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.6fr]">
-          <SectionTitle id="faq-title" eyebrow="FAQ" title="Common questions" />
+          <SectionTitle id="faq-title" title="Common questions" />
           <div className="divide-y divide-line border-y border-line">
             {faqs.map((item) => (
               <details key={item.q} className="group py-5">
@@ -410,7 +362,6 @@ export default async function Home({ searchParams }) {
           </div>
           <Link href={signedIn ? "/stage/framing" : "/signup"} className={btnPrimary}>
             {signedIn ? "Open Framing" : "Create a free account"}
-            <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </Container>
       </section>

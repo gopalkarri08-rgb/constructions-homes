@@ -182,7 +182,7 @@ export default async function AnalyticsPage({ searchParams }) {
         <Tile
           label="Active members"
           value={num(all.members_active)}
-          hint={Object.entries(all.members_by_plan || {}).map(([k, v]) => `${PLAN_LABELS[k] || k} ${v}`).join(" · ") || "No paid members yet"}
+          hint={Object.entries(all.members_by_plan || {}).map(([k, v]) => `${PLAN_LABELS[k] || k} ${v}`).join(", ") || "No paid members yet"}
         />
         <Tile label="Revenue" value={money(all.revenue_minor)} hint={`${num(all.paid_orders)} orders`} />
         <Tile label="Email leads" value={num(all.leads)} hint={`${num(all.leads_unsubscribed)} unsubscribed`} />

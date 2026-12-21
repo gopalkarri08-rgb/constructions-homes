@@ -2,7 +2,7 @@ import Link from "next/link";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Container from "@/components/Container";
 import { btnPrimary, Eyebrow } from "@/components/ui";
 import RichText from "@/components/blog/RichText";
@@ -74,12 +74,12 @@ export default async function GuidePage({ params }) {
         <ArrowLeft className="h-4 w-4" aria-hidden /> All guides
       </Link>
       <article className="mx-auto mt-6 max-w-3xl">
-        <Eyebrow>Guide · {guide.readMinutes} min read</Eyebrow>
+        <Eyebrow>Guide, {guide.readMinutes} min read</Eyebrow>
         {AUTHOR.name ? (
           <p className="mt-2 text-sm text-cream-dim">
             By <span className="font-semibold text-cream">{AUTHOR.name}</span>
             {AUTHOR.role ? `, ${AUTHOR.role}` : ""}
-            {AUTHOR.reviewer ? ` · ${AUTHOR.reviewer}` : ""}
+            {AUTHOR.reviewer ? `, ${AUTHOR.reviewer}` : ""}
           </p>
         ) : null}
         <h1 className="mt-3 text-balance font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">{guide.title}</h1>
@@ -88,7 +88,7 @@ export default async function GuidePage({ params }) {
           Updated {new Date(guide.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
         </p>
         {guide.answer ? (
-          <div className="mt-8 rounded-xl border-l-4 border-gold bg-white p-5 shadow-sm">
+          <div className="mt-8 rounded-xl bg-panel p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-gold">The short answer</p>
             <p className="mt-2 text-[1.05rem] leading-8 text-cream"><RichText text={guide.answer} /></p>
           </div>
@@ -126,7 +126,7 @@ export default async function GuidePage({ params }) {
           <p className="font-display text-xl font-bold text-cream">Check it on your own site</p>
           <p className="mt-2 text-cream-dim">Use the checklist on your phone while you walk the site, and keep a record of what you found.</p>
           <Link href={guide.cta.href} className={`${btnPrimary} mt-4`}>
-            {guide.cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
+            {guide.cta.label}
           </Link>
         </div>
         <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} className="mt-8" />

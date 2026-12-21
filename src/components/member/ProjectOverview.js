@@ -48,7 +48,7 @@ export default function ProjectOverview({ data }) {
         <Tile
           label="Changes and upgrades"
           value={usd(changes.approved + Math.max(overage, 0))}
-          hint={`${usd(changes.approved)} approved changes${overage > 0 ? ` + ${usd(overage)} over allowances` : ""}${changes.proposed ? ` · ${usd(changes.proposed)} proposed` : ""}`}
+          hint={`${usd(changes.approved)} approved changes${overage > 0 ? ` + ${usd(overage)} over allowances` : ""}${changes.proposed ? `, ${usd(changes.proposed)} proposed` : ""}`}
           href="/changes"
           tone={changes.approved + Math.max(overage, 0) > 0 ? "warn" : null}
         />

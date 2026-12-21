@@ -25,7 +25,7 @@ export const metadata = {
   metadataBase: new URL("https://constructions.homes"),
   title: {
     default: "Constructions.homes",
-    template: "%s · Constructions.homes",
+    template: "%s | Constructions.homes",
   },
   description:
     "An independent stage-by-stage guide for US homeowners building a custom home, renovating, adding on or buying new from a builder. We don't build houses. We help you check the work.",

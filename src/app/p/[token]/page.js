@@ -29,7 +29,7 @@ export default async function BuilderPunchPage({ params }) {
       </h1>
       <p className="mt-2 text-cream-dim">
         {[project?.city, project?.state].filter(Boolean).join(", ")}
-        {project?.city || project?.state ? " · " : ""}
+        {project?.city || project?.state ? ", " : ""}
         {open} open {open === 1 ? "item" : "items"}. Mark each one fixed when it is done, with a note or a photo. The owner checks it and confirms.
       </p>
       <div className="mt-8">

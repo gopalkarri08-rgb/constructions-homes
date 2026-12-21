@@ -123,11 +123,11 @@ export default async function FunnelPage({ searchParams }) {
               <div key={d.day} className="grid grid-cols-[6rem_1fr_7rem] items-center gap-2 text-xs">
                 <span className="text-cream-dim">{d.day.slice(5)}</span>
                 <div className="h-3 rounded bg-panel"><div className="h-3 rounded bg-gold/60" style={{ width: `${(d.visitors / maxDaily) * 100}%` }} /></div>
-                <span className="tabular-nums text-cream">{d.visitors} · {d.signups} · {d.paid}</span>
+                <span className="tabular-nums text-cream">{d.visitors}, {d.signups}, {d.paid}</span>
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs text-cream-dim">Visitors · signups · paid. Devices: {Object.entries(f.devices).map(([k, v]) => `${k} ${v}`).join(", ") || "—"}. Countries: {f.countries.map((c) => `${c.country} ${c.visitors}`).join(", ") || "—"}.</p>
+          <p className="mt-2 text-xs text-cream-dim">Visitors, signups, paid. Devices: {Object.entries(f.devices).map(([k, v]) => `${k} ${v}`).join(", ") || "—"}. Countries: {f.countries.map((c) => `${c.country} ${c.visitors}`).join(", ") || "—"}.</p>
         </section>
       </div>
     </Container>

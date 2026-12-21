@@ -2,7 +2,7 @@ import Link from "next/link";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Container from "@/components/Container";
 import BlogBody from "@/components/blog/BlogBody";
 import RichText from "@/components/blog/RichText";
@@ -75,19 +75,19 @@ export default async function BlogPostPage({ params }) {
       </Link>
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_16rem]">
         <article className="min-w-0 max-w-3xl">
-          <Eyebrow>{BLOG_CATEGORIES.find((c) => c.id === post.category)?.label} · {post.readMinutes} min read</Eyebrow>
+          <Eyebrow>{BLOG_CATEGORIES.find((c) => c.id === post.category)?.label}, {post.readMinutes} min read</Eyebrow>
           {AUTHOR.name ? (
           <p className="mt-2 text-sm text-cream-dim">
             By <span className="font-semibold text-cream">{AUTHOR.name}</span>
             {AUTHOR.role ? `, ${AUTHOR.role}` : ""}
-            {AUTHOR.reviewer ? ` · ${AUTHOR.reviewer}` : ""}
+            {AUTHOR.reviewer ? `, ${AUTHOR.reviewer}` : ""}
           </p>
         ) : null}
           <h1 className="mt-3 text-balance font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">{post.title}</h1>
           <p className="mt-4 text-lg leading-8 text-cream-dim">{post.description}</p>
           <p className="mt-3 text-xs text-cream-dim">
             Published {nice(post.date)}
-            {post.updated && post.updated !== post.date ? ` · Updated ${nice(post.updated)}` : ""}
+            {post.updated && post.updated !== post.date ? `, Updated ${nice(post.updated)}` : ""}
           </p>
           <div className="mt-10">
             <BlogBody blocks={post.body} />
@@ -111,7 +111,7 @@ export default async function BlogPostPage({ params }) {
             <p className="font-display text-xl font-bold text-cream">{post.closing?.title || "You do not have to be a builder to stay in control"}</p>
             <p className="mt-2 leading-7 text-cream"><RichText text={post.closing?.text || "Constructions.homes walks you through each stage of your project with checks in plain English, photo reviews and the records you need."} /></p>
             <Link href={post.closing?.href || "/signup"} className={`${btnPrimary} mt-4`}>
-              {post.closing?.label || "Start free"} <ArrowRight className="h-4 w-4" aria-hidden />
+              {post.closing?.label || "Start free"}
             </Link>
           </section>
 

@@ -4,7 +4,7 @@ import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { requireCurrentTerms } from "@/lib/terms-gate";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowRight, CalendarDays, Camera, CheckCircle2, ClipboardCheck, ClipboardList, FileSignature, ScrollText, FileText, Home, ListChecks, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
+import { CalendarDays, Camera, CheckCircle2, ClipboardCheck, ClipboardList, FileSignature, ScrollText, FileText, Home, ListChecks, Lock, Palette, Receipt, Scale, ShieldCheck, Wallet } from "lucide-react";
 import Container from "@/components/Container";
 import HouseSummary from "@/components/HouseSummary";
 import { Badge, btnPrimary, card, Eyebrow } from "@/components/ui";
@@ -220,7 +220,7 @@ export default async function DashboardPage({ searchParams }) {
             {paid && activePlan ? (
               <Badge tone="accent">
                 {planName(activePlan.plan)}
-                {activePlan.expires_at ? ` · until ${formatWhen(activePlan.expires_at)}` : ""}
+                {activePlan.expires_at ? `, until ${formatWhen(activePlan.expires_at)}` : ""}
               </Badge>
             ) : (
               <>
@@ -294,14 +294,13 @@ export default async function DashboardPage({ searchParams }) {
                     className={`${btnPrimary} mt-5`}
                   >
                     {current.progress.done ? "Continue" : "Start this stage"}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </>
               ) : (
                 <>
                   <p className="mt-2 text-sm text-cream-dim">This stage is not in your plan yet.</p>
                   <Link href={`/stage/${current.slug}`} className={`${btnPrimary} mt-5`}>
-                    See what it covers <ArrowRight className="h-4 w-4" aria-hidden />
+                    See what it covers
                   </Link>
                 </>
               )}
@@ -645,7 +644,7 @@ export default async function DashboardPage({ searchParams }) {
               <li>1. Open the stage your builder is working on.</li>
               <li>2. Walk the site, tick each check and add a photo for review.</li>
               <li>{work.production ? "3. Before the pre-drywall and final walkthroughs, list the open items and bring your inspector." : "3. Before paying a draw, check Payments for open items."}</li>
-              <li className="pt-1 text-xs">Tip: add this site to your phone&apos;s home screen (Share → Add to Home Screen on iPhone, menu → Install app on Android). Stages you have opened still load with weak signal.</li>
+              <li className="pt-1 text-xs">Tip: add this site to your phone&apos;s home screen (Share, then Add to Home Screen on iPhone, or the menu, then Install app on Android). Stages you have opened still load with weak signal.</li>
             </ol>
             <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} className="mt-4" />
           </div>

@@ -205,7 +205,7 @@ export async function syncMonthly({
 }
 
 export function describePlan(plan, stageTitle) {
-  if (plan === "stage") return `${PLANS.stage.name} · ${stageTitle ?? "one stage"}`;
+  if (plan === "stage") return `${PLANS.stage.name}, ${stageTitle ?? "one stage"}`;
   const entry = PLANS[plan];
-  return entry ? `${entry.name} · ${entry.cadence}` : "Membership";
+  return entry ? `${entry.name}, ${entry.cadence}` : "Membership";
 }

@@ -49,7 +49,7 @@ function PlanCard({ plan, items, href, cta, featured, ordersReady, note }) {
       <h3 className="font-display text-lg font-bold text-cream">{plan.name}</h3>
       <p className="mt-4 flex items-baseline gap-2">
         <span className="font-display text-4xl font-extrabold tracking-[-0.03em] text-cream">{formatMoney(plan.price)}</span>
-        <span className="text-sm text-cream-dim">one time · {plan.cadence}</span>
+        <span className="text-sm text-cream-dim">one time, {plan.cadence}</span>
       </p>
       <p className="mt-3 text-sm leading-6 text-cream">{plan.summary}</p>
       <FeatureList items={items} />

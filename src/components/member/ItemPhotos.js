@@ -4,7 +4,7 @@ import { AI_DISCLAIMER } from "@/lib/disclaimer";
 import { askConfirm } from "@/lib/confirm-dialog";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, ScanSearch, Sparkles, Trash2 } from "lucide-react";
+import { Camera, Loader2, ScanSearch, Trash2 } from "lucide-react";
 import Markdown from "@/components/Markdown";
 
 const MAX_EDGE = 1600;
@@ -87,8 +87,8 @@ export function PhotoCard({ photo, onDelete, deleting }) {
         <div className="flex items-start justify-between gap-3">
           <p className="text-xs text-cream-dim">
             {when(photo.created_at)}
-            {photo.room || photo.wall ? ` · ${[photo.room, WALL_LABEL[photo.wall]].filter(Boolean).join(", ")}` : ""}
-            {photo.caption ? ` · ${photo.caption}` : ""}
+            {photo.room || photo.wall ? `, ${[photo.room, WALL_LABEL[photo.wall]].filter(Boolean).join(", ")}` : ""}
+            {photo.caption ? `, ${photo.caption}` : ""}
           </p>
           {onDelete ? (
             <button
@@ -105,7 +105,7 @@ export function PhotoCard({ photo, onDelete, deleting }) {
         {photo.ai_status === "done" ? (
           <div className="rounded-md bg-gold/5 p-3">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-gold">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> AI review
+              <ScanSearch className="h-3.5 w-3.5" aria-hidden /> AI review
             </p>
             <Markdown text={photo.ai_comment} className="mt-1.5 [&>*:first-child]:mt-0" />
             <p className="mt-2 text-[0.7rem] leading-4 text-cream-dim">{AI_DISCLAIMER}</p>

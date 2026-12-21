@@ -22,7 +22,7 @@ function layout({ preheader, title, intro, button, link, after, code }) {
     <p style="font-size:12px;line-height:1.6;color:#6b7a89;margin:22px 0 0">Button not working? Copy this link into your browser:<br><a href="${link}" style="color:#6b7a89;word-break:break-all">${link}</a></p>` : ""}
   </div>
   <p style="font-size:13px;line-height:1.6;color:#6b7a89;margin:18px 4px 0">${after}</p>
-  <p style="font-size:12px;line-height:1.6;color:#8a96a3;margin:18px 4px 0">Constructions.homes · An independent guide for US homeowners. <a href="${SITE_URL}" style="color:#8a96a3">constructions.homes</a></p>
+  <p style="font-size:12px;line-height:1.6;color:#8a96a3;margin:18px 4px 0">Constructions.homes, An independent guide for US homeowners. <a href="${SITE_URL}" style="color:#8a96a3">constructions.homes</a></p>
 </div></body></html>`;
   const text = [title, "", intro.replace(/<[^>]+>/g, ""), code ? `\nCode: ${code}` : "", link ? `\n${button}: ${link}` : "", "", after.replace(/<[^>]+>/g, ""), "", "Constructions.homes"].join("\n");
   return { html, text };

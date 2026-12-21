@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Camera, ClipboardCheck, FileText, Wallet } from "lucide-react";
+import { Camera, ClipboardCheck, FileText, Wallet } from "lucide-react";
 import Container from "@/components/Container";
 import { btnPrimary, btnSecondary, card, Eyebrow } from "@/components/ui";
 
@@ -30,7 +30,7 @@ export default function SpanishPage() {
             Una guía para propietarios en Estados Unidos que construyen una casa nueva, remodelan o hacen una ampliación. No es necesario saber de construcción.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/signup" className={btnPrimary}>Empezar gratis <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/signup" className={btnPrimary}>Empezar gratis</Link>
             <Link href="/pricing" className={btnSecondary}>Precios</Link>
           </div>
         </Container>

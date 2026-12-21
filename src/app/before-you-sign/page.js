@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Cloud } from "lucide-react";
+import { AlertTriangle, Cloud } from "lucide-react";
 import Container from "@/components/Container";
 import LocalTick from "@/components/LocalTick";
 import ItemTick from "@/components/guide/ItemTick";
@@ -36,8 +36,7 @@ export default async function BeforeYouSignPage() {
       <section className="border-b border-line bg-ink-soft">
         <Container className="py-14 sm:py-20">
           <div className="flex flex-wrap items-center gap-3">
-            <Eyebrow>Stage 0 · Before construction</Eyebrow>
-            <Badge tone="free">Free</Badge>
+            <Eyebrow>Stage 0, before construction. Free for everyone.</Eyebrow>
           </div>
           <h1 className="mt-4 max-w-3xl text-balance font-display text-4xl font-bold tracking-[-0.03em] text-cream sm:text-5xl">
             Before you sign: the builder bid and contract checklist
@@ -51,7 +50,6 @@ export default async function BeforeYouSignPage() {
             <PdfGate signedIn={signedIn} className={btnSecondary} />
             <Link href="/stage/framing" className={btnPrimary}>
               Next: see a full stage guide free
-              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
           {signedIn ? (

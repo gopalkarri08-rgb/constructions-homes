@@ -88,9 +88,9 @@ export async function sendNurtureEmail(lead, step) {
   const code = (process.env.NURTURE_DISCOUNT_CODE || "").trim().toUpperCase() || null;
   const { subject, heading, body, cta } = content(step, code);
   const unsub = `${SITE_URL}/api/email/unsubscribe?l=${lead.id}&t=${signedToken(`lead:${lead.id}`)}`;
-  const footer = `You get these because you downloaded the Before-you-sign checklist on Constructions.homes. ${step < 5 ? `${5 - step} more to come. ` : "This is the last one. "}<a href="${unsub}" style="color:#8a96a3">Unsubscribe</a>.<br>Constructions.homes · ${escapeHtml(address)}`;
+  const footer = `You get these because you downloaded the Before-you-sign checklist on Constructions.homes. ${step < 5 ? `${5 - step} more to come. ` : "This is the last one. "}<a href="${unsub}" style="color:#8a96a3">Unsubscribe</a>.<br>Constructions.homes, ${escapeHtml(address)}`;
   const html = emailShell({ heading, bodyHtml: body, cta, footerHtml: footer });
-  const text = `${heading}\n\n${body.replace(/<li[^>]*>/g, "- ").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n")}\n\n${cta.label}: ${cta.href}\n\nUnsubscribe: ${unsub}\nConstructions.homes · ${address}`;
+  const text = `${heading}\n\n${body.replace(/<li[^>]*>/g, "- ").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n")}\n\n${cta.label}: ${cta.href}\n\nUnsubscribe: ${unsub}\nConstructions.homes, ${address}`;
   await sendEmail({
     to: lead.email,
     subject,

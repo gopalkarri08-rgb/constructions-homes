@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Lightbulb } from "lucide-react";
+import { AlertTriangle, Lightbulb } from "lucide-react";
 import RichText from "@/components/blog/RichText";
 import { slugify } from "@/content/blog";
 
@@ -65,7 +65,7 @@ export default function BlogBody({ blocks }) {
             <aside key={index} className="rounded-xl border border-gold/40 bg-panel p-5">
               <p className="leading-7 text-cream"><RichText text={block.cta.text} /></p>
               <Link href={block.cta.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                {block.cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
+                {block.cta.label}
               </Link>
             </aside>
           );

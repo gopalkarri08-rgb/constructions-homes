@@ -70,7 +70,7 @@ export default function ItemTick({ stageSlug, subStageSlug, itemSlug, initial = 
           on ? "border border-line text-cream-dim hover:text-cream" : "bg-[#15803d] text-white hover:bg-[#166534]"
         } disabled:opacity-60`}
       >
-        {busy ? "Saving…" : on ? "Done ✓ · Undo" : "Mark this check done"}
+        {busy ? "Saving…" : on ? "Done ✓, Undo" : "Mark this check done"}
       </button>
     );
   }

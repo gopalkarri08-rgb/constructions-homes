@@ -131,8 +131,8 @@ export default async function CustomersPage({ searchParams }) {
             <section className={`${card} p-5`}>
               <p className="font-display text-xl font-bold text-cream">{chosen.email}</p>
               <p className="mt-1 text-sm text-cream-dim">
-                {detail.profile?.name || "No name"} · joined {day(chosen.created_at)} · last sign-in {day(chosen.last_sign_in_at)}
-                {detail.profile?.weekly_email === false ? " · weekly email off" : ""}
+                {detail.profile?.name || "No name"}, joined {day(chosen.created_at)}, last sign-in {day(chosen.last_sign_in_at)}
+                {detail.profile?.weekly_email === false ? ", weekly email off" : ""}
               </p>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <div><dt className="text-xs text-cream-dim">Checks ticked</dt><dd className="font-semibold text-cream">{detail.checks}</dd></div>
@@ -145,11 +145,11 @@ export default async function CustomersPage({ searchParams }) {
               <p className="font-semibold text-cream">House</p>
               {detail.project ? (
                 <div className="mt-2 space-y-1 text-sm text-cream">
-                  <p>{detail.project.name} · {buildTypeLabel(detail.project.construction_type)}</p>
+                  <p>{detail.project.name}, {buildTypeLabel(detail.project.construction_type)}</p>
                   <p className="text-cream-dim">{projectLine(detail.project)}</p>
                   <p className="text-cream-dim">
                     {[detail.project.city, detail.project.state, detail.project.zip, detail.project.county_name].filter(Boolean).join(", ")}
-                    {detail.project.climate_zone ? ` · zone ${detail.project.climate_zone}` : ""}
+                    {detail.project.climate_zone ? `, zone ${detail.project.climate_zone}` : ""}
                   </p>
                   <p className="text-cream-dim">
                     Stages in project: {projectStages(detail.project).filter((s) => s.included).length} of 8
@@ -162,7 +162,7 @@ export default async function CustomersPage({ searchParams }) {
             <section className={`${card} p-5`}>
               <p className="font-semibold text-cream">AI use, last 30 days</p>
               <p className="mt-2 text-sm text-cream-dim">
-                {Object.entries(detail.usageByKind).map(([kind, n]) => `${kind.replace("_", " ")}: ${n}`).join(" · ") || "None"}
+                {Object.entries(detail.usageByKind).map(([kind, n]) => `${kind.replace("_", " ")}: ${n}`).join(", ") || "None"}
               </p>
             </section>
             {detail.reports.length ? (
@@ -171,7 +171,7 @@ export default async function CustomersPage({ searchParams }) {
                 <ul className="mt-2 space-y-2 text-sm">
                   {detail.reports.map((r) => (
                     <li key={r.created_at}>
-                      <span className="text-xs text-cream-dim">{day(r.created_at)} · {r.stage_slug}/{r.item_slug}</span>
+                      <span className="text-xs text-cream-dim">{day(r.created_at)}, {r.stage_slug}/{r.item_slug}</span>
                       <p className="text-cream">{r.message}</p>
                     </li>
                   ))}
@@ -182,7 +182,7 @@ export default async function CustomersPage({ searchParams }) {
           <aside className="space-y-6">
             {detail.refund ? (
               <section className={`${card} p-5`}>
-                <p className="font-semibold text-cream">Refund check · {planName(detail.refund.plan)}</p>
+                <p className="font-semibold text-cream">Refund check, {planName(detail.refund.plan)}</p>
                 <ul className="mt-2 space-y-1.5 text-sm">
                   {detail.refund.checks.map((c) => (
                     <li key={c.label} className="flex justify-between gap-3">
@@ -201,8 +201,8 @@ export default async function CustomersPage({ searchParams }) {
               <ul className="mt-2 space-y-2 text-sm">
                 {detail.memberships.map((m) => (
                   <li key={m.created_at} className="text-cream">
-                    {planName(m.plan)}{m.stage_slug ? ` (${getPublicStage(m.stage_slug)?.title ?? m.stage_slug})` : ""} · <span className="text-cream-dim">{m.status}</span>
-                    <span className="block text-xs text-cream-dim">{day(m.starts_at)} → {m.expires_at ? day(m.expires_at) : "no end date"}</span>
+                    {planName(m.plan)}{m.stage_slug ? ` (${getPublicStage(m.stage_slug)?.title ?? m.stage_slug})` : ""}, <span className="text-cream-dim">{m.status}</span>
+                    <span className="block text-xs text-cream-dim">{day(m.starts_at)} to {m.expires_at ? day(m.expires_at) : "no end date"}</span>
                   </li>
                 ))}
                 {!detail.memberships.length ? <li className="text-cream-dim">Free account.</li> : null}

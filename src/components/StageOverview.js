@@ -1,6 +1,6 @@
 import Link from "next/link";
 import DisclaimerNote from "@/components/DisclaimerNote";
-import { ArrowLeft, ArrowRight, CalendarClock, ClipboardCheck, HardHat, Lock, PiggyBank } from "lucide-react";
+import { ArrowLeft, CalendarClock, ClipboardCheck, HardHat, Lock, PiggyBank } from "lucide-react";
 import { stageFor } from "@/content";
 import { publicStages } from "@/data/stages-public";
 import { EDUCATIONAL_DISCLAIMER, WOOD_FRAME_NOTE } from "@/lib/disclaimer";
@@ -43,7 +43,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Eyebrow>Stage {stage.id} of {publicStages.length}</Eyebrow>
-            {stage.free ? <Badge tone="free">Free with an account</Badge> : <Badge>Overview free · checklist in plans</Badge>}
+            {stage.free ? <Badge tone="free">Free with an account</Badge> : <Badge>Overview free, checklist in plans</Badge>}
           </div>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">{stage.title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-cream-dim">{brief.happens}</p>
@@ -136,7 +136,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
                   href={signedIn ? `/checkout?plan=stage&stage=${stage.slug}` : `/signup?next=${encodeURIComponent(`/checkout?plan=stage&stage=${stage.slug}`)}`}
                   className={`${btnPrimary} mt-5 w-full`}
                 >
-                  Get this stage · {formatMoney(SELLING.stage.price)}
+                  Get this stage, {formatMoney(SELLING.stage.price)}
                 </Link>
                 <a href="#plans" className="mt-3 block text-center text-sm font-semibold text-gold">
                   Or open all stages for {formatMoney(allPrice)}
@@ -157,7 +157,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
             ) : null}
             {next ? (
               <Link href={`/stage/${next.slug}`} className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-cream-dim hover:bg-panel hover:text-cream">
-                {next.title} <ArrowRight className="h-4 w-4" aria-hidden />
+                {next.title}
               </Link>
             ) : null}
           </nav>

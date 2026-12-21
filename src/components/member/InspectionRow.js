@@ -41,7 +41,7 @@ export default function InspectionRow({ stage, initial }) {
   return (
     <li className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[1.4fr_1fr_1.2fr] lg:items-start">
       <div>
-        <p className="text-xs font-semibold text-gold">Stage {stage.id} · {stage.title}</p>
+        <p className="text-xs font-semibold text-gold">Stage {stage.id}: {stage.title}</p>
         <p className="mt-0.5 font-semibold text-cream">{row.name}</p>
         <span className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>
           {RESULTS.find((r) => r.id === row.result)?.label}

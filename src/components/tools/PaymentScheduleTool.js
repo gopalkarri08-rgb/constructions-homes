@@ -197,7 +197,7 @@ export default function PaymentScheduleTool({ stages, fees, other }) {
             <div key={s.i}>
               <div className="flex justify-between text-xs text-cream-dim">
                 <span className="truncate pr-2 text-cream">{s.label}</span>
-                <span className="shrink-0 tabular-nums">{money(s.amount)} · paid {s.paid.toFixed(0)}% / work {s.earned.toFixed(0)}%</span>
+                <span className="shrink-0 tabular-nums">{money(s.amount)}, paid {s.paid.toFixed(0)}% / work {s.earned.toFixed(0)}%</span>
               </div>
               <div className="relative mt-1 h-3 rounded bg-panel">
                 <div className="absolute inset-y-0 left-0 rounded bg-[#15803d]/50" style={{ width: `${Math.min(100, s.earned)}%` }} />

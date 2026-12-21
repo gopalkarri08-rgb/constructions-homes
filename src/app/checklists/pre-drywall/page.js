@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
 import Container from "@/components/Container";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import PrintButton from "@/components/PrintButton";
@@ -134,7 +134,7 @@ export default function PreDrywallChecklistPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Container className="py-12 sm:py-16">
         <div className="max-w-3xl">
-          <Eyebrow>Free printable checklist</Eyebrow>
+          <Eyebrow>Free to print. No email needed.</Eyebrow>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">Pre-drywall inspection checklist</h1>
           <p className="mt-5 text-lg leading-8 text-cream-dim">
             The pre-drywall walkthrough is the last time you will see the bones of your house. Once the drywall is hung, a missing strap, a drain with no slope or an outlet in the wrong place
@@ -165,7 +165,7 @@ export default function PreDrywallChecklistPage() {
               </ul>
             </section>
           ))}
-          <p className="mt-8 text-xs text-cream-dim">From constructions.homes · Updated December 2026 · Educational guide, not a code inspection.</p>
+          <p className="mt-8 text-xs text-cream-dim">From constructions.homes, Updated December 2026, Educational guide, not a code inspection.</p>
         </div>
 
         <div className="no-print max-w-3xl">
@@ -196,7 +196,7 @@ export default function PreDrywallChecklistPage() {
             <h2 className="font-display text-2xl font-bold text-cream">See how the full guide works</h2>
             <p className="mt-2 text-cream-dim">Walk through a sample project, or start with the free Framing stage.</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/sample-project" className={btnPrimary}>View the sample project <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+              <Link href="/sample-project" className={btnPrimary}>View the sample project</Link>
               <Link href="/signup" className={btnSecondary}>Start free</Link>
             </div>
           </section>

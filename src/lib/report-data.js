@@ -74,7 +74,7 @@ export async function loadReport(supabase, userId) {
         row.item_slug ? getItem(row.stage_slug, row.sub_stage_slug, row.item_slug)?.item.title : null,
       ]
         .filter(Boolean)
-        .join(" · "),
+        .join(", "),
     }));
   }
 

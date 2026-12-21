@@ -3,9 +3,9 @@
 :root {
   /* Light theme. Token names are historical: "ink" = page background,
      "cream" = main text, "gold" = accent (safety orange). */
-  --ink: #f7f5f0;
+  --ink: #ffffff;
   --ink-soft: #ffffff;
-  --panel: #eceae4;
+  --panel: #f3f4f6;
   --cream: #0f2233;
   --cream-dim: #4b5b6b;
   --gold: #c2410c;
@@ -39,8 +39,6 @@ body {
   min-height: 100%;
   background-color: var(--ink);
   color: var(--cream);
-  background-image: radial-gradient(900px 420px at 100% -10%, rgba(194, 65, 12, 0.06), transparent 60%);
-  background-attachment: fixed;
 }
 
 ::selection {

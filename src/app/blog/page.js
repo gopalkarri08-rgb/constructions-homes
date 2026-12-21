@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
 import Container from "@/components/Container";
 import { card, Eyebrow } from "@/components/ui";
 import { BLOG_CATEGORIES, posts } from "@/content/blog";
@@ -48,7 +48,7 @@ export default async function BlogPage({ searchParams }) {
           <p className="text-xs uppercase tracking-[0.14em] text-gold">{BLOG_CATEGORIES.find((c) => c.id === lead.category)?.label}</p>
           <h2 className="mt-2 max-w-3xl font-display text-2xl font-bold text-cream sm:text-3xl">{lead.title}</h2>
           <p className="mt-3 max-w-3xl text-[1.05rem] leading-8 text-cream-dim">{lead.description}</p>
-          <p className="mt-4 text-sm text-cream-dim">{nice(lead.date)} · {lead.readMinutes} min read</p>
+          <p className="mt-4 text-sm text-cream-dim">{nice(lead.date)}, {lead.readMinutes} min read</p>
         </Link>
       ) : (
         <p className="mt-8 text-cream-dim">No posts in this category yet.</p>
@@ -61,7 +61,7 @@ export default async function BlogPage({ searchParams }) {
               <h2 className="mt-2 font-display text-xl font-bold text-cream">{post.title}</h2>
               <p className="mt-2 flex-1 text-[0.95rem] leading-7 text-cream-dim">{post.description}</p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                {post.readMinutes} min read <ArrowRight className="h-4 w-4" aria-hidden />
+                {post.readMinutes} min read
               </span>
             </Link>
           </li>

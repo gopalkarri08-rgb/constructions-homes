@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
 import Container from "@/components/Container";
 import { card, Eyebrow } from "@/components/ui";
 import { guides, TOPICS } from "@/content/guides";
@@ -39,11 +39,11 @@ export default async function GuidesPage({ searchParams }) {
         {shown.map((guide) => (
           <li key={guide.slug}>
             <Link href={`/guides/${guide.slug}`} className={`${card} lift flex h-full flex-col p-6`}>
-              <p className="text-xs text-cream-dim">{TOPICS.find((t) => t.id === guide.topic)?.label} · {guide.readMinutes} min read</p>
+              <p className="text-xs text-cream-dim">{TOPICS.find((t) => t.id === guide.topic)?.label}, {guide.readMinutes} min read</p>
               <h2 className="mt-2 font-display text-xl font-bold text-cream">{guide.title}</h2>
               <p className="mt-2 flex-1 text-[0.95rem] leading-7 text-cream-dim">{guide.description}</p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                Read the guide <ArrowRight className="h-4 w-4" aria-hidden />
+                Read the guide
               </span>
             </Link>
           </li>

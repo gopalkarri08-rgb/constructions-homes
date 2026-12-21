@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Minus, Sparkles } from "lucide-react";
+import { Minus, MessageCircle } from "lucide-react";
 import AssistantPanel from "@/components/guide/AssistantPanel";
 
 /**
@@ -49,7 +49,7 @@ export default function AssistantWidget({ stageSlug, stageTitle, paid }) {
           }`}
           aria-expanded="false"
         >
-          <Sparkles className="h-5 w-5 shrink-0" aria-hidden />
+          <MessageCircle className="h-5 w-5 shrink-0" aria-hidden />
           <span className={compact ? "hidden sm:inline" : ""}>Ask about this stage</span>
         </button>
       </>
@@ -65,7 +65,7 @@ export default function AssistantWidget({ stageSlug, stageTitle, paid }) {
       <header className="flex items-center justify-between gap-3 border-b border-line bg-cream px-4 py-3 text-white">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="h-4 w-4 text-[#fb923c]" aria-hidden /> Ask about this stage
+            <MessageCircle className="h-4 w-4 text-[#fb923c]" aria-hidden /> Ask about this stage
           </p>
           <p className="truncate text-xs text-white/70">{stageTitle}</p>
         </div>

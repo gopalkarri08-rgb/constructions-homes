@@ -10,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Shared build report · Constructions.homes",
+  title: "Shared build report, Constructions.homes",
   robots: { index: false, follow: false },
 };
 

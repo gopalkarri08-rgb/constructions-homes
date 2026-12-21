@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
 import { btnPrimary, btnSecondary, card } from "@/components/ui";
 
 /** The same closing block on every free tool. */
@@ -12,7 +12,7 @@ export default function ToolCta({ title = "Check the work itself, not just the p
         The Framing stage is free.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/signup" className={btnPrimary}>Start free <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+        <Link href="/signup" className={btnPrimary}>Start free</Link>
         <Link href="/tools" className={btnSecondary}>More free tools</Link>
       </div>
     </section>

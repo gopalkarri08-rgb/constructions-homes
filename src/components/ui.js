@@ -9,19 +9,18 @@ export const btnSecondary =
 export const btnDark =
   "inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-cream px-6 text-sm font-semibold text-white hover:bg-[#1c3a55]";
 
-export const card = "rounded-xl border border-line bg-ink-soft shadow-[0_1px_2px_rgba(15,34,51,0.05)]";
+export const card = "rounded-xl border border-line bg-ink-soft";
 
 export function Eyebrow({ children, className = "" }) {
   return (
-    <p className={`text-xs font-semibold uppercase tracking-[0.14em] text-gold ${className}`}>{children}</p>
+    <p className={`text-sm text-cream-dim ${className}`}>{children}</p>
   );
 }
 
 export function SectionTitle({ eyebrow, title, lede, id, center = false, as: Heading = "h2" }) {
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <Heading id={id} className="mt-3 text-balance font-display text-3xl font-bold tracking-[-0.025em] text-cream sm:text-4xl">
+      <Heading id={id} className="text-balance font-display text-3xl font-bold tracking-[-0.025em] text-cream sm:text-4xl">
         {title}
       </Heading>
       {lede ? <p className="mt-4 text-lg leading-8 text-cream-dim">{lede}</p> : null}

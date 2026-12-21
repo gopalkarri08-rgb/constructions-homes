@@ -87,11 +87,11 @@ export default async function AccountPage({ searchParams }) {
               <li key={membership.id} className="rounded-2xl border border-line bg-ink-soft px-4 py-4 shadow-sm">
                 <p className="font-display text-2xl text-cream">
                   {planName(membership.plan)}
-                  {stage ? ` · ${stage.title}` : ""}
+                  {stage ? `, ${stage.title}` : ""}
                 </p>
                 <p className="mt-2 inline-flex rounded-full border border-gold/30 px-2 py-0.5 text-xs uppercase tracking-[0.14em] text-gold">
                   {membership.status}
-                  {when ? ` · until ${when}` : ""}
+                  {when ? `, until ${when}` : ""}
                 </p>
               </li>
             );

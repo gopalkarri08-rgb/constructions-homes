@@ -29,7 +29,7 @@ function zoneRow(key) {
   return (p) => {
     const zones = p?.zone ? [p.zone] : p?.zones ?? [];
     if (!zones.length) return null;
-    return zones.map((z) => (zones.length > 1 ? `Zone ${z}: ${IECC_2021_INSULATION[z][key]}` : IECC_2021_INSULATION[z][key])).join(" · ");
+    return zones.map((z) => (zones.length > 1 ? `Zone ${z}: ${IECC_2021_INSULATION[z][key]}` : IECC_2021_INSULATION[z][key])).join(", ");
   };
 }
 

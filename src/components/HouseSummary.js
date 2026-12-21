@@ -41,7 +41,7 @@ export default function HouseSummary({ project }) {
         </Link>
       </div>
       <p className="mt-2 text-sm leading-6 text-gold">{projectLine(project)}</p>
-      <p className="mt-1 text-sm leading-6 text-cream-dim">{facts.join(" · ")}</p>
+      <p className="mt-1 text-sm leading-6 text-cream-dim">{facts.join(", ")}</p>
       {stage ? <p className="mt-1 text-sm leading-6 text-cream-dim">Work is at {stage.title}.</p> : null}
     </section>
   );

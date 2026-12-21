@@ -48,7 +48,7 @@ export async function POST(request) {
       `Give a detailed second opinion on this site photo${item ? ` for the check "${item.title}"` : ""}.`,
       photo.caption ? `The homeowner's note: "${photo.caption}".` : "",
       photo.ai_comment ? `A first review said:\n${photo.ai_comment}\nConfirm, correct or add to it.` : "",
-      "Use these headings: What I can see · Points to check closely · What this photo cannot show · Questions for the builder · Confidence.",
+      "Use these headings: What I can see, Points to check closely, What this photo cannot show, Questions for the builder, Confidence.",
     ]
       .filter(Boolean)
       .join("\n"),

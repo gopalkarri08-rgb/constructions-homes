@@ -34,7 +34,7 @@ function Item({ item, onChange }) {
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-cream">{item.title}</p>
-          <p className="text-sm text-cream-dim">{[item.location, item.stage_title].filter(Boolean).join(" · ")}</p>
+          <p className="text-sm text-cream-dim">{[item.location, item.stage_title].filter(Boolean).join(", ")}</p>
           {item.owner_note ? <p className="mt-1 text-sm text-cream">{item.owner_note}</p> : null}
         </div>
         <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${status.tone}`}>{status.label}</span>

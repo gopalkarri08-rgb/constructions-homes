@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Calculator, Percent, Receipt } from "lucide-react";
+import { Calculator, Percent, Receipt } from "lucide-react";
 import Container from "@/components/Container";
 import { card, SectionTitle } from "@/components/ui";
 import { pageMeta } from "@/lib/meta";
@@ -26,7 +26,7 @@ export default function ToolsPage() {
             <Icon className="h-6 w-6 text-gold" aria-hidden />
             <h2 className="mt-4 font-display text-xl font-bold text-cream">{title}</h2>
             <p className="mt-2 flex-1 text-sm leading-6 text-cream-dim">{text}</p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">Open <ArrowRight className="h-4 w-4" aria-hidden /></span>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">Open</span>
           </Link>
         ))}
       </div>

@@ -55,7 +55,7 @@ export default async function BidsPage() {
                   <div>
                     <h2 className="font-display text-xl font-bold text-cream">{row.title}</h2>
                     <p className="mt-1 text-xs text-cream-dim">
-                      {day(row.created_at)} · {(row.files || []).map((file) => file.name).join(" · ")}
+                      {day(row.created_at)}, {(row.files || []).map((file) => file.name).join(", ")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

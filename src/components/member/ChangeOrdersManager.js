@@ -46,8 +46,8 @@ function Row({ row, stages }) {
         <p className="font-semibold text-cream">{state.title}</p>
         <p className="mt-0.5 text-xs text-cream-dim">
           {stages.find((s) => s.slug === state.stage_slug)?.title || "No stage"}
-          {state.requested_on ? ` · ${state.requested_on}` : ""}
-          {state.note ? ` · ${state.note}` : ""}
+          {state.requested_on ? `, ${state.requested_on}` : ""}
+          {state.note ? `, ${state.note}` : ""}
         </p>
       </div>
       <p className={`font-display text-lg font-bold tabular-nums ${Number(state.amount_usd) < 0 ? "text-[#15803d]" : "text-cream"}`}>

@@ -284,7 +284,7 @@ export function LoginForm({ nextPath, google = false }) {
         <Link href="/forgot-password" className="text-gold underline decoration-gold/40 underline-offset-4">
           Forgot password
         </Link>
-        <span className="mx-2">·</span>
+        <span className="mx-2 text-line">|</span>
         <Link href={`/signup?next=${encodeURIComponent(nextPath)}`} className="hover:text-cream">
           Create an account
         </Link>

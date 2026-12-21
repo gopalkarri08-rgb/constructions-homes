@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, Circle, Clock } from "lucide-react";
+import { Check, Circle, Clock } from "lucide-react";
 import Container from "@/components/Container";
 import { btnPrimary, btnSecondary, card, Eyebrow } from "@/components/ui";
 import { publicStages } from "@/data/stages-public";
@@ -59,7 +59,7 @@ export default function SampleProjectPage() {
   return (
     <Container className="py-12 sm:py-16">
       <div className="max-w-3xl">
-        <Eyebrow>Sample project · no sign-up needed</Eyebrow>
+        <Eyebrow>A sample project. No sign-up needed.</Eyebrow>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">
           See how a build looks inside constructions.homes
         </h1>
@@ -162,7 +162,7 @@ export default function SampleProjectPage() {
             ))}
           </ul>
           <Link href="/stage/framing" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-gold hover:underline">
-            Open the full Framing stage (free) <ArrowRight className="h-4 w-4" aria-hidden />
+            Open the full Framing stage (free)
           </Link>
         </section>
 
@@ -174,7 +174,7 @@ export default function SampleProjectPage() {
                 <li key={c.what} className="border-b border-line pb-3">
                   <span className="text-cream">{c.what}</span>
                   <span className="mt-1 block text-cream-dim">
-                    {usd(c.cost)} · {c.days ? `${c.days} extra days` : "no schedule change"} · {c.status}
+                    {usd(c.cost)}, {c.days ? `${c.days} extra days` : "no schedule change"}, {c.status}
                   </span>
                 </li>
               ))}
@@ -200,7 +200,7 @@ export default function SampleProjectPage() {
           Add your ZIP code and foundation type and the checklists adjust to your county, climate and state rules. The Framing stage is free. One stage is $39, or the whole build is $199.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/signup" className={btnPrimary}>Start free <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href="/signup" className={btnPrimary}>Start free</Link>
           <Link href="/checklists/pre-drywall" className={btnSecondary}>Free pre-drywall checklist</Link>
         </div>
       </section>

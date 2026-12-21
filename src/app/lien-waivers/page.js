@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileSignature } from "lucide-react";
+import { FileSignature } from "lucide-react";
 import Container from "@/components/Container";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { btnPrimary, card, Eyebrow } from "@/components/ui";
@@ -100,7 +100,7 @@ export default async function LienWaiversPage({ searchParams }) {
           The Payments tracker ties each payment to its stage, flags any paid without a waiver, and emails you a reminder before a payment is due.
         </p>
         <Link href={viewer.user ? "/payments" : "/signup"} className={`${btnPrimary} mt-5`}>
-          {viewer.user ? "Open Payments" : "Start free"} <ArrowRight className="h-4 w-4" aria-hidden />
+          {viewer.user ? "Open Payments" : "Start free"}
         </Link>
       </section>
 
