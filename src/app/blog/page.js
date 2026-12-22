@@ -45,7 +45,7 @@ export default async function BlogPage({ searchParams }) {
       </nav>
       {lead ? (
         <Link href={`/blog/${lead.slug}`} className={`${card} lift mt-8 block p-6 sm:p-8`}>
-          <p className="text-xs uppercase tracking-[0.14em] text-gold">{BLOG_CATEGORIES.find((c) => c.id === lead.category)?.label}</p>
+          <p className="text-xs text-cream-dim">{BLOG_CATEGORIES.find((c) => c.id === lead.category)?.label}</p>
           <h2 className="mt-2 max-w-3xl font-display text-2xl font-bold text-cream sm:text-3xl">{lead.title}</h2>
           <p className="mt-3 max-w-3xl text-[1.05rem] leading-8 text-cream-dim">{lead.description}</p>
           <p className="mt-4 text-sm text-cream-dim">{nice(lead.date)}, {lead.readMinutes} min read</p>
@@ -57,7 +57,7 @@ export default async function BlogPage({ searchParams }) {
         {rest.map((post) => (
           <li key={post.slug}>
             <Link href={`/blog/${post.slug}`} className={`${card} lift flex h-full flex-col p-6`}>
-              <p className="text-xs uppercase tracking-[0.14em] text-gold">{BLOG_CATEGORIES.find((c) => c.id === post.category)?.label}</p>
+              <p className="text-xs text-cream-dim">{BLOG_CATEGORIES.find((c) => c.id === post.category)?.label}</p>
               <h2 className="mt-2 font-display text-xl font-bold text-cream">{post.title}</h2>
               <p className="mt-2 flex-1 text-[0.95rem] leading-7 text-cream-dim">{post.description}</p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">

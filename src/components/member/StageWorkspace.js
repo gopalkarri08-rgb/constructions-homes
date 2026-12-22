@@ -84,11 +84,11 @@ function ItemRow({ stageSlug, step, item, checked, project, photos, paid }) {
           <p className="text-[0.95rem] leading-7 text-cream">{item.what}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-[#15803d]/25 bg-[#15803d]/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#15803d]">Best practice</p>
+              <p className="text-xs font-semibold text-[#15803d]">Best practice</p>
               <p className="mt-1.5 text-sm leading-6 text-cream">{item.best}</p>
             </div>
             <div className="rounded-lg border border-[#b45309]/25 bg-[#b45309]/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#b45309]">Minimum to accept</p>
+              <p className="text-xs font-semibold text-[#b45309]">Minimum to accept</p>
               <p className="mt-1.5 text-sm leading-6 text-cream">{item.minimum}</p>
             </div>
           </div>
@@ -246,7 +246,7 @@ export default async function StageWorkspace({ guide }) {
       <Container className="grid grid-cols-1 gap-8 pb-24 pt-8 lg:grid-cols-[17rem_1fr] lg:pt-10">
         {/* Step list */}
         <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">Steps</p>
+          <p className="mb-2 text-xs font-semibold text-cream-dim">Steps</p>
           <ol className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
             <li className="shrink-0">
               <a href="#overview" className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-cream-dim hover:bg-panel hover:text-cream">
@@ -281,11 +281,11 @@ export default async function StageWorkspace({ guide }) {
             <p className="mt-2 text-[0.95rem] leading-7 text-cream">{brief.happens}</p>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               <div className="rounded-lg border border-[#15803d]/25 bg-[#15803d]/5 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#15803d]">Aim for</p>
+                <p className="text-xs font-semibold text-[#15803d]">Aim for</p>
                 <p className="mt-1.5 text-sm leading-6 text-cream">{brief.best}</p>
               </div>
               <div className="rounded-lg border border-[#b45309]/25 bg-[#b45309]/5 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#b45309]">Do not accept less than</p>
+                <p className="text-xs font-semibold text-[#b45309]">Do not accept less than</p>
                 <p className="mt-1.5 text-sm leading-6 text-cream">{brief.minimum}</p>
               </div>
             </div>

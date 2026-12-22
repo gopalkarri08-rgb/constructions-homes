@@ -23,8 +23,7 @@ export default async function SignupPage({ searchParams }) {
   return (
     <Container className="py-14 sm:py-20">
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-ink-soft px-5 py-6 shadow-sm sm:px-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Free account</p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-cream sm:text-4xl">
           Create your free account
         </h1>
         <p className="mt-4 text-base leading-7 text-cream-dim">

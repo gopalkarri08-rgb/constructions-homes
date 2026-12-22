@@ -2,7 +2,6 @@ import Link from "next/link";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Container from "@/components/Container";
 import BlogBody from "@/components/blog/BlogBody";
 import RichText from "@/components/blog/RichText";
@@ -71,7 +70,7 @@ export default async function BlogPostPage({ params }) {
     <Container className="py-12 sm:py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-cream-dim hover:text-cream">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> All posts
+        All posts
       </Link>
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_16rem]">
         <article className="min-w-0 max-w-3xl">
@@ -136,7 +135,7 @@ export default async function BlogPostPage({ params }) {
           <div className="sticky top-24 space-y-6">
             {toc.length ? (
               <nav aria-label="In this post">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">In this post</p>
+                <p className="text-xs font-semibold text-cream-dim">In this post</p>
                 <ol className="mt-3 space-y-2 text-sm">
                   {toc.map((entry) => (
                     <li key={entry.id}>
@@ -148,7 +147,7 @@ export default async function BlogPostPage({ params }) {
             ) : null}
             {related.length ? (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">Read next</p>
+                <p className="text-xs font-semibold text-cream-dim">Read next</p>
                 <ul className="mt-3 space-y-3 text-sm">
                   {related.map((p) => (
                     <li key={p.slug}><Link href={`/blog/${p.slug}`} className="font-semibold text-cream hover:text-gold">{p.title}</Link></li>

@@ -14,8 +14,7 @@ export const metadata = pageMeta({
 export default function AboutPage() {
   return (
     <Container className="py-14 sm:py-20">
-      <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">About</p>
-      <h1 className="mt-4 max-w-2xl text-balance font-display text-4xl font-semibold leading-[1.12] tracking-[-0.025em] text-cream sm:text-6xl">
+      <h1 className="max-w-2xl text-balance font-display text-4xl font-semibold leading-[1.12] tracking-[-0.025em] text-cream sm:text-6xl">
         We don&apos;t build your house. We help you understand how your house
         should be built.
       </h1>

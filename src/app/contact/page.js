@@ -19,8 +19,7 @@ export default async function ContactPage({ searchParams }) {
   return (
     <Container className="py-14 sm:py-20">
       <div className="mx-auto max-w-xl">
-        <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">Contact</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-cream">Get in touch</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-cream">Get in touch</h1>
         <p className="mt-4 text-base leading-7 text-cream-dim">
           Questions about the guide, your account, a payment or a refund: send a message and we reply by email, usually within one business day.
           {email ? (

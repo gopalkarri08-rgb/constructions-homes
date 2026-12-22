@@ -247,7 +247,7 @@ export function LoginForm({ nextPath, google = false }) {
       {google ? (
         <>
           <GoogleButton nextPath={nextPath} />
-          <p className="text-center text-xs uppercase tracking-[0.16em] text-cream-dim">or email</p>
+          <p className="text-center text-xs text-cream-dim">or email</p>
         </>
       ) : null}
       <form action={action} className="space-y-4">
@@ -304,7 +304,7 @@ export function SignupForm({ nextPath, google = false, termsVersion }) {
         <>
           <GoogleButton nextPath={nextPath} termsVersion={termsVersion} disabled={!accepted} />
           {!accepted ? <p className="-mt-3 text-xs text-cream-dim">Tick the box above to continue with Google.</p> : null}
-          <p className="text-center text-xs uppercase tracking-[0.16em] text-cream-dim">or email</p>
+          <p className="text-center text-xs text-cream-dim">or email</p>
         </>
       ) : null}
       <form action={action} className="space-y-4">

@@ -44,7 +44,7 @@ export default async function LienWaiversPage({ searchParams }) {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {TYPES.map((t) => (
           <div key={t.title} className={`${card} p-5`}>
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-gold">{t.when}</p>
+            <p className="text-xs font-semibold text-cream-dim">{t.when}</p>
             <p className="mt-1 font-semibold text-cream">{t.title}</p>
             <p className="mt-2 text-sm leading-6 text-cream-dim">{t.text}</p>
           </div>

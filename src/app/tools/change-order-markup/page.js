@@ -17,7 +17,7 @@ export const metadata = pageMeta({
 export default function MarkupPage() {
   return (
     <Container className="py-12 sm:py-16">
-      <Link href="/tools" className="text-sm text-cream-dim hover:text-cream">← Free tools</Link>
+      <Link href="/tools" className="text-sm text-cream-dim hover:text-cream">Free tools</Link>
       <Eyebrow className="mt-5">Free tool</Eyebrow>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold tracking-[-0.03em] text-cream">Is this change-order markup normal?</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-cream-dim">

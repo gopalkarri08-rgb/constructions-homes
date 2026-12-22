@@ -271,7 +271,7 @@ export default async function DashboardPage({ searchParams }) {
           {/* You are here */}
           <section className={`${card} overflow-hidden`}>
             <div className="border-b border-line bg-panel/50 px-6 py-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-cream-dim">You are here</p>
+              <p className="text-xs font-semibold text-cream-dim">You are here</p>
             </div>
             <div className="p-6">
               <p className="text-sm font-semibold text-gold">Stage {current.id}</p>

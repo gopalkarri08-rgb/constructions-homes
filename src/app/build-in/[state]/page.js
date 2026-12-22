@@ -141,7 +141,7 @@ export default async function StatePage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="border-b border-line bg-ink-soft">
         <Container className="py-12 sm:py-16">
-          <Link href="/build-in" className="text-sm text-cream-dim hover:text-cream">← All states</Link>
+          <Link href="/build-in" className="text-sm text-cream-dim hover:text-cream">All states</Link>
           <Eyebrow className="mt-5">{state}</Eyebrow>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold tracking-[-0.03em] text-cream sm:text-5xl">
             Building a house in {stateLabel}: what to check, stage by stage
@@ -162,7 +162,7 @@ export default async function StatePage({ params }) {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {facts.map(({ icon: Icon, label, value }) => (
             <div key={label} className={`${card} p-5`}>
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-cream-dim">
+              <p className="flex items-center gap-2 text-xs font-semibold text-cream-dim">
                 <Icon className="h-4 w-4 text-gold" aria-hidden /> {label}
               </p>
               <p className="mt-2 text-[0.95rem] leading-6 text-cream">{value}</p>
@@ -199,7 +199,7 @@ export default async function StatePage({ params }) {
             <li key={stage.slug}>
               <Link href={`/stage/${stage.slug}`} className={`${card} flex items-start justify-between gap-3 p-4 hover:border-cream/30`}>
                 <span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.1em] text-gold">Stage {stage.id}</span>
+                  <span className="text-xs font-semibold text-cream-dim">Stage {stage.id}</span>
                   <span className="mt-1 block font-semibold text-cream">{stage.title}</span>
                   <span className="mt-1 block text-sm text-cream-dim">
                     {stage.inspection ? `${stage.inspection}, ` : ""}about {stage.costShare}% of the build cost

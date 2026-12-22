@@ -2,7 +2,6 @@ import Link from "next/link";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { AUTHOR } from "@/lib/legal";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Container from "@/components/Container";
 import { btnPrimary, Eyebrow } from "@/components/ui";
 import RichText from "@/components/blog/RichText";
@@ -74,7 +73,7 @@ export default async function GuidePage({ params }) {
     <Container className="py-12 sm:py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Link href="/guides" className="inline-flex items-center gap-1.5 text-sm text-cream-dim hover:text-cream">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> All guides
+        All guides
       </Link>
       <article className="mx-auto mt-6 max-w-3xl">
         <Eyebrow>Guide, {guide.readMinutes} min read</Eyebrow>
@@ -92,7 +91,7 @@ export default async function GuidePage({ params }) {
         </p>
         {guide.answer ? (
           <div className="mt-8 rounded-xl bg-panel p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gold">The short answer</p>
+            <p className="text-xs font-semibold text-cream-dim">The short answer</p>
             <p className="mt-2 text-[1.05rem] leading-8 text-cream"><RichText text={guide.answer} /></p>
           </div>
         ) : null}

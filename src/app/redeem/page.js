@@ -24,8 +24,7 @@ export default async function RedeemPage({ searchParams }) {
   return (
     <Container className="py-14 sm:py-20">
       <div className="mx-auto max-w-lg rounded-2xl border border-line bg-ink-soft px-5 py-7 shadow-sm sm:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Gift code</p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream">Redeem your code</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-cream">Redeem your code</h1>
         <p className="mt-3 text-base leading-7 text-cream-dim">
           Got a code from your lender, realtor or inspector? Enter it to open your plan. No card needed.
         </p>

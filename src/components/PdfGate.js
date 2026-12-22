@@ -32,10 +32,11 @@ export default function PdfGate({ signedIn, className = "" }) {
     event.preventDefault();
     setError("");
     setPending(true);
+    const website = new FormData(event.currentTarget).get("website");
     const response = await fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, source: "before-you-sign-pdf" }),
+      body: JSON.stringify({ email, website, source: "before-you-sign-pdf" }),
     }).catch(() => null);
     setPending(false);
     if (response && !response.ok) {
@@ -58,6 +59,7 @@ export default function PdfGate({ signedIn, className = "" }) {
       </button>
       {open ? (
         <form onSubmit={onSubmit} className="mt-4 max-w-md rounded-xl border border-line bg-ink-soft p-5 shadow-lg">
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
           <label htmlFor="pdf-email" className="text-sm font-semibold text-cream">
             Enter your email to download the PDF
           </label>

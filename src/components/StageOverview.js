@@ -39,7 +39,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
       <section className="border-b border-line bg-ink-soft">
         <Container className="py-12 sm:py-16">
           <Link href="/stages" className="inline-flex items-center gap-1.5 text-sm text-cream-dim hover:text-cream">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> All stages
+            All stages
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Eyebrow>Stage {stage.id} of {publicStages.length}</Eyebrow>
@@ -52,7 +52,7 @@ export default function StageOverview({ stage, signedIn, ordersReady, monthlyRea
               const Icon = fact.icon;
               return (
                 <div key={fact.label} className="rounded-lg border border-line p-4">
-                  <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-cream-dim">
+                  <dt className="flex items-center gap-2 text-xs font-semibold text-cream-dim">
                     <Icon className="h-4 w-4 text-gold" aria-hidden /> {fact.label}
                   </dt>
                   <dd className="mt-1.5 text-sm font-medium text-cream">{fact.value}</dd>

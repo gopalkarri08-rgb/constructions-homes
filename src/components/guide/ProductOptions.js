@@ -18,10 +18,10 @@ function Option({ category, entry, highlight }) {
   return (
     <div className={`rounded-xl px-4 py-4 ${highlight ? "border-2 border-gold bg-ink" : "border border-line bg-ink"}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-md border border-line px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-cream-dim">
+        <span className="rounded-md border border-line px-2 py-0.5 text-xs text-cream-dim">
           {TIER_LABEL[entry.tier]}
         </span>
-        {highlight ? <span className="text-[0.65rem] uppercase tracking-[0.14em] text-gold">Your budget level</span> : null}
+        {highlight ? <span className="text-xs text-cream-dim">Your budget level</span> : null}
       </div>
       <p className="mt-2 font-display text-lg font-semibold text-cream">{entry.name}</p>
       <p className="text-sm leading-6 text-cream">{entry.grade}</p>
@@ -33,7 +33,7 @@ function Option({ category, entry, highlight }) {
       ) : null}
       {spec ? (
         <div className="mt-3 rounded-lg bg-panel px-3 py-2.5">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-cream-dim">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-cream-dim">
             <FileText className="h-3.5 w-3.5" aria-hidden /> Write this in your contract
           </p>
           <p className="mt-1 text-sm leading-6 text-cream">{spec}</p>

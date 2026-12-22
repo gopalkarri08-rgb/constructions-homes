@@ -57,7 +57,7 @@ function Row({ row, today, decideBy }) {
     <li className="space-y-3 p-4 sm:p-5">
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs uppercase tracking-wide text-cream-dim">{state.category}</p>
+          <p className="text-xs text-cream-dim">{state.category}</p>
           <p className="font-semibold text-cream">{state.item}</p>
         </div>
         <button type="button" onClick={remove} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-cream-dim hover:bg-panel hover:text-[#b91c1c]" aria-label={`Delete ${state.item}`}>

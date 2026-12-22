@@ -23,7 +23,7 @@ export default async function BuilderPunchPage({ params }) {
   const open = visible.filter((i) => i.status === "open").length;
   return (
     <Container className="py-10 sm:py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Punch list</p>
+      <p className="text-xs font-semibold text-cream-dim">Punch list</p>
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream">
         {project?.name || "Items to fix"}
       </h1>

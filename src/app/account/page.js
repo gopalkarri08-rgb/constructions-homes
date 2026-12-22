@@ -44,7 +44,7 @@ export default async function AccountPage({ searchParams }) {
 
   return (
     <Container className="py-12 sm:py-16">
-      <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gold">Account</p>
+      <p className="text-sm text-cream-dim">Account</p>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-cream sm:text-5xl">
         {viewer.profile?.name || "Your account"}
       </h1>
@@ -89,7 +89,7 @@ export default async function AccountPage({ searchParams }) {
                   {planName(membership.plan)}
                   {stage ? `, ${stage.title}` : ""}
                 </p>
-                <p className="mt-2 inline-flex rounded-full border border-gold/30 px-2 py-0.5 text-xs uppercase tracking-[0.14em] text-gold">
+                <p className="mt-2 inline-block rounded-full first-letter:uppercase border border-gold/30 px-2 py-0.5 text-xs text-gold">
                   {membership.status}
                   {when ? `, until ${when}` : ""}
                 </p>

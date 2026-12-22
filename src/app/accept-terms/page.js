@@ -19,8 +19,7 @@ export default async function AcceptTermsPage({ searchParams }) {
   return (
     <Container className="py-14 sm:py-20">
       <div className="mx-auto max-w-lg rounded-2xl border border-line bg-ink-soft px-5 py-7 shadow-sm sm:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">One step before you continue</p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-cream">
+        <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-cream">
           {updated ? "We updated our Terms" : "Please agree to our Terms"}
         </h1>
         <p className="mt-4 text-base leading-7 text-cream-dim">

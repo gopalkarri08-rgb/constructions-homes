@@ -38,7 +38,7 @@ export default function NavProgress() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]" role="progressbar" aria-label="Loading page" aria-busy={phase !== "done"}>
       <div
-        className="h-full bg-gold shadow-[0_0_8px_rgba(194,65,12,0.6)]"
+        className="h-full bg-gold"
         style={{
           width,
           opacity: phase === "done" ? 0 : 1,
