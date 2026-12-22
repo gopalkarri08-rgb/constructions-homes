@@ -67,7 +67,6 @@ Google Search Console and Bing Webmaster Tools are both set up, and the sitemap 
 
 ## Open work
 
-- Comparison pages: constructions.homes vs OwnerGC, vs HOME BLDR.
 - Outreach to sites and bloggers that list home-building apps (drafts for approval).
 - A recurring AI visibility check every two weeks (ChatGPT, Gemini, Google), reporting to the owner.
 - Tidy remaining card layouts on the guides, blog and tools pages to match the design rules.
