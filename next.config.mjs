@@ -32,6 +32,7 @@ const nextConfig = {
       { source: "/stage/exterior-finishes-handover", destination: "/stage/exterior-handover", permanent: true },
       { source: "/plans", destination: "/pricing", permanent: false },
       { source: "/terms-of-service", destination: "/terms", permanent: true },
+      { source: "/blog/best-apps-for-homeowners-building-a-house", destination: "/blog", permanent: true },
       { source: "/privacy-policy", destination: "/privacy", permanent: true },
       { source: "/refund-policy", destination: "/refunds", permanent: true },
       { source: "/stage/1", destination: "/stage/site-preparation-foundation", permanent: true },
