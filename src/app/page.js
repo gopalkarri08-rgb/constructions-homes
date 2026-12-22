@@ -5,9 +5,12 @@ import Container from "@/components/Container";
 import PlanCards from "@/components/PlanCards";
 import { Badge, btnPrimary, btnSecondary, card, SectionTitle } from "@/components/ui";
 import { getStageContent } from "@/content";
+import { getGuide, guides } from "@/content/guides";
 import { publicStages } from "@/data/stages-public";
+import { stateSlug } from "@/data/state-facts";
 import { pageMeta } from "@/lib/meta";
 import { paymentsAvailability } from "@/lib/payments-config";
+import { US_STATES } from "@/lib/project-options";
 import { getViewer } from "@/lib/session";
 
 export const metadata = pageMeta({
@@ -55,6 +58,20 @@ const freeThings = [
   },
 ];
 
+const homeGuides = [
+  "how-much-deposit-should-a-builder-ask-for",
+  "building-a-house-outside-city-limits-texas",
+  "electrical-rough-in-checklist",
+  "how-deep-should-footings-be",
+  "foundation-inspection-checklist",
+  "pre-drywall-walkthrough-checklist",
+  "construction-draw-schedule",
+  "do-i-need-a-private-inspector",
+  "buying-new-construction-from-builder-inspections",
+  "kitchen-remodel-checklist",
+]
+  .map(getGuide)
+  .filter(Boolean);
 
 const inspectorDoes = [
   "Checks the code minimum for life safety",
@@ -350,6 +367,36 @@ export default async function Home({ searchParams }) {
               </details>
             ))}
           </div>
+        </Container>
+      </section>
+
+      {/* Guides and states */}
+      <section className="border-t border-line bg-ink-soft" aria-labelledby="guides-title">
+        <Container className="py-16 sm:py-20">
+          <SectionTitle id="guides-title" title="Free guides for the questions that come up on every build." />
+          <ul className="mt-8 grid max-w-5xl gap-x-10 sm:grid-cols-2">
+            {homeGuides.map((guide) => (
+              <li key={guide.slug} className="border-b border-line py-3">
+                <Link href={`/guides/${guide.slug}`} className="text-cream hover:text-gold">{guide.title}</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-cream-dim">
+            There are {guides.length} in all. <Link href="/guides" className="font-semibold text-gold underline underline-offset-4">Read all the guides</Link>, or go to
+            the <Link href="/blog" className="font-semibold text-gold underline underline-offset-4">blog</Link> for longer reads.
+          </p>
+
+          <h2 className="mt-16 font-display text-2xl font-bold tracking-[-0.02em] text-cream sm:text-3xl">Building in your state</h2>
+          <p className="mt-3 max-w-2xl leading-7 text-cream-dim">
+            The building code, climate, frost depth, radon, typical costs, and lien and payment rules where you are building.
+          </p>
+          <ul className="mt-5 flex max-w-5xl flex-wrap gap-x-6">
+            {US_STATES.map((name) => (
+              <li key={name}>
+                <Link href={`/build-in/${stateSlug(name)}`} className="inline-block py-2 text-[0.95rem] text-cream hover:text-gold">{name}</Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 

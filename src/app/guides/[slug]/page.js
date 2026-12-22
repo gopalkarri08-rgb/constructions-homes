@@ -7,6 +7,8 @@ import Container from "@/components/Container";
 import { btnPrimary, Eyebrow } from "@/components/ui";
 import RichText from "@/components/blog/RichText";
 import { getGuide, guides } from "@/content/guides";
+import { GUIDE_STATES } from "@/data/guide-states";
+import { stateSlug } from "@/data/state-facts";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { pageMeta } from "@/lib/meta";
 
@@ -31,6 +33,7 @@ export default async function GuidePage({ params }) {
     ...guides.filter((entry) => entry.slug !== guide.slug && entry.topic === guide.topic),
     ...guides.filter((entry) => entry.slug !== guide.slug && entry.topic !== guide.topic),
   ].slice(0, 3);
+  const states = GUIDE_STATES[guide.slug] ?? [];
   const url = `${SITE}/guides/${guide.slug}`;
   const graph = [
     {
@@ -129,6 +132,29 @@ export default async function GuidePage({ params }) {
             {guide.cta.label}
           </Link>
         </div>
+        <section className="mt-12" aria-labelledby="your-state">
+          <h2 id="your-state" className="font-display text-2xl font-bold text-cream">What applies in your state</h2>
+          <p className="mt-4 text-[1.05rem] leading-8 text-cream">
+            {states.length ? (
+              <>
+                This guide mentions{" "}
+                {states.map((state, index) => (
+                  <span key={state}>
+                    {index === 0 ? "" : index === states.length - 1 ? (states.length > 2 ? ", and " : " and ") : ", "}
+                    <Link href={`/build-in/${stateSlug(state)}`} className="font-semibold text-gold underline decoration-gold/30 underline-offset-4 hover:decoration-gold">{state}</Link>
+                  </span>
+                ))}
+                . Each state page covers the building code, frost depth, radon, and lien and payment rules there.{" "}
+              </>
+            ) : (
+              "Building codes, frost depth, radon, and lien and payment rules change from state to state. "
+            )}
+            <Link href="/build-in" className="font-semibold text-gold underline decoration-gold/30 underline-offset-4 hover:decoration-gold">
+              {states.length ? "See every state" : "Find your state"}
+            </Link>
+            .
+          </p>
+        </section>
         <DisclaimerNote text={EDUCATIONAL_DISCLAIMER} className="mt-8" />
         <nav className="mt-10 border-t border-line pt-6" aria-label="More guides">
           <p className="text-sm font-semibold text-cream">More guides</p>

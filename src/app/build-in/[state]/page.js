@@ -5,7 +5,9 @@ import Container from "@/components/Container";
 import DisclaimerNote from "@/components/DisclaimerNote";
 import { btnPrimary, btnSecondary, card, Eyebrow } from "@/components/ui";
 import { describeRegionCost, NATIONAL, regionCost } from "@/content/costs";
+import { getGuide } from "@/content/guides";
 import { FROST_BY_ZONE, STATE_FROST } from "@/data/frost";
+import { guidesForState } from "@/data/guide-states";
 import { publicStages } from "@/data/stages-public";
 import { stateCountyStats, stateFromSlug, stateSlug } from "@/data/state-facts";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
@@ -72,6 +74,9 @@ export default async function StatePage({ params }) {
   const noStateCode = /no statewide|no single statewide|each city or county|home rule/i.test(rules?.residential_code || "");
   const coastal = stats.coastalCounties.length > 0 || /hurricane|coastal|windstorm/i.test(rules?.notes || "");
   const deepFrost = stats.zoneList.some((z) => z >= 6);
+
+  const highRadon = stats.radonKnown > 0 && stats.radon[1] / stats.radonKnown >= 0.5;
+  const stateGuides = guidesForState(state, { deepFrost, highRadon, noStateCode }).map(getGuide).filter(Boolean);
 
   const watch = [
     rules?.notes,
@@ -241,6 +246,17 @@ export default async function StatePage({ params }) {
             </div>
           </>
         ) : null}
+
+        <h2 className="mt-14 font-display text-2xl font-bold text-cream">Guides to read before you build in {stateLabel}</h2>
+        <ul className="mt-5 max-w-3xl divide-y divide-line border-y border-line">
+          {stateGuides.map((guide) => (
+            <li key={guide.slug} className="py-3">
+              <Link href={`/guides/${guide.slug}`} className="font-semibold text-cream underline decoration-line underline-offset-4 hover:decoration-gold">
+                {guide.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <h2 className="mt-14 font-display text-2xl font-bold text-cream">Questions</h2>
         <div className="mt-5 max-w-3xl divide-y divide-line border-y border-line">
