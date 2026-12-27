@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import { btnPrimary, Eyebrow } from "@/components/ui";
 import RichText from "@/components/blog/RichText";
+import GuideTable from "@/components/GuideTable";
 import { getGuide, guides } from "@/content/guides";
 import { GUIDE_STATES } from "@/data/guide-states";
 import { stateSlug } from "@/data/state-facts";
@@ -99,6 +100,10 @@ export default async function GuidePage({ params }) {
           <section key={section.heading} className="mt-10">
             <h2 className="font-display text-2xl font-bold text-cream">{section.heading}</h2>
             {(section.paragraphs || []).map((text) => (
+              <p key={text.slice(0, 40)} className="mt-4 text-[1.05rem] leading-8 text-cream"><RichText text={text} /></p>
+            ))}
+            {section.table ? <GuideTable table={section.table} /> : null}
+            {(section.after || []).map((text) => (
               <p key={text.slice(0, 40)} className="mt-4 text-[1.05rem] leading-8 text-cream"><RichText text={text} /></p>
             ))}
             {section.list ? (

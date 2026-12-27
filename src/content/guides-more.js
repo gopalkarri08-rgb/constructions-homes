@@ -4,6 +4,8 @@
  * Paragraphs may contain [links](/path) and **bold**. Read time is computed in guides.js.
  */
 
+import { FROST_BY_ZONE } from "../data/frost.js";
+
 const U = "2026-12-12";
 
 export const moreGuides = [
@@ -12,21 +14,45 @@ export const moreGuides = [
     title: "How deep should house footings be?",
     description:
       "Footing depth and size for a new house explained: the 12-inch code minimum, how the frost line changes it in colder states, the widths for one to three stories, and what to measure before the pour.",
-    updated: U,
+    updated: "2026-12-27",
+    published: U,
     cta: { href: "/stage/site-preparation-foundation", label: "See the foundation checklist" },
     sections: [
       {
-        heading: "The short answer",
+        heading: "Why the frost line decides the depth",
         paragraphs: [
           "Under the 2021 International Residential Code, the bottom of a footing has to be at least 12 inches below undisturbed ground (section R403.1.4). Wherever the ground freezes in winter, it also has to go below the frost line, which in the northern states can mean four or five feet. Your local building department publishes the required frost depth for your area, and that number is the one that counts.",
           "The reason is simple physics. When wet soil freezes it expands, and it can lift anything sitting in it. A footing that sits above the frost line gets pushed up a little each winter and settles back each spring, and over the years that movement shows up as cracked foundations, sticking doors and sloping floors. Getting the footing below the frost line means the house sits on ground that never freezes.",
         ],
       },
       {
-        heading: "Typical frost depths by climate zone",
+        heading: "Typical footing depth by climate zone",
         paragraphs: [
-          "Frost depth follows climate, so the energy code's climate zones are a good rough guide. In the warmest places, zones 1 and 2, there is effectively no frost and the 12-inch code minimum applies. Zone 3, which covers much of the middle South, usually needs about 12 to 18 inches. Zone 4 runs about 18 to 30 inches, and zone 5 about 30 to 42 inches.",
-          "Further north it gets deep quickly. Zone 6 typically needs 42 to 60 inches, zone 7 about 48 to 72, and zone 8 in the far north 60 inches or more. Some states write the number straight into their code; Minnesota, for example, requires 42 inches in the south of the state and 60 inches in the north. These are typical ranges only. Always use the figure your building department gives you.",
+          "Frost depth follows climate, so the energy code's climate zones are a good rough guide. If you don't know your zone, your [state's page](/build-in) shows it.",
+        ],
+        table: {
+          caption: "Typical depth to the bottom of the footing. Your building department sets the exact figure.",
+          head: ["Climate zone", "Where that is", "Typical depth"],
+          rows: [
+            ["1 and 2", "South Florida, the Gulf Coast, southern Arizona", FROST_BY_ZONE[2].range],
+            ["3", "Much of the South, and coastal California", FROST_BY_ZONE[3].range],
+            ["4", "The middle of the country, roughly Virginia to Kansas", FROST_BY_ZONE[4].range],
+            ["5", "Much of the lower Midwest and southern New England", FROST_BY_ZONE[5].range],
+            ["6", "Much of the upper Midwest and northern New England", FROST_BY_ZONE[6].range],
+            ["7", "Northern Minnesota, northern North Dakota, southern Alaska", FROST_BY_ZONE[7].range],
+            ["8", "Northern Alaska", FROST_BY_ZONE[8].range],
+          ],
+        },
+        after: [
+          "Zones are drawn county by county, so the places in the table are only examples. In zones 1 and 2 frost is rare, and the 12-inch code minimum is what usually applies.",
+          "Some states write the number straight into their rules. [Minnesota's](https://www.revisor.mn.gov/rules/1303.1600/) sets a minimum of 5 feet in the north of the state and 3 and a half feet in the south, unless a soils engineer determines otherwise.",
+        ],
+      },
+      {
+        heading: "When a footing can be shallower than the frost line",
+        paragraphs: [
+          "Going below the frost line is the usual answer, but the code allows others (R403.1.4.1). A footing can sit on solid rock. It can also be part of a frost-protected shallow foundation, where rigid insulation around the edge of a heated house keeps the ground underneath from freezing, so the footing doesn't have to go as deep.",
+          "If your trench looks shallower than the local frost depth, ask which of these methods the plans use and where it's drawn. A frost-protected design depends on its insulation, so check that it's the right thickness and in the right place before it's buried. If nobody can point to it on the plans, stop and ask the engineer or the building department before the pour.",
         ],
       },
       {
@@ -261,37 +287,57 @@ export const moreGuides = [
   },
   {
     slug: "electrical-rough-in-checklist",
-    title: "Electrical rough-in checklist: outlets, circuits and wire sizes",
+    title: "Electrical rough-in checklist: what to check before drywall",
     description:
-      "What to check at electrical rough-in in a new house before the walls close: outlet spacing, kitchen and bathroom circuits, matching wire gauge to breakers, GFCI protection, and smoke and CO alarms.",
-    updated: U,
+      "What to check at electrical rough-in in a new house before the walls close: outlet spacing, circuits and wire sizes, stapling and nail plates, GFCI and AFCI protection, and smoke and CO alarms.",
+    updated: "2026-12-27",
+    published: U,
     cta: { href: "/stage/mep-rough-in", label: "Open the rough-in checklist" },
     sections: [
       {
         heading: "Why rough-in is your moment",
         paragraphs: [
-          "Electrical rough-in is the stage when the wires have been pulled through the framing and the boxes for outlets, switches and lights are nailed in place, but nothing is covered yet. It's the cheapest moment in the whole build to move an outlet or add one. After drywall, the same change means cutting, patching and painting. Walk the house with your plans and your list of what you asked for.",
+          "Electrical rough-in is the stage when the wires have been pulled through the framing and the boxes for outlets, switches and lights are nailed in place, but nothing is covered yet. It's the cheapest moment in the whole build to move an outlet or add one. After drywall, the same change means cutting, patching and painting. Walk the house with your plans and your list of what you asked for, and take a photo of every wall.",
+          "The numbers below come from the National Electrical Code. Cities and states adopt different editions and make their own changes, so treat them as a guide to what to ask about. Your electrical inspector has the final word.",
         ],
       },
       {
         heading: "Outlets: the spacing rules",
         paragraphs: [
           "The National Electrical Code's spacing rule for living areas (NEC 210.52) is easy to remember once you know the logic: no point along a wall should be more than 6 feet from an outlet. That's so a lamp with a typical 6-foot cord can be placed anywhere without an extension cord. Any wall at least 2 feet wide needs an outlet.",
-          "Kitchen counters are stricter. No point along the counter should be more than 24 inches from an outlet, which in practice means one about every 4 feet. Each bathroom needs an outlet within 36 inches of the sink, and the house needs outdoor outlets at the front and back. Beyond the code minimum, check the outlets you specifically asked for, such as one inside a pantry for a charging station, one in the island, or one behind where the TV will hang.",
+          "Kitchen counters are stricter. No point along the counter should be more than 24 inches from an outlet, which in practice means one about every 4 feet. Each bathroom needs an outlet within 36 inches of the sink, and the house needs outdoor outlets at the front and back. Beyond the code minimum, check the outlets you specifically asked for, such as one inside a pantry for a charging station, or one behind where the TV will hang.",
+          "Kitchen islands need a closer look, because the rule changed. Under the 2023 code an island outlet is no longer required, but the builder has to leave a way to add one later, and an outlet that serves the island top can't go on the side of the cabinet below it. Some places still use older rules that require one. If you want power at the island, settle where it goes now, because the wiring usually has to come up through the floor.",
         ],
       },
       {
         heading: "Circuits and wire sizes",
+        table: {
+          caption: "The standard pairings for copper cable in a house",
+          head: ["Breaker", "Copper wire", "Where you'll usually see it"],
+          rows: [
+            ["15 amp", "14 gauge", "Lights and general outlets"],
+            ["20 amp", "12 gauge", "Kitchen counters, bathrooms, laundry"],
+            ["30 amp", "10 gauge", "Electric dryer, many water heaters"],
+          ],
+        },
         paragraphs: [
-          "Every circuit's wire has to be heavy enough for the breaker that protects it, or the wire can overheat before the breaker trips. The standard pairings are 14-gauge wire on 15-amp breakers, 12-gauge on 20-amp breakers and 10-gauge on 30-amp breakers. Wire gauge is printed on the cable's sheath, and you'll often see 14-gauge in white sheathing and 12-gauge in yellow, which makes it easy to spot a mismatch at the panel.",
+          "Every circuit's wire has to be heavy enough for the breaker that protects it, or the wire can overheat before the breaker trips. Thicker wire than the table shows is fine; thinner isn't. Wire gauge is printed on the cable's sheath, and you'll often see 14-gauge in white sheathing and 12-gauge in yellow, which makes it easy to spot a mismatch at the panel.",
           "Kitchens need at least two 20-amp circuits for the countertop outlets, because toasters, kettles and mixers draw a lot of power. Bathrooms and the laundry need their own 20-amp circuits too. If you're planning an EV charger, a workshop, a hot tub or an electric range, now is the time to confirm the dedicated circuit is there.",
         ],
       },
       {
-        heading: "GFCI protection and alarms",
+        heading: "Stapling, nail plates and boxes",
         paragraphs: [
-          "Ground-fault protection, the GFCI outlets with test and reset buttons or GFCI breakers in the panel, is required where water and electricity are likely to meet: kitchen counters, bathrooms, the garage, outdoors, basements and the laundry. It cuts power in a fraction of a second if current leaks to ground, which is what protects someone with wet hands.",
-          "Smoke alarms are wired at rough-in too. They're needed in each bedroom, outside each sleeping area and on every level of the house, and they must be interconnected so that one going off sets them all off. If the house has gas appliances, a fireplace or an attached garage, carbon monoxide alarms are needed outside the bedrooms as well. While the walls are open, also look for steel nail plates wherever a wire runs close to the face of a stud; our [pre-drywall checklist](/guides/pre-drywall-walkthrough-checklist) covers the rest.",
+          "Cable should be held in place, not left hanging. [St. Paul, Minnesota's rough-in checklist](https://www.stpaul.gov/sites/default/files/2023-06/DSI.Bldg_Electrical_Checklist%20Dwelling%20Unit%20Rough%20In.pdf) is a good example of what an inspector looks for: cable secured within 12 inches of each box, and at least every 4 and a half feet after that. Single-gang plastic boxes without a clamp are stricter, usually 8 inches.",
+          "Then look at every place a cable passes through a stud. If the hole or the cable is closer than 1 and a quarter inches to the edge of the wood, it needs a steel nail plate, because that's how deep a drywall screw or a picture nail can reach. Missing plates are easy to spot and cheap to fix today. After drywall, the first sign may be a dead circuit.",
+        ],
+      },
+      {
+        heading: "GFCI, AFCI and alarms",
+        paragraphs: [
+          "Ground-fault protection, the GFCI outlets with test and reset buttons or GFCI breakers in the panel, is required where water and electricity are likely to meet: kitchen counters, bathrooms, the garage, outdoors, basements and the laundry. It cuts power in a fraction of a second if current leaks to ground, which is what protects someone with wet hands. The 2023 code extends it to every outlet in the kitchen, not only the ones at the counter.",
+          "Arc-fault protection, or AFCI, does a different job. It watches for the kind of sparking that a damaged or loose wire makes, and it's there to prevent fires. Recent codes require it on the 15 and 20-amp circuits serving most living spaces, including bedrooms, living rooms, kitchens and laundry areas. It's usually built into the breaker, so ask the electrician to show you which breakers will have it.",
+          "Smoke alarms are wired at rough-in too. They're needed in each bedroom, outside each sleeping area and on every level of the house, and they must be interconnected so that one going off sets them all off. If the house has gas appliances, a fireplace or an attached garage, carbon monoxide alarms are needed outside the bedrooms as well. Our [pre-drywall checklist](/guides/pre-drywall-walkthrough-checklist) covers everything else to look at while the walls are open.",
         ],
       },
     ],

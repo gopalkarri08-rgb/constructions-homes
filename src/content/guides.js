@@ -245,17 +245,26 @@ const baseGuides = [
   },
   {
     slug: "how-much-deposit-should-a-builder-ask-for",
-    title: "How much deposit should a builder or contractor ask for?",
+    title: "How much deposit should you pay to build a house?",
     description:
-      "What's a fair deposit for building a house or hiring a contractor, the states that cap deposits by law (including California, Massachusetts and Maryland), what a deposit should actually pay for, and the warning signs that you're being asked for too much.",
-    updated: U,
+      "What a fair deposit looks like when you hire a builder for a new house or a contractor for a renovation, the six states we found that cap deposits by law, and the warning signs that you're being asked for too much.",
+    updated: "2026-12-27",
+    published: U,
     cta: { href: "/tools/payment-schedule", label: "Check your deposit and payment schedule free" },
     sections: [
       {
-        heading: "The short answer",
+        heading: "What a deposit is for",
         paragraphs: [
-          "There's no single national rule. A handful of states cap deposits by law, mostly for home improvement work, and everywhere else the deposit is whatever you and the builder agree to in the contract. That's exactly why it's worth understanding before you sign, because the deposit is the one payment in the whole project that isn't tied to any finished work.",
+          "There's no single national rule. Some states cap deposits by law, mostly for home improvement work, and everywhere else the deposit is whatever you and the builder agree to in the contract. That's exactly why it's worth understanding before you sign, because the deposit is the one payment in the whole project that isn't tied to any finished work.",
           "A useful way to judge it is to ask what the deposit is for. A fair deposit covers what the builder has to spend before the first real milestone: permits, engineering, mobilizing a crew, and ordering materials that are made to order, such as windows or trusses. A deposit much larger than that is your money sitting in the builder's account before any of your house exists, and it's the payment you have the least chance of getting back if the job goes wrong.",
+        ],
+      },
+      {
+        heading: "How much deposit to build a house",
+        paragraphs: [
+          "For a custom home on your own lot, compare the deposit with what the first stages of the build cost. In NAHB's cost figures, the foundation is about 10.5 percent of construction cost and framing is about 16.6 percent. On a house that costs $400,000 to build, that's roughly $42,000 for the foundation and $66,000 for the frame.",
+          "Now put a deposit next to those numbers. A builder who asks for $20,000 and can show you it covers the permits, the engineering and a window order is asking for money that will be spent before the foundation is in. A builder who asks for $120,000 at signing wants more than the foundation and the whole frame cost together, before anyone has dug a hole. The first request is easy to explain, and the second one needs a very good reason.",
+          "Buying from a production builder in a new subdivision is a different kind of deal. There the deposit is earnest money on a purchase, the builder usually sets the amount, and the big question is when you can get it back. Our guide to [builder deposits on new construction](/guides/builder-deposit-new-construction) covers that.",
         ],
       },
       {
@@ -264,7 +273,10 @@ const baseGuides = [
           "**California** has the strictest rule. For home improvement contracts, a contractor can't take a down payment of more than $1,000 or 10 percent of the contract price, whichever is less, and there's no exception for special-order materials. So on a $50,000 kitchen remodel, the most a contractor can legally take up front is $1,000. After that, no payment can be more than the value of the work already done or materials already delivered. The Contractors State License Board applies the same limit to accessory dwelling units, residential solar, and rebuilding homes in declared disaster areas, including whole new homes. There's a narrow exception for contractors who carry a special blanket performance and payment bond on file with the board.",
           "**Massachusetts** limits the deposit on home improvement contracts to the greater of one-third of the total price or the actual cost of special-order or custom-made materials that have to be ordered in advance. The law covers work on existing, owner-occupied homes with one to four units.",
           "**Maryland** also caps home improvement deposits at one-third of the contract price, and a contractor can't take any payment at all before the contract is signed. Lawmakers there have proposed raising the cap to one-half more than once, so check the Maryland Home Improvement Commission's current rule before you rely on the number.",
-          "Notice what these laws mostly cover: work on an existing house. A new custom home on an empty lot often falls outside them, California's disaster-rebuild rule being an exception. If you're building new, your contract is usually your only protection, which makes reading the deposit clause even more important. Your state's contractor licensing board is the place to check the current rule, because these laws change.",
+          "**Maine** is the one to know if you're building new. Its [home construction contract law](https://legislature.maine.gov/statutes/10/title10sec1487.html) limits the initial down payment to one-third of the contract price, and it covers contracts to build a home as well as to remodel or repair one, once the work is worth more than $3,000. You and the contractor can agree to opt out, but only after the contractor has told you about your rights, so read anything that asks you to waive them.",
+          "**Pennsylvania** caps the deposit at one-third of the price on home improvement contracts over $5,000, plus the cost of special-order materials that are listed separately in the contract. **Nevada** limits the down payment on residential improvement work to $1,000 or 10 percent of the price, whichever is less, with an exception for contractors who file a special consumer protection bond. Nevada's rule is written for work on a completed single-family home that the owner lives in.",
+          "Notice what most of these laws cover: work on an existing house. A new custom home on an empty lot often falls outside them, with Maine and California's disaster-rebuild rule as exceptions. If you're building new, your contract is usually your main protection, which makes reading the deposit clause even more important.",
+          "We checked these limits in December 2026. Other states may have rules we haven't listed, and these laws change, so confirm the current one with your state's contractor licensing board or a construction attorney before you rely on it.",
         ],
       },
       {
@@ -602,7 +614,7 @@ const MONEY = new Set(["construction-loan-draw-inspection", "can-a-builder-raise
 /** About 230 words a minute across every paragraph and list item. */
 function readMinutes(guide) {
   const words = guide.sections
-    .flatMap((section) => [...(section.paragraphs || []), ...(section.list || [])])
+    .flatMap((section) => [...(section.paragraphs || []), ...(section.after || []), ...(section.list || [])])
     .join(" ")
     .replace(/\]\([^)]+\)/g, "]")
     .split(/\s+/)

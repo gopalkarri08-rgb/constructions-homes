@@ -6,7 +6,7 @@ export const GUIDE_STATES = {
   "building-a-house-outside-city-limits-texas": ["Texas"],
   "post-tension-slab-inspection-texas": ["Texas"],
   "builder-deposit-new-construction": ["Florida", "Maryland", "Texas"],
-  "how-much-deposit-should-a-builder-ask-for": ["California", "Maryland", "Massachusetts"],
+  "how-much-deposit-should-a-builder-ask-for": ["California", "Maine", "Maryland", "Massachusetts", "Nevada", "Pennsylvania"],
   "how-to-fire-a-contractor-mid-project": ["Arizona", "Connecticut", "Hawaii", "Maryland", "Minnesota", "Virginia", "Washington"],
   "lien-waivers-explained": ["California", "Texas"],
   "building-in-a-hurricane-zone": [

@@ -6,13 +6,19 @@
 
 export const guideExtras = {
   "how-much-deposit-should-a-builder-ask-for": {
-    seoTitle: "How Much Deposit Should a Builder Ask For?",
+    seoTitle: "How Much Deposit to Build a House? What's Fair",
+    metaDescription:
+      "What's a fair deposit to build a house or hire a contractor? See how to judge the amount, which states cap it by law, and the warning signs before you pay.",
     answer:
-      "There's no national rule. A fair deposit covers what the builder must spend before the first milestone, such as permits, engineering and special-order materials, and no more. California caps home improvement down payments at $1,000 or 10 percent, whichever is less, and Massachusetts and Maryland generally limit home improvement deposits to one-third. A deposit much larger than the first stage of work is a warning sign.",
+      "There's no national rule. A fair deposit covers what the builder must spend before the first milestone, such as permits, engineering and special-order materials, and no more. Some states set a limit: California and Nevada cap home improvement down payments at $1,000 or 10 percent, whichever is less, and Maine, Maryland, Massachusetts and Pennsylvania generally limit them to one-third. Maine's limit also covers new homes.",
     faq: [
       {
+        q: "Is a builder's deposit the same as a construction loan down payment?",
+        a: "No. The deposit goes to the builder when you sign the contract. The down payment is the share of the project your lender expects you to put in yourself. Ask your lender whether the deposit you've already paid counts toward it, and keep the receipt and the signed contract to prove it.",
+      },
+      {
         q: "Is a 50 percent deposit normal for a contractor?",
-        a: "No. Half the price before work starts is far more than any builder needs for permits, mobilisation and special orders, and it leaves you with little leverage if the job goes wrong. In Massachusetts and Maryland it would also be above the legal limit for home improvement work, and in California the cap is much lower.",
+        a: "No. Half the price before work starts is far more than most builders need for permits, setup and special orders, and it leaves you with little leverage if the job goes wrong. It would also usually be above the legal limit for home improvement work in the states that cap deposits.",
       },
       {
         q: "What should a construction deposit pay for?",
@@ -20,7 +26,57 @@ export const guideExtras = {
       },
       {
         q: "Should I pay a contractor deposit in cash?",
-        a: "No. Pay by cheque or bank transfer to the business, never to a personal account, and get a receipt. Make sure the deposit amount, what it covers and how it's credited against the total price are written into the signed contract.",
+        a: "No. Pay by check or bank transfer to the business, never to a personal account, and get a receipt. Make sure the deposit amount, what it covers and how it's credited against the total price are written into the signed contract.",
+      },
+    ],
+  },
+  "electrical-rough-in-checklist": {
+    seoTitle: "Electrical Rough-In Checklist for a New House",
+    metaDescription:
+      "Check the wiring before drywall hides it: outlet spacing, wire sizes, stapling, nail plates, GFCI and AFCI protection, and smoke alarms, in plain English.",
+    answer:
+      "Before drywall, check that no point along a wall is more than 6 feet from an outlet, that 20-amp circuits use 12-gauge wire, that cables are stapled near each box, and that steel plates protect any cable close to the edge of a stud. Then compare every box with your plans, and don't let the walls close until the rough-in inspection has passed.",
+    faq: [
+      {
+        q: "What is electrical rough-in?",
+        a: "It's the stage when the electrician has run the cables through the framing and fixed the boxes for outlets, switches and lights, but nothing is connected to devices or covered by drywall yet. The city normally inspects it before insulation goes in.",
+      },
+      {
+        q: "Can insulation or drywall go up before the electrical inspection?",
+        a: "It shouldn't. The inspector has to see the wiring, and work that's covered too early may have to be opened up again. Ask the builder for the passed rough-in inspection in writing before you agree to close the walls or release that payment.",
+      },
+      {
+        q: "Can I add outlets after rough-in?",
+        a: "Yes, and the time to ask is before the inspection and the drywall. Get the price in a written change order first. After drywall the same outlet means cutting, patching and painting, so it costs more and takes longer.",
+      },
+      {
+        q: "How far apart should outlets be in a new house?",
+        a: "In living areas, no point along a wall should be more than 6 feet from an outlet, which works out to one at least every 12 feet on a long wall. Any wall 2 feet or wider needs one. Along kitchen counters, no point should be more than 24 inches from an outlet.",
+      },
+    ],
+  },
+  "how-deep-should-footings-be": {
+    seoTitle: "How Deep Should House Footings Be? Depth by Zone",
+    metaDescription:
+      "House footings go at least 12 inches deep, and below the frost line where the ground freezes. See typical depths by climate zone and what to measure first.",
+    answer:
+      "House footings must be at least 12 inches below undisturbed ground, and below the frost line wherever the ground freezes. That usually means 12 to 18 inches in much of the South, 30 to 42 inches in the lower Midwest and southern New England, and 42 inches or more farther north. Your local building department sets the exact depth.",
+    faq: [
+      {
+        q: "How deep should the foundation of a house be?",
+        a: "It depends on the type. The footings under any foundation go at least 12 inches below undisturbed ground, and below the frost line in cold areas. A slab or crawlspace may need nothing deeper than that, while a full basement usually puts the footings well below the frost line already.",
+      },
+      {
+        q: "How far below the frost line should footings be?",
+        a: "The model code asks for footings to extend below the frost line and doesn't add an extra margin. Some building departments and engineers want more, so use the depth on your approved plans. The bottom of the footing is what counts, not the top.",
+      },
+      {
+        q: "How do I find the frost line depth where I live?",
+        a: "Call or check the website of your city or county building department and ask for the required footing depth. They set it for your area and it's the number the inspector will use. It should also appear on your foundation plans.",
+      },
+      {
+        q: "Who checks the footings before the concrete is poured?",
+        a: "In most places a city or county inspector looks at the open trench, the forms and any steel before the pour. Some rural areas have no inspections at all, so [check what applies in your state](/build-in) and consider hiring a [private inspector](/guides/do-i-need-a-private-inspector) if nobody else will look.",
       },
     ],
   },
